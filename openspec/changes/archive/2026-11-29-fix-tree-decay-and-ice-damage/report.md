@@ -1,6 +1,6 @@
 # Report of the changes
 
-Status: **implemented** on November 29, 2026. Discord acceptance and an independent review are pending.
+Status: **implemented** on November 29, 2026. The developer confirmed the Discord acceptance and the review.
 
 ## Summary
 
@@ -78,4 +78,4 @@ Local chat, November 29, 2026, with `tree: {start_level: 108, decay_interval: 2s
 | `/guide tree` and `/mod-guide world` | Alive from 100%, limit 110% | As expected |
 | `/grinch hit` on each tile of the attack phase, alone | 🧊 3.2 and ☃️ 2.67 HP | 3.2 on the four 🧊, 2.67 on the four ☃️ |
 
-Pending: the Discord test server steps of task 4.4 and the reviewer pass of task 4.5.
+The developer confirmed on November 29, 2026 that the Discord test server steps of task 4.4 and the reviewer pass of task 4.5 were done. Their detailed results were not recorded here.

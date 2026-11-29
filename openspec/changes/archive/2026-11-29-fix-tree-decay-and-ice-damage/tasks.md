@@ -24,5 +24,5 @@
 - [x] 4.1 Run `go fmt ./...`, `go vet ./...`, `go test -race -count=1 ./...`, and `openspec validate fix-tree-decay-and-ice-damage --strict`, and record the results in `report.md`.
 - [x] 4.2 Local chat: start with `tree.start_level: 108` and a short `decay_interval` and `water_cooldown`, water to 110%, see the refusal, and watch the tree stay alive down to 100%. Record the results.
 - [x] 4.3 Local chat: fight to the attack phase and compare one 🧊 and one ☃️ hit. Record the results.
-- [ ] 4.4 Discord test server: check the box, bar, and picture at 100% and 110%, and the private refusal at 110%. Record the results.
-- [ ] 4.5 Get a reviewer pass on the diff and resolve blocking findings.
+- [x] 4.4 Discord test server: check the box, bar, and picture at 100% and 110%, and the private refusal at 110%. Record the results. Confirmed done by the developer on November 29, 2026.
+- [x] 4.5 Get a reviewer pass on the diff and resolve blocking findings. Confirmed done by the developer on November 29, 2026.
