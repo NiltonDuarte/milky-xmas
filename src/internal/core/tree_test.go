@@ -36,15 +36,15 @@ func TestTreeStartsDryAndDecaysByTheHour(t *testing.T) {
 }
 
 func TestTreeWateringRules(t *testing.T) {
-	tree, err := Tree{Level: 98, Since: treeStart}.Water(treeRules, treeStart, "alice")
-	if err != nil || tree.Level != 100 {
+	tree, err := Tree{Level: 109, Since: treeStart}.Water(treeRules, treeStart, "alice")
+	if err != nil || tree.Level != 110 {
 		t.Fatalf("watering to the cap = %+v, %v", tree, err)
 	}
 	if _, err := tree.Water(treeRules, treeStart.Add(time.Minute), "bob"); !errors.Is(err, ErrTreeFull) {
 		t.Fatalf("watering a full tree = %v", err)
 	}
-	tree = tree.At(treeRules, treeStart.Add(3*time.Hour)) // 97%
-	if tree.Level != 97 {
+	tree = tree.At(treeRules, treeStart.Add(3*time.Hour)) // 107%
+	if tree.Level != 107 {
 		t.Fatalf("level = %d", tree.Level)
 	}
 	_, err = tree.Water(treeRules, treeStart.Add(3*time.Hour), "alice") // watered 3 hours ago, so allowed
@@ -72,7 +72,7 @@ func TestTreeWateringRules(t *testing.T) {
 }
 
 func TestTreeStagesAndTopWaterers(t *testing.T) {
-	for level, want := range map[int]int{0: 0, 25: 0, 26: 1, 50: 1, 51: 2, 75: 2, 76: 3, 99: 3, 100: 4} {
+	for level, want := range map[int]int{0: 0, 25: 0, 26: 1, 50: 1, 51: 2, 75: 2, 76: 3, 99: 3, 100: 4, 101: 4, 110: 4} {
 		if got := TreeStage(level); got != want {
 			t.Errorf("stage at %d%% = %d, want %d", level, got, want)
 		}
@@ -128,5 +128,69 @@ func TestTreeStopsAtTheEndOfTheEvent(t *testing.T) {
 	}
 	if fresh := (Tree{}).At(treeRules, TreeEventEnd.Add(time.Hour)); fresh.Level != TreeStartLevel {
 		t.Errorf("an untouched tree after the end = %+v", fresh)
+	}
+}
+
+func TestTreeWateringDoesNotDelayDecay(t *testing.T) {
+	// 50%, with the next loss one minute away.
+	tree, err := Tree{Level: 50, Since: treeStart}.Water(treeRules, treeStart.Add(59*time.Minute), "alice")
+	if err != nil || tree.Level != 52 {
+		t.Fatalf("watering just before a loss = %+v, %v", tree, err)
+	}
+	if got := tree.At(treeRules, treeStart.Add(61*time.Minute)).Level; got != 51 {
+		t.Errorf("level two minutes later = %d, want 51", got)
+	}
+
+	// A watering every 30 minutes, half an hour off the losses at first.
+	tree = Tree{Level: 50, Since: treeStart}
+	for i, member := range []string{"a", "b", "c", "d", "e", "f"} {
+		if tree, err = tree.Water(treeRules, treeStart.Add(time.Duration(i+1)*30*time.Minute), member); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if got := tree.At(treeRules, treeStart.Add(3*time.Hour)).Level; got != 59 {
+		t.Errorf("level after three hours and six waterings = %d, want 59", got)
+	}
+
+	// A dry tree owes nothing for the time it was dry, and its clock starts with the watering.
+	dry, err := Tree{Level: 3, Since: treeStart}.Water(treeRules, treeStart.Add(40*time.Hour+20*time.Minute), "alice")
+	if err != nil || dry.Level != 2 {
+		t.Fatalf("watering a dry tree = %+v, %v", dry, err)
+	}
+	for after, want := range map[time.Duration]int{59 * time.Minute: 2, time.Hour: 1} {
+		if got := dry.At(treeRules, treeStart.Add(40*time.Hour+20*time.Minute+after)).Level; got != want {
+			t.Errorf("dry tree %s after the watering = %d, want %d", after, got, want)
+		}
+	}
+
+	// Waterings up to the end leave the clock running to the end, and no further.
+	tree, err = Tree{Level: 60, Since: TreeEventEnd.Add(-2 * time.Hour)}.Water(treeRules, TreeEventEnd.Add(-30*time.Minute), "alice")
+	if err != nil || tree.Level != 61 {
+		t.Fatalf("watering before the end = %+v, %v", tree, err)
+	}
+	for _, after := range []time.Duration{0, 100 * time.Hour} {
+		if got := tree.At(treeRules, TreeEventEnd.Add(after)).Level; got != 60 {
+			t.Errorf("level %s after the end = %d, want 60", after, got)
+		}
+	}
+}
+
+func TestTreeReserve(t *testing.T) {
+	for level, want := range map[int]int{98: 100, 100: 102, 108: 110, 109: 110} {
+		got, err := Tree{Level: level, Since: treeStart}.Water(treeRules, treeStart, "alice")
+		if err != nil || got.Level != want {
+			t.Errorf("watering at %d%% = %+v, %v, want %d", level, got, err, want)
+		}
+	}
+	full := Tree{Level: TreeMaxLevel, Since: treeStart}
+	refused, err := full.Water(treeRules, treeStart, "alice")
+	if !errors.Is(err, ErrTreeFull) || refused.Level != TreeMaxLevel || len(refused.Waterings) != 0 || len(refused.Waters) != 0 {
+		t.Errorf("watering at the limit = %+v, %v, want a refusal without a wait", refused, err)
+	}
+	for hours, want := range map[int]struct{ level, stage int }{0: {110, 4}, 10: {100, 4}, 11: {99, 3}} {
+		got := full.At(treeRules, treeStart.Add(time.Duration(hours)*time.Hour))
+		if got.Level != want.level || TreeStage(got.Level) != want.stage {
+			t.Errorf("after %d hours = %d%% at stage %d, want %+v", hours, got.Level, TreeStage(got.Level), want)
+		}
 	}
 }

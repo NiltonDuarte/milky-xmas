@@ -7,8 +7,14 @@ import (
 	"time"
 )
 
-// TreeMaxLevel is a full tree, in percent of water. It is structural and not tunable.
-const TreeMaxLevel = 100
+// The levels of a full tree, in percent of water. They are structural and not tunable.
+const (
+	// TreeFullLevel is the water from which the tree is full and alive.
+	TreeFullLevel = 100
+	// TreeMaxLevel is the most water the tree holds. What is above TreeFullLevel is a reserve that
+	// keeps it alive for longer.
+	TreeMaxLevel = 110
+)
 
 // The default numbers of the tree, documented in the README.
 const (
@@ -51,7 +57,7 @@ func DefaultTreeRules() TreeRules {
 func (rules TreeRules) EventOver(now time.Time) bool { return !now.Before(rules.EventEnd) }
 
 var (
-	ErrTreeFull      = errors.New("the tree is already full of water")
+	ErrTreeFull      = errors.New("the tree holds no more water")
 	ErrTreeCooldown  = errors.New("the player watered the tree recently")
 	ErrTreeEventOver = errors.New("the event is over")
 )
@@ -63,10 +69,11 @@ func (e TreeCooldownError) Error() string { return ErrTreeCooldown.Error() }
 func (e TreeCooldownError) Unwrap() error { return ErrTreeCooldown }
 
 // Tree is the server's Christmas tree. The zero value is a tree that has not been touched yet.
-// Its water level falls by one point every DecayInterval and each watering adds WaterPoints.
+// Its water level falls by one point every DecayInterval, which a watering does not delay, and each
+// watering adds WaterPoints.
 type Tree struct {
 	Level int
-	// Since is when Level was last current. Decay counts whole intervals from here.
+	// Since is when the current decay interval began. A watering does not move it.
 	Since     time.Time
 	Waterings map[string]time.Time // Each player's last watering, kept for the cooldown.
 	Waters    map[string]int       // Each player's total waterings.
@@ -116,15 +123,14 @@ func (t Tree) Water(rules TreeRules, now time.Time, member string) (Tree, error)
 	}
 	waters[member]++
 	next.Level = min(TreeMaxLevel, next.Level+rules.WaterPoints)
-	next.Since = now
 	next.Waterings, next.Waters = waterings, waters
 	return next, nil
 }
 
-// TreeStage groups the water level: 0 for 0-25%, 1 for 26-50%, 2 for 51-75%, 3 for 76-99%, 4 for 100%.
+// TreeStage groups the water level: 0 for 0-25%, 1 for 26-50%, 2 for 51-75%, 3 for 76-99%, 4 from 100%.
 func TreeStage(level int) int {
 	switch {
-	case level >= TreeMaxLevel:
+	case level >= TreeFullLevel:
 		return 4
 	case level > 75:
 		return 3

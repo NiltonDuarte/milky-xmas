@@ -16,40 +16,47 @@ For organizers and moderators. It describes the shipped numbers, which can be ch
 
 ## The four phases
 
-Six hits are enough to clear each damage phase, no matter how many players there are. The last hit of a phase only counts what is left.
+Phases 1, 3, and 4 take 8 hits per player, and at least 15. A hit takes the phase's HP divided by that number, so the damage depends on how many players are in the fight. A lone player needs 15 hits per phase instead of 8: it is a group activity. The last hit of a phase only counts what is left.
 
-| Phase | Boss HP | What players do | Per click |
+| Phase | Boss HP | What players do | Per click, 1 player / 3 players |
 | --- | --- | --- | --- |
-| 1. Snowballs | 100% → 75% | **☃️ Attack** | 4.17 HP |
+| 1. Snowballs | 100% → 75% | **☃️ Attack** | 1.67 / 1.05 HP |
 | 2. Defense | 75% → 45% | Hide behind a **🎄** | 30 HP shared by the defenses needed |
-| 3. Attack | 45% → 5% | **🧊** or **☃️** tiles | 7 HP (🧊) or 6.67 HP (☃️) |
-| 4. Final attack | 5% → 0% | **⚔️**, **🎁** or **❄️** | 0.84 HP (⚔️ only) |
+| 3. Attack | 45% → 5% | **🧊** or **☃️** tiles | 🧊 3.2 / 2 HP, ☃️ 2.67 / 1.67 HP |
+| 4. Final attack | 5% → 0% | **⚔️**, **🎁** or **❄️** | 0.34 / 0.21 HP (⚔️ only) |
 
 **1. Snowballs.** Throw snowballs until the Grinch reaches 75% HP. There is a time limit: if it runs out, the Grinch wins.
 
 **2. Defense.** The Grinch throws snowballs back. Eight tiles show 🎄 or ❄️ and reshuffle after every click.
-- 🎄 is a safe defense. The group needs one per player who was in the fight when the phase began, up to 6.
-- ❄️ means you were hit and lose 10% of your own HP. At 0 HP you are out. If every player is out, the Grinch wins at once.
+- 🎄 is a safe defense. The group needs four per player who was in the fight when the phase began, at least 8 and at most 30.
+- ❄️ means you were hit and lose 20% of your own HP (34% on the Nice list, the price of its extra damage, and 10% on the Naughty list).
 
-**3. Attack.** Eight tiles, 🧊 hits a little harder than ☃️. The board stays the same for the whole phase.
+**3. Attack.** Eight tiles, 🧊 hits 20% harder than ☃️. The board stays the same for the whole phase.
 
-**4. Final attack.** A row of five buttons that reshuffles after every click.
+**4. Final attack.** A row of five buttons that changes after every click. The ❄️ also moves.
 - ⚔️ damages the Grinch and earns 2 points (kept for later use).
 - 🎁 earns 1 to 5 gift points, with no damage.
 - ❄️ gives you 1 Snowball in your inventory, with no damage.
 
+## Losing HP and coming back
+
+- Every attack on the Grinch has a 10% chance of a counterattack, which costs the same HP as a ❄️ in the defense.
+- A shield from an Epic gift blocks the next hit.
+- At 0 HP you are down. Spend one of your own gifts to get back up: Normal 25% HP, Rare 50%, Epic 100%. A standing player's gift raises whoever fell first.
+- If everyone is down, the Grinch wins after 20 seconds.
+
 ## Timers
 
 - Phase 1 has its own limit: 2 minutes.
-- When the Grinch reaches 75% HP, a second clock starts for phases 2 to 4: 1 minute.
+- When the Grinch reaches 75% HP, a second clock starts for phases 2 to 4: 3 minutes.
 
 ## How it ends
 
 | Result | When | Rewards |
 | --- | --- | --- |
 | Victory | The Grinch reaches 0% HP | Keep the Snowballs picked with ❄️ |
-| Escape | A timer runs out | Each player gets 1 Coal and Yellow Snowballs equal to the group size |
-| Defeat | Every player reaches 0 HP | Same as an escape |
+| Escape | A timer runs out | Each player gets 1 Coal (none on the Naughty list) and Yellow Snowballs equal to the group size |
+| Defeat | Every player is at 0 HP and nobody gets back up in 20 seconds | Same as an escape |
 | Cancelled | Nobody pressed Start | Nothing |
 
 ## The fight message

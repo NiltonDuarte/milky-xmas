@@ -43,10 +43,14 @@ func TestModGuideFollowsTuning(t *testing.T) {
 	tuning := core.DefaultTuning()
 	tuning.Grinch.HitsPerPlayer, tuning.Grinch.MinHits, tuning.Grinch.SpawnChancePercent = 5, 12, 33
 	fight, _ := ModGuide("fight", tuning)
-	for _, want := range []string{"5 hits per player, at least 12", "1: 12 hits", "10: 50 hits"} {
+	for _, want := range []string{"5 hits per player, at least 12", "1: 12 hits", "10: 50 hits", "🧊 hits about 20% harder than ☃️"} {
 		if text := strings.Join(fight, "\n"); !strings.Contains(text, want) {
 			t.Errorf("fight numbers are missing %q:\n%s", want, text)
 		}
+	}
+	world, _ := ModGuide("world", tuning)
+	if text := strings.Join(world, "\n"); !strings.Contains(text, "is refused at 110%. It is alive from 100%.") {
+		t.Errorf("the tree limit is missing:\n%s", text)
 	}
 	grinch, _ := ModGuide("grinch", tuning)
 	if text := strings.Join(grinch, "\n"); !strings.Contains(text, "33% chance") {

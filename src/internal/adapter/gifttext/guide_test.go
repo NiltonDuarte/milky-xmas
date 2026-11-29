@@ -51,6 +51,9 @@ func TestGuideFollowsTuning(t *testing.T) {
 	if text := strings.Join(tree, "\n"); !strings.Contains(text, "adds 7% of water, once every 90 seconds") {
 		t.Errorf("the tree topic ignores the numbers in use:\n%s", text)
 	}
+	if text := strings.Join(tree, "\n"); !strings.Contains(text, "alive from 100% water, holds up to 110%") {
+		t.Errorf("the tree topic does not explain the reserve:\n%s", text)
+	}
 	grinch, _ := Guide("grinch", tuning)
 	if text := strings.Join(grinch, "\n"); strings.Contains(text, "hits you back") {
 		t.Errorf("a turned off counterattack should not be mentioned:\n%s", text)

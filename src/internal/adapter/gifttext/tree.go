@@ -14,7 +14,7 @@ const TreeUnavailable = "Could not water the tree. Try again."
 
 // treeText describes the tree: the water level and the tree's state.
 func treeText(tree core.Tree, rules core.TreeRules, now time.Time) string {
-	filled := tree.Level / 10
+	filled := min(tree.Level, core.TreeFullLevel) / 10 // The reserve shows only in the percentage.
 	var text strings.Builder
 	fmt.Fprintf(&text, "## 🎄 The Christmas tree\n%s%s  **%d%%** 💧\n",
 		strings.Repeat("🟦", filled), strings.Repeat("⬜", 10-filled), tree.Level)

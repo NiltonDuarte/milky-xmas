@@ -1,6 +1,7 @@
 package core
 
 import (
+	"fmt"
 	"maps"
 	"strconv"
 	"testing"
@@ -538,4 +539,48 @@ func classicFight(rules GrinchRules) GrinchRules {
 	rules.FightDuration = time.Minute
 	rules.DefensePerPlayer, rules.DefenseMinimum, rules.DefenseMaxDefenses = 0, 0, 6
 	return rules
+}
+
+// With the shipped numbers a 🧊 hits 20% harder than a ☃️, rounded down to a hundredth of HP.
+func TestGrinchIceHitsHarder(t *testing.T) {
+	rules := DefaultTuning().Grinch
+	rules.CounterattackPercent = 0
+	now := time.Date(2026, 12, 1, 12, 0, 0, 0, time.UTC)
+	fight := func(players, hp int) Grinch {
+		joined := map[string]bool{}
+		for i := range players {
+			joined[fmt.Sprint(i)] = true
+		}
+		return Grinch{ID: "fight", Phase: GrinchAttack, HP: hp, Board: 1, StartedAt: now, TimedAt: now, Joined: joined,
+			Accepted: map[string]bool{}, PlayerDamage: map[string]int{}, DamageDealt: map[string]GrinchDamage{}}
+	}
+	// Slot 0 is the 🧊 and slot 1 a ☃️.
+	hit := func(g *Grinch, slot int) {
+		g.Move(rules, GrinchMove{Phase: GrinchAttack, Slot: slot, Member: "0", At: now, FinalBoard: 1,
+			RequestID: fmt.Sprint(len(g.Accepted))})
+	}
+	for _, tt := range []struct{ players, snow, ice, snowHits, iceHits int }{
+		{1, 267, 320, 15, 13}, {2, 250, 300, 16, 14}, {3, 167, 200, 24, 20},
+		{5, 100, 120, 40, 34}, {8, 63, 75, 64, 54}, {10, 50, 60, 80, 67},
+	} {
+		for slot, want := range []struct{ damage, hits int }{{tt.ice, tt.iceHits}, {tt.snow, tt.snowHits}} {
+			g := fight(tt.players, rules.DefenseBossHP)
+			hit(&g, slot)
+			if got := rules.DefenseBossHP - g.HP; got != want.damage {
+				t.Errorf("%d players, slot %d: damage = %d, want %d", tt.players, slot, got, want.damage)
+			}
+			hits := 1
+			for ; g.Phase == GrinchAttack && hits < 200; hits++ {
+				hit(&g, slot)
+			}
+			if hits != want.hits || g.HP != rules.AttackBossHP {
+				t.Errorf("%d players, slot %d: %d hits to %d, want %d", tt.players, slot, hits, g.HP, want.hits)
+			}
+		}
+	}
+	last := fight(1, 550)
+	hit(&last, 0)
+	if last.HP != 500 || last.Phase != GrinchFinalAttack {
+		t.Errorf("last hit = %d HP in %s, want 500 in the final attack", last.HP, last.Phase)
+	}
 }

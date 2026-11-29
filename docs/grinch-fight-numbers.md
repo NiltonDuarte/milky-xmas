@@ -31,8 +31,8 @@ O anúncio tem um botão **Start**. O primeiro clique começa a contagem regress
 
 ## 3. Fases e dano
 
-> **Regras atuais (valem no lugar dos "6 cliques" e do relógio de 1 min citados abaixo):**
-> - Snowballs, ataque e ataque final pedem **8 acertos por jogador, no mínimo 15** cada (`grinch.hits.per_player` e `minimum`). O dano de um acerto é o HP da fase dividido por esse número; os danos fixos abaixo só valem com `grinch.hits` zerado.
+> **Regras gerais:**
+> - Snowballs, ataque e ataque final pedem **8 acertos por jogador, no mínimo 15** cada (`grinch.hits.per_player` e `minimum`). O dano de um acerto é o HP da fase dividido por esse número (arredondado para cima, em centésimos). Com 8 por jogador, o mínimo só pesa para quem luta sozinho: é uma atividade de grupo e deve ser mais difícil sozinho. Os danos fixos (`snowballs.damage`, `attack.damage`, `final_attack.hit_damage`) só valem com `grinch.hits` zerado.
 > - **Sem espera** entre cliques (`grinch.click_cooldown: 0s`; um valor maior liga a espera).
 > - A defesa pede **4 defesas certas por jogador, entre 8 e 30** (`grinch.defense.per_player`, `minimum`, `max_defenses`).
 > - Cada ataque tem **10%** de chance de o Grinch revidar (`grinch.counterattack_percent`), tirando o mesmo HP de um erro na defesa (20%; Nice 34%, Naughty 10%).
@@ -40,44 +40,44 @@ O anúncio tem um botão **Start**. O primeiro clique começa a contagem regress
 > - O relógio de combate depois das snowballs é de **3 min** (`grinch.fight_duration`).
 
 ### Fase 1: Snowballs (☃️ Attack)
-- Cada clique tira **4,17% de HP** do boss (`grinch.snowballs.damage`), qualquer que seja o número de jogadores.
-- Termina quando o boss chega a **75%** (`grinch.snowballs.boss_hp_after`), ou seja, depois de **6 cliques** no total, de qualquer jogador (o último é cortado no marco).
+- Cada clique tira `25 ÷ acertos necessários` % de HP do boss: **1,67** com 1 jogador, **1,05** com 3.
+- Termina quando o boss chega a **75%** (`grinch.snowballs.boss_hp_after`) (o último clique é cortado no marco).
 - O grupo tem **2 min** para chegar a 75%, contados do início do combate (`grinch.snowballs.duration`). Se o tempo acabar antes, o **boss vence** (a luta termina como fuga, com as recompensas de derrota).
-- Quando chega a 75%, o relógio de **1 min** começa (`TimedAt`) e a fase 2 abre. O número de jogadores nesse instante, no máximo 6, fica registrado (`DefensePlayers`).
+- Quando chega a 75%, o relógio de **3 min** começa (`TimedAt`) e a fase 2 abre. As defesas necessárias são calculadas com os jogadores desse instante (`DefensePlayers`).
 
 ### Relógio de combate
-- **1 min** (`grinch.fight_duration`), contado a partir do boss chegar a 75%.
+- **3 min** (`grinch.fight_duration`), contado a partir do boss chegar a 75%.
 - Cobre as fases 2, 3 e 4. Se acabar antes de o boss morrer, o Grinch **escapa**.
 
 ### Fase 2: Defesa (🎄 / ❄️)
 - Tabuleiro de 2 linhas de 4 botões (8 casas). Cada casa é 🎄 ou ❄️, sorteadas de novo a cada clique, e sempre há pelo menos uma de cada.
 - **🎄 (defesa certa):** conta como uma defesa bem-sucedida. Cada defesa tira `30 ÷ defesas necessárias` % de HP do boss.
-- Ao todo é necessária **uma defesa por jogador, no máximo 6** (`grinch.defense.max_defenses`). Elas tiram **30%** de HP no total, e o boss vai de **75% para 45%**.
-- **❄️ (errou):** o jogador perde **20% do HP máximo dele** (`grinch.defense.miss_hp_loss_percent`). Com 5 erros (3 na Nice list, 10 na Naughty list; veja `aura` no `tuning.yaml`) ele fica com 0 e não pode mais agir.
-- Se **todos** os jogadores chegarem a 0 de HP, o resultado é **derrota** na hora.
+- Ao todo são necessárias **4 defesas por jogador, entre 8 e 30** (`grinch.defense.per_player`, `minimum`, `max_defenses`). Elas tiram **30%** de HP no total, e o boss vai de **75% para 45%**.
+- **❄️ (errou):** o jogador perde **20% do HP máximo dele** (`grinch.defense.miss_hp_loss_percent`). Com 5 erros (3 na Nice list, 10 na Naughty list; veja `aura` no `tuning.yaml`) ele fica com 0 e só age de novo se voltar com um gift.
+- Se **todos** os jogadores chegarem a 0 de HP e ninguém voltar em **20s**, o resultado é **derrota**. Vale para todas as fases.
 - O tabuleiro é trocado a cada clique, e cliques de um tabuleiro velho são recusados.
 
 ### Fase 3: Ataque (🧊 / ☃️)
 - Também 2 linhas de 4 botões, com pelo menos um 🧊 e um ☃️. O tabuleiro é sorteado **uma vez**, quando a fase começa, e **não muda** durante a fase (diferente da defesa e do ataque final).
-- **☃️:** tira **6,67%** de HP do boss (`grinch.attack.damage`).
-- **🧊:** tira **7%** de HP do boss (`grinch.attack.heavy_damage`).
-- A fase termina quando o boss chega a **5%** (`grinch.attack.boss_hp_after`). Ele sai de 45%, então faltam **40%**, o que dá 6 cliques (o último é cortado para não passar de 5%).
-- Os jogadores não perdem HP nesta fase.
+- **☃️:** tira `40 ÷ acertos necessários` % de HP do boss: **2,67** com 1 jogador, **1,67** com 3.
+- **🧊:** tira **20% a mais** que o ☃️: **3,2** com 1 jogador, **2** com 3. A proporção é `heavy_damage ÷ damage` (8,01 ÷ 6,67), com o resultado arredondado para baixo em centésimos; por isso o padrão é 8,01 e não 8.
+- A fase termina quando o boss chega a **5%** (`grinch.attack.boss_hp_after`). Ele sai de 45%, então faltam **40%** (o último clique é cortado para não passar de 5%).
+- Os jogadores só perdem HP nesta fase com um revide.
 
 ### Fase 4: Ataque final (⚔️ / 🎁 / ❄️)
-- Uma linha de 5 botões: 4 casas que são ⚔️ ou 🎁 (sorteadas a cada clique, sempre com pelo menos um de cada) e um botão fixo ❄️ no fim.
-- **⚔️:** tira **0,84%** de HP do boss (`grinch.final_attack.hit_damage`) e dá **2 pontos** ao jogador (`hit_score`). Os pontos ficam guardados por jogador para uso futuro e **não aparecem no ranking de dano**, que mostra só o dano causado. **Só o ataque final dá pontos**: snowball, defesa e ataque não dão.
+- Uma linha de 5 botões: 4 casas que são ⚔️ ou 🎁 (sorteadas a cada clique, sempre com pelo menos um de cada) e um botão ❄️, que começa no fim da linha e muda de lugar a cada clique.
+- **⚔️:** tira `5 ÷ acertos necessários` % de HP do boss (**0,34** com 1 jogador, **0,21** com 3) e dá **2 pontos** ao jogador (`hit_score`). Os pontos ficam guardados por jogador para uso futuro e **não aparecem no ranking de dano**, que mostra só o dano causado. **Só o ataque final dá pontos**: snowball, defesa e ataque não dão.
 - **🎁:** não tira HP. Dá **1 a 5 pontos de presente** (sorteio uniforme, `gift_points.min` e `max`) ao jogador.
 - **❄️:** não tira HP. Dá **1 Snowball** no inventário do jogador na hora (`snowballs_reward`).
-- O boss está com 5%, então **6 cliques em ⚔️** (de qualquer jogador) o derrotam. Isso é a **vitória**.
+- Quando o boss chega a 0%, é a **vitória**.
 
 ## 4. Fim da luta e recompensas
 
 | Resultado | Quando | Recompensa |
 | --- | --- | --- |
 | **Vitória** | boss chega a 0% | só o que já foi ganho na hora: Snowballs do ❄️ final. Os pontos de presente entram no placar. |
-| **Fuga** | o relógio de 1 min acaba | cada jogador inscrito recebe **1 Coal** (`loss_rewards.coal`) e **Yellow Snowballs = nº de jogadores inscritos** (`loss_rewards.yellow_snowballs_per_group_member` por inscrito) |
-| **Derrota** | todos os jogadores chegam a 0 de HP | igual à fuga |
+| **Fuga** | o relógio da fase 1 (2 min) ou o de combate (3 min) acaba | cada jogador inscrito recebe **1 Coal** (`loss_rewards.coal`; nenhum na Naughty list) e **Yellow Snowballs = nº de jogadores inscritos** (`loss_rewards.yellow_snowballs_per_group_member` por inscrito) |
+| **Derrota** | todos os jogadores chegam a 0 de HP e ninguém volta em 20s | igual à fuga |
 | **Cancelada** | ninguém se inscreveu | nada |
 
 - Na fuga e na derrota, quem tinha se inscrito recebe a recompensa mesmo que tenha ficado com 0 de HP.
@@ -89,32 +89,32 @@ O anúncio tem um botão **Start**. O primeiro clique começa a contagem regress
 
 | Ação | Pontos |
 | --- | --- |
-| Clique de Snowball (fase 1) | 4,17 |
+| Clique de Snowball (fase 1) | `25 ÷ acertos necessários` |
 | Defesa certa (fase 2) | `30 ÷ defesas necessárias` |
-| Ataque ☃️ (fase 3) | 6,67 |
-| Ataque 🧊 (fase 3) | 7 |
-| ⚔️ (fase 4) | 0,84 |
+| Ataque ☃️ (fase 3) | `40 ÷ acertos necessários` |
+| Ataque 🧊 (fase 3) | 20% a mais que o ☃️ |
+| ⚔️ (fase 4) | `5 ÷ acertos necessários` |
 
-O último golpe de cada fase pode valer menos, porque é cortado no marco.
+O último golpe de cada fase pode valer menos, porque é cortado no marco. Quem está na Nice list tira 20% a mais em cada ataque.
 
 - **Presentes:** soma dos pontos 🎁 (1 a 5 cada).
 - Os dois placares só listam jogadores inscritos. Desempate pelo ID do jogador.
 
 ## 6. Resumo de uma luta
 
-Para N jogadores:
+Para N jogadores neutros, com `A = max(15, 8 × N)` acertos e `D = 4 × N` defesas (entre 8 e 30):
 
-1. 6 cliques de ☃️ levam o boss de 100% a 75%. O relógio de 1 min começa.
-2. N defesas certas (no máximo 6) levam o boss a 45% (cada erro custa 20% do HP máximo do jogador).
-3. 6 ataques (6,67% ou 7% cada) levam o boss a 5%.
-4. 6 cliques em ⚔️ derrotam o boss. Cada 🎁 e cada ❄️ clicados gastam um clique sem dano.
+1. A cliques de ☃️ levam o boss de 100% a 75%. O relógio de 3 min começa.
+2. D defesas certas levam o boss a 45% (cada erro custa 20% do HP máximo do jogador).
+3. A ataques de ☃️ levam o boss a 5%, ou cerca de um sexto a menos só com 🧊.
+4. A cliques em ⚔️ derrotam o boss. Cada 🎁 e cada ❄️ clicados gastam um clique sem dano.
 
-Total mínimo: **6 + min(N, 6) + 6 + 6 cliques**, com o relógio de 1 min depois dos primeiros 6.
+Total aproximado só com ☃️: **3 × A + D cliques** (53 com 1 jogador, 84 com 3). Com grupos grandes o arredondamento do dano economiza alguns cliques.
 
 ## 7. Números que não pertencem à luta mas aparecem nela
 
 - Cada clique usa um ID único, então um clique repetido pela mesma interação não conta duas vezes.
-- Um jogador sem HP (5 erros na defesa) não pode mais clicar em nenhuma fase.
+- Um jogador sem HP não pode atacar nem defender até voltar com um gift.
 
 ## 8. Onde ajustar cada número
 
@@ -135,14 +135,14 @@ Arquivo: [`tuning.yaml`](../tuning.yaml), apontado por `MILKY_TUNING_CONFIG` (Di
 | Chance de revide | `grinch.counterattack_percent` | `10` |
 | Voltar com um gift | `grinch.revive.normal_hp_percent`, `rare_hp_percent`, `epic_hp_percent` | `25`, `50`, `100` |
 | Última chance com todos caídos | `grinch.revive.last_chance` | `20s` |
-| Dano por clique de snowball (% de HP) | `grinch.snowballs.damage` | `4.17` |
+| Dano por clique de snowball (% de HP), só com `grinch.hits` zerado | `grinch.snowballs.damage` | `4.17` |
 | HP do boss ao fim da fase 1 | `grinch.snowballs.boss_hp_after` | `75` |
 | HP do boss ao fim da defesa | `grinch.defense.boss_hp_after` | `45` |
 | HP perdido por erro na defesa (% do máximo do jogador) | `grinch.defense.miss_hp_loss_percent` | `20` |
-| Dano do ☃️ | `grinch.attack.damage` | `6.67` |
-| Dano do 🧊 | `grinch.attack.heavy_damage` | `7` |
+| Dano do ☃️, só com `grinch.hits` zerado; senão, base da proporção do 🧊 | `grinch.attack.damage` | `6.67` |
+| Dano do 🧊, só com `grinch.hits` zerado; senão, proporção sobre o ☃️ | `grinch.attack.heavy_damage` | `8.01` |
 | HP do boss ao fim do ataque | `grinch.attack.boss_hp_after` | `5` |
-| Dano do ⚔️ final | `grinch.final_attack.hit_damage` | `0.84` |
+| Dano do ⚔️ final, só com `grinch.hits` zerado | `grinch.final_attack.hit_damage` | `0.84` |
 | Pontos do ⚔️ final (guardados) | `grinch.final_attack.hit_score` | `2` |
 | Pontos de presente do 🎁 | `grinch.final_attack.gift_points.min` e `max` | `1` e `5` |
 | Snowballs do ❄️ final | `grinch.final_attack.snowballs_reward` | `1` |

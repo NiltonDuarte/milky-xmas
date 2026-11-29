@@ -128,8 +128,10 @@ type GrinchRules struct {
 	DefenseMinimum     int
 	DefenseMaxDefenses int
 	AttackDamage       int
-	AttackHeavyDamage  int
-	AttackBossHP       int
+	// AttackHeavyDamage is what a 🧊 takes when AttackDamage applies as it is. Otherwise only its
+	// ratio to AttackDamage counts.
+	AttackHeavyDamage int
+	AttackBossHP      int
 
 	FinalHitDamage int
 	// FinalHitScore is the score points a final hit awards, regardless of the HP it removes. The
@@ -247,7 +249,7 @@ func DefaultTuning() Tuning {
 			DefenseMinimum:           8,
 			DefenseMaxDefenses:       30,
 			AttackDamage:             667,
-			AttackHeavyDamage:        700,
+			AttackHeavyDamage:        801,
 			AttackBossHP:             500,
 			FinalHitDamage:           84,
 			FinalHitScore:            200,

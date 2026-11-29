@@ -54,3 +54,36 @@ func TestTreePersistsAndChecksRevision(t *testing.T) {
 		t.Fatalf("another server's tree = %+v", other)
 	}
 }
+
+func TestTreeDecayClockAndReserveSurviveAReload(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "tree.sqlite")
+	store, err := OpenSQLite(t.Context(), path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	rules, now := core.DefaultTreeRules(), time.Date(2026, 12, 1, 12, 0, 0, 0, time.UTC)
+	// Watered half an hour after a loss.
+	watered, err := core.Tree{Level: 106, Since: now}.Water(rules, now.Add(30*time.Minute), "alice")
+	if err != nil || watered.Level != 108 {
+		t.Fatalf("watering = %+v, %v", watered, err)
+	}
+	if saved, err := store.SaveTree(t.Context(), "s", 0, watered); !saved || err != nil {
+		t.Fatalf("save = %v, %v", saved, err)
+	}
+	store.Close()
+
+	store, err = OpenSQLite(t.Context(), path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer store.Close()
+	got, _, err := store.LoadTree(t.Context(), "s")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for after, want := range map[time.Duration]int{59 * time.Minute: 108, time.Hour: 107} {
+		if level := got.At(rules, now.Add(after)).Level; level != want {
+			t.Errorf("level %s after the last loss = %d, want %d", after, level, want)
+		}
+	}
+}

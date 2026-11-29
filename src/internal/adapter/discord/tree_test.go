@@ -153,11 +153,20 @@ func TestWaterInteraction(t *testing.T) {
 		image string
 	}{
 		{23, "tree1.jpg"}, {24, "tree2.jpg"}, {48, "tree2.jpg"}, {49, "tree3.png"},
-		{73, "tree3.png"}, {74, "tree4.jpg"}, {98, "tree4.jpg"},
+		{73, "tree3.png"}, {74, "tree4.jpg"}, {98, "tree4.jpg"}, {100, "tree4.jpg"}, {109, "tree4.jpg"},
 	} {
 		if got := water(t, waterBot(now, tt.start), "alice", http.StatusOK); got.image != tt.image {
 			t.Errorf("watering from %d%% shows %q, want %q", tt.start, got.image, tt.image)
 		}
+	}
+
+	got = water(t, waterBot(now, core.TreeFullLevel), "alice", http.StatusOK)
+	if !slices.Equal(got.calls, []string{"ack", "channel", "delete"}) || !strings.Contains(got.channel, "**102%** 💧\n🎄 The tree is full and alive!") {
+		t.Errorf("watering an alive tree = %+v", got)
+	}
+	got = water(t, waterBot(now, 109), "alice", http.StatusOK)
+	if !strings.Contains(got.channel, strings.Repeat("🟦", 10)+"  **110%** 💧") {
+		t.Errorf("watering to the limit = %+v", got)
 	}
 
 	got = water(t, waterBot(now, core.TreeMaxLevel), "alice", http.StatusOK)

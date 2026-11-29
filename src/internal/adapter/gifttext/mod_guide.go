@@ -237,8 +237,8 @@ func modWorld(tuning core.Tuning) []string {
 	tree, quotes := tuning.Tree, tuning.Quotes
 	return []string{
 		fmt.Sprintf("## 🌲 Christmas tree\nOne per server. Starts at %d%%, loses 1%% every %s. `/water` adds %d%% once every %s per player, "+
-			"and is refused at 100%%. It stops on %s UTC.",
-			tree.StartLevel, interval(tree.DecayInterval), tree.WaterPoints, interval(tree.WaterCooldown),
+			"and is refused at %d%%. It is alive from %d%%. It stops on %s UTC.",
+			tree.StartLevel, interval(tree.DecayInterval), tree.WaterPoints, interval(tree.WaterCooldown), core.TreeMaxLevel, core.TreeFullLevel,
 			tree.EventEnd.UTC().Format("January 2, 2006 at 15:04")),
 		fmt.Sprintf("### 📅 Advent calendar\n%d doors, shuffled for each player. One unlocks each day from December 1 at 00:00 UTC; "+
 			"missed ones stay open until the end of December 24 UTC.", core.AdventDays),

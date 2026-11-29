@@ -98,6 +98,15 @@ func TestLocalChatAppliesTunedTree(t *testing.T) {
 		t.Fatalf("second watering without a cooldown = %q, want 30%% water", got)
 	}
 
+	tuning.Tree.StartLevel = 108
+	send = tunedChat(t, tuning)
+	if got := send("/water"); !strings.Contains(got, strings.Repeat("🟦", 10)+"  **110%**") || !strings.Contains(got, "full and alive") {
+		t.Fatalf("watering to the limit = %q, want an alive tree at 110%%", got)
+	}
+	if got := send("/water"); !strings.Contains(got, "The tree is fully watered. Try again later!") {
+		t.Fatalf("watering at the limit = %q, want a refusal", got)
+	}
+
 	tuning.Tree.EventEnd = time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC)
 	send = tunedChat(t, tuning)
 	if got := send("/water"); !strings.Contains(got, "The event is over") {

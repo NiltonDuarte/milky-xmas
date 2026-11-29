@@ -14,7 +14,7 @@
 # - Referência dos números: docs/activity-drops-numbers.md e docs/grinch-fight-numbers.md.
 #
 # Não são ajustáveis aqui: 8 botões por drop e por tabuleiro, a linha final de 5
-# botões, o HP total do boss (100%) e o nível máximo de água da árvore (100%).
+# botões, o HP total do boss (100%) e os níveis da árvore (viva a partir de 100% de água, máximo de 110%).
 
 gifts:
   # Chances de raridade do gift em %. Os três somam 100.
@@ -59,12 +59,13 @@ grinch:
   fight_duration: 3m        # relógio de combate, começa quando o boss chega ao HP de snowballs.boss_hp_after
 
   # Quantos acertos cada fase de ataque (snowballs, ataque, final) pede: per_player para cada
-  # jogador na luta, nunca menos que minimum. Com os dois em 0, valem os danos de cada fase abaixo.
+  # jogador na luta, nunca menos que minimum. O dano de um acerto é o HP da fase dividido por esse
+  # número. Com os dois em 0, valem os danos fixos de cada fase abaixo.
   hits:
     per_player: 8
-    minimum: 15
+    minimum: 15                 # com 8 por jogador, só pesa para quem luta sozinho: é mais difícil de propósito
   click_cooldown: 0s            # espera entre duas ações de cada jogador na luta (0s = sem espera)
-  counterattack_percent: 10     # chance de o Grinch revidar em quem atacou (tira o mesmo HP de um erro na defesa)
+  counterattack_percent: 10     # chance de o Grinch revidar em quem atacou (tira o mesmo HP de um erro na defesa, também nas listas de aura)
   revive:                       # quem caiu volta gastando um gift próprio
     normal_hp_percent: 25       # HP com que volta usando um gift Normal (0 = não serve)
     rare_hp_percent: 50         # usando um Rare
@@ -75,7 +76,7 @@ grinch:
   # se o tempo acabar antes, o boss vence.
   snowballs:
     duration: 2m            # tempo para baixar o boss até boss_hp_after
-    damage: 4.17            # HP do boss por clique: vale só com grinch.hits zerado
+    damage: 4.17            # HP do boss por clique: só com grinch.hits zerado (hoje não é usado)
     boss_hp_after: 75       # a fase termina quando o boss chega a este HP
 
   # Fase 2: defesa. O dano total da fase (snowballs.boss_hp_after - defense.boss_hp_after)
@@ -89,13 +90,16 @@ grinch:
 
   # Fase 3: ataque. Os últimos golpes são cortados para não passar de boss_hp_after.
   attack:
-    damage: 6.67            # HP do boss por clique em ☃️: vale só com grinch.hits zerado
-    heavy_damage: 7         # HP do boss por clique em 🧊
+    # Com grinch.hits em uso só conta a proporção heavy_damage ÷ damage: o 🧊 tira essa proporção do
+    # dano do ☃️ (8.01 ÷ 6.67 = 20% a mais). Ao mudar um dos dois, ajuste o outro. Com grinch.hits
+    # zerado, os dois são o HP do boss por clique.
+    damage: 6.67            # ☃️
+    heavy_damage: 8.01      # 🧊 (8 daria menos de 20%, porque o dano é arredondado para baixo)
     boss_hp_after: 5
 
   # Fase 4: ataque final, até o boss chegar a 0.
   final_attack:
-    hit_damage: 0.84        # vale só com grinch.hits zerado
+    hit_damage: 0.84        # HP do boss por ⚔️: só com grinch.hits zerado (hoje não é usado)
     hit_score: 2            # pontos que ⚔️ dá ao jogador (guardados para uso futuro; o ranking de dano mostra só o dano)
     gift_points:            # 🎁 dá pontos de presente sorteados nesta faixa
       min: 1
@@ -107,12 +111,12 @@ grinch:
     coal: 1
     yellow_snowballs_per_group_member: 1   # Yellow Snowballs = nº de inscritos x este valor
 
-# Árvore de Natal compartilhada (/water). Os níveis de água são % do nível máximo (100).
+# Árvore de Natal compartilhada (/water). A árvore está viva a partir de 100% de água e guarda até 110%.
 tree:
   start_level: 10         # nível de uma árvore que ninguém regou ainda
   water_points: 2         # % de água que cada rega soma
   water_aura: 1           # pontos de good deeds na aura de quem rega (0 não dá nada)
-  decay_interval: 1h      # a árvore perde 1% de água a cada intervalo
+  decay_interval: 1h      # a árvore perde 1% de água a cada intervalo, mesmo que seja regada
   water_cooldown: 1h      # espera de cada jogador entre regas
   event_end: 2027-01-05T01:00:00Z   # data e hora UTC do fim do evento: a árvore para de secar e de ser regada
 
@@ -122,7 +126,7 @@ quotes:
   min_interval: 3h        # intervalo mínimo entre duas frases no mesmo canal
                           # (every_messages: 1 vira "a cada X tempo enquanto houver conversa")
 
-# Nice list e Naughty list: vantagens conforme a aura (de -50 a +50).
+# Nice list e Naughty list: vantagens e desvantagens conforme a aura (de -50 a +50).
 aura:
   nice_at: 25           # aura a partir da qual a pessoa está na Nice list
   naughty_at: -25       # aura a partir da qual (para baixo) está na Naughty list
@@ -132,11 +136,12 @@ aura:
   nice:                 # além do bônus de raridade no Random Active Drop
     daily_extra_gifts: 1            # gifts a mais no /daily claim
     water_extra_points: 1           # % de água a mais por rega
-    miss_hp_loss_percent: 34        # % de HP perdido ao errar a defesa (normal: grinch.defense)
+    miss_hp_loss_percent: 34        # desvantagem: % de HP perdido ao errar a defesa ou no revide (normal: grinch.defense);
+                                    # é o preço do dano a mais
     boss_damage_bonus_percent: 20   # % de dano a mais nos ataques ao Grinch
   naughty:
-    water_less_points: 1            # % de água a menos por rega (a rega soma no mínimo 1%)
-    miss_hp_loss_percent: 10        # % de HP perdido ao errar a defesa
+    water_less_points: 1            # desvantagem: % de água a menos por rega (a rega soma no mínimo 1%)
+    miss_hp_loss_percent: 10        # % de HP perdido ao errar a defesa ou no revide
     daily_yellow_snowballs: 1       # Yellow Snowballs a mais no /daily claim
     rain_double_percent: 25         # chance de o gift da Gift Rain vir em dobro
     rain_claim_cooldown: 30s        # espera entre coletas de Gift Rain (normal: drops.gift_rain.claim_cooldown)
