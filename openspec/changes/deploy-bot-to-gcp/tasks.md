@@ -38,6 +38,6 @@
 
 ## 7. Handoff
 
-- [ ] 7.1 Write `docs/deployment.md` (deploy, toggle, rollback, logs, backup, restore, token and key replacement, address change) and update `README.md`.
+- [x] 7.1 Write `docs/deployment.md` (deploy, toggle, rollback, logs, backup, restore, token and key replacement, address change) and update `README.md`.
 - [ ] 7.2 Run `go fmt ./...`, `go vet ./...`, `go test -race -count=1 ./...`, and `openspec validate deploy-bot-to-gcp --strict`.
 - [ ] 7.3 Get a reviewer pass on the diff and resolve blocking findings.
