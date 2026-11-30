@@ -28,7 +28,7 @@ A multi-stage build makes static `milky-bot` and `milky-backup` binaries (the SQ
 ### Workflows
 
 - `ci.yml` stays. A `build` workflow runs after CI succeeds on a push to `main`, checks out that commit, publishes the image, then deploys only when the repository variable `AUTO_DEPLOY` is `true`.
-- `deploy` runs by button with an optional older version, which is also the rollback. Both use one concurrency group and the `production` environment, limited to `main`.
+- `deploy` runs by button with an optional older version, which is also the rollback. Both use one concurrency group, backups another, and all use the `production` environment, limited to `main`.
 - `backup` runs daily and by button.
 - Actions are pinned by commit. Pull requests never get production access. No workflow prints or uploads the database as an artifact.
 
@@ -38,7 +38,9 @@ Production tuning therefore changes by commit and deploy.
 
 The VM accepts GitHub's key only with a forced command and OpenSSH `restrict`. The command is a root-owned script called through `bash`, since the disk does not allow direct execution. It accepts exactly `deploy sha256:<64 hex>`, `backup`, or `status`, and adds the fixed image name itself. The workflow pins the VM host key. The key lives in a GitHub environment secret.
 
-The forced command must not be writable by the account it serves. Google's guest agent manages `authorized_keys` and may grant accounts sudo, so the first task is a spike: create the account, confirm the restriction, and confirm it survives guest-agent updates and a reboot. The unrestricted form of this key must never be put in GCP metadata. If the spike fails, fall back to a small updater container that polls GHCR, which needs no inbound key; deploy success is then read from the bot's status instead of the workflow.
+The account is `milkydeploy`, recreated at every boot by a cloud-init file in the VM's `user-data` metadata (`deploy/cloud-config.yaml`), because Container-Optimized OS rebuilds `/etc`. `/var/lib/cloud` is in memory there, so cloud-init runs fully at each boot. The account has a fixed user ID, so its home stays its own, and `sudo` for the script only. This leaves Google's guest agent, its general `sudo` group, and the other bot's `startup-script` out of it. The first setup runs the same steps by hand, so no reboot is needed before launch; the reboot test confirms the rest. If it fails, fall back to a small updater container that polls GHCR, which needs no inbound key.
+
+The script waits for a running request before starting another, and the script's output never includes the bot's log, because workflow logs of a public repository are public.
 
 ### Container and files
 

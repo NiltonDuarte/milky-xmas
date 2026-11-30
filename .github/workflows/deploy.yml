@@ -1,0 +1,60 @@
+name: Deploy
+
+# The deploy button. Leave the version empty for the newest commit on main, or give the full hash of
+# an older published commit to roll back.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Full commit hash (empty deploys the newest commit on main)
+        required: false
+        type: string
+  workflow_call:
+    inputs:
+      version:
+        required: true
+        type: string
+
+permissions: {}
+
+jobs:
+  deploy:
+    name: Deploy
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: production
+    concurrency:
+      group: production
+      cancel-in-progress: false
+    steps:
+      - name: Find the image
+        id: image
+        env:
+          VERSION: ${{ inputs.version || github.sha }}
+        run: |
+          if [[ ! $VERSION =~ ^[0-9a-f]{40}$ ]]; then
+            echo "::error::The version must be a full commit hash of 40 characters."
+            exit 1
+          fi
+          if ! digest=$(docker buildx imagetools inspect "ghcr.io/niltonduarte/milky-xmas:${VERSION}" --format '{{json .Manifest.Digest}}' | tr -d '"'); then
+            echo "::error::There is no published image of ${VERSION}. Wait for its build to finish."
+            exit 1
+          fi
+          [[ $digest =~ ^sha256:[0-9a-f]{64}$ ]]
+          echo "digest=${digest}" >> "$GITHUB_OUTPUT"
+      - name: Deploy to the VM
+        env:
+          ADDRESS: ${{ secrets.VM_ADDRESS }}
+          HOST_KEY: ${{ secrets.VM_HOST_KEY }}
+          DEPLOY_KEY: ${{ secrets.VM_DEPLOY_KEY }}
+          DIGEST: ${{ steps.image.outputs.digest }}
+          VERSION: ${{ inputs.version || github.sha }}
+        run: |
+          umask 077
+          printf '%s\n' "$DEPLOY_KEY" > "$RUNNER_TEMP/key"
+          printf 'vm %s\n' "$HOST_KEY" > "$RUNNER_TEMP/hosts"
+          ssh -i "$RUNNER_TEMP/key" -o IdentitiesOnly=yes -o BatchMode=yes -o ConnectTimeout=30 \
+            -o StrictHostKeyChecking=yes -o HostKeyAlias=vm -o UserKnownHostsFile="$RUNNER_TEMP/hosts" \
+            -o ServerAliveInterval=15 "milkydeploy@${ADDRESS}" "deploy ${DIGEST}"
+          echo "Production runs \`${VERSION}\`." >> "$GITHUB_STEP_SUMMARY"

@@ -1,0 +1,6 @@
+*
+!go.mod
+!go.sum
+!src
+!tuning.yaml
+**/*_test.go

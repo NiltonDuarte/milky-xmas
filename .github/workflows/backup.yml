@@ -1,0 +1,63 @@
+name: Backup
+
+# Saves a copy of the production database to a private Google Cloud Storage bucket. The copy holds
+# player IDs: never print it, cache it, or upload it as an artifact.
+on:
+  schedule:
+    - cron: '17 6 * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  backup:
+    name: Backup
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: production
+    concurrency:
+      group: backup
+      cancel-in-progress: false
+    permissions:
+      id-token: write
+    steps:
+      - name: Copy the database from the VM
+        env:
+          ADDRESS: ${{ secrets.VM_ADDRESS }}
+          HOST_KEY: ${{ secrets.VM_HOST_KEY }}
+          DEPLOY_KEY: ${{ secrets.VM_DEPLOY_KEY }}
+        run: |
+          umask 077
+          printf '%s\n' "$DEPLOY_KEY" > "$RUNNER_TEMP/key"
+          printf 'vm %s\n' "$HOST_KEY" > "$RUNNER_TEMP/hosts"
+          ssh -i "$RUNNER_TEMP/key" -o IdentitiesOnly=yes -o BatchMode=yes -o ConnectTimeout=30 \
+            -o StrictHostKeyChecking=yes -o HostKeyAlias=vm -o UserKnownHostsFile="$RUNNER_TEMP/hosts" \
+            -o ServerAliveInterval=15 "milkydeploy@${ADDRESS}" backup > "$RUNNER_TEMP/gifts.sqlite.gz"
+          rm -f "$RUNNER_TEMP/key"
+          gzip --decompress --stdout "$RUNNER_TEMP/gifts.sqlite.gz" > "$RUNNER_TEMP/gifts.sqlite"
+          [[ $(head --bytes 15 "$RUNNER_TEMP/gifts.sqlite") == 'SQLite format 3' ]]
+          rm -f "$RUNNER_TEMP/gifts.sqlite"
+      - name: Sign in to Google Cloud
+        id: google
+        uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3
+        with:
+          workload_identity_provider: ${{ secrets.GCP_IDENTITY_PROVIDER }}
+          service_account: ${{ secrets.GCP_BACKUP_ACCOUNT }}
+          token_format: access_token
+          access_token_lifetime: 600s
+          create_credentials_file: false
+      - name: Save the copy
+        env:
+          TOKEN: ${{ steps.google.outputs.access_token }}
+          BUCKET: ${{ secrets.BACKUP_BUCKET }}
+        run: |
+          name="gifts-$(date --utc +%Y%m%dT%H%M%SZ).sqlite.gz"
+          curl --fail --silent --show-error --retry 3 --output /dev/null \
+            --header "Authorization: Bearer ${TOKEN}" --header 'Content-Type: application/gzip' \
+            --data-binary "@${RUNNER_TEMP}/gifts.sqlite.gz" \
+            "https://storage.googleapis.com/upload/storage/v1/b/${BUCKET}/o?uploadType=media&ifGenerationMatch=0&name=${name}"
+          echo "Saved \`${name}\`." >> "$GITHUB_STEP_SUMMARY"
+      - name: Remove the copy
+        if: always()
+        run: rm -f "$RUNNER_TEMP"/gifts.sqlite* "$RUNNER_TEMP/key"

@@ -1,0 +1,16 @@
+#cloud-config
+# GCP metadata "user-data" of the production VM. Container-Optimized OS runs it at every boot, which
+# recreates the account used by GitHub. Replace DEPLOY_PUBLIC_KEY before setting it.
+users:
+  - name: milkydeploy
+    uid: 2500
+    lock_passwd: true
+    shell: /bin/bash
+    ssh_authorized_keys:
+      - restrict,command="sudo -n /bin/bash /var/lib/milky-xmas/bin/milky.sh \"$SSH_ORIGINAL_COMMAND\"" DEPLOY_PUBLIC_KEY
+write_files:
+  - path: /etc/sudoers.d/milkydeploy
+    permissions: '0440'
+    owner: root:root
+    content: |
+      milkydeploy ALL=(root) NOPASSWD: /bin/bash /var/lib/milky-xmas/bin/milky.sh *

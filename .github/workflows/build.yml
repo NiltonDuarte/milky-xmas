@@ -1,0 +1,56 @@
+name: Build
+
+# Publishes an image of each commit on main that passes CI, and deploys it while the repository
+# variable AUTO_DEPLOY is "true".
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+
+permissions: {}
+
+jobs:
+  build:
+    name: Build
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.head_repository.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      packages: write
+    env:
+      IMAGE: ghcr.io/niltonduarte/milky-xmas
+      VERSION: ${{ github.event.workflow_run.head_sha }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          persist-credentials: false
+      - name: Build the image
+        run: >-
+          docker build --pull --provenance=false
+          --label "org.opencontainers.image.source=https://github.com/${GITHUB_REPOSITORY}"
+          --label "org.opencontainers.image.revision=${VERSION}"
+          --tag "${IMAGE}:${VERSION}" .
+      - name: Publish the image
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          echo "$GITHUB_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+          docker push "${IMAGE}:${VERSION}"
+          docker logout ghcr.io
+          echo "Published \`${VERSION}\`." >> "$GITHUB_STEP_SUMMARY"
+
+  deploy:
+    name: Automatic deploy
+    needs: build
+    if: vars.AUTO_DEPLOY == 'true'
+    permissions: {}
+    uses: ./.github/workflows/deploy.yml
+    with:
+      version: ${{ github.event.workflow_run.head_sha }}
+    secrets: inherit

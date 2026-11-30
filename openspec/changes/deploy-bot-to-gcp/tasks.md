@@ -9,12 +9,12 @@
 ## 2. Image and backup command
 
 - [x] 2.1 Add `src/cmd/backup` over a giftstore backup function. Verify with tests for a copy made during writes, a damaged database, an unwritable destination, and an existing destination.
-- [ ] 2.2 Add the Dockerfile and `.dockerignore`. Verify locally that it runs without root, reads the bundled tuning, keeps the database across restarts, and contains no secrets.
+- [x] 2.2 Add the Dockerfile and `.dockerignore`. Verify locally that it runs without root, reads the bundled tuning, keeps the database across restarts, and contains no secrets.
 
 ## 3. VM
 
 - [ ] 3.1 Spike the limited key: forced command, refusal of everything else, and guest-agent behavior. Record the result; choose the fallback in the design if it fails.
-- [ ] 3.2 Write the VM script for deploy, backup, and status. Verify with tests using a fake `docker`: success, failed pull, failed backup, not ready with a previous version, not ready on the first deploy, rejected input, and overlapping runs.
+- [x] 3.2 Write the VM script for deploy, backup, and status. Verify with tests using a fake `docker`: success, failed pull, failed backup, not ready with a previous version, not ready on the first deploy, rejected input, and overlapping runs.
 - [ ] 3.3 Set up the directories, account, token (private prompt), and production server ID. Verify file permissions and that the other bot kept running.
 
 ## 4. GitHub
