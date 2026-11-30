@@ -13,15 +13,15 @@
 
 ## 3. VM
 
-- [ ] 3.1 Spike the limited key: forced command, refusal of everything else, and guest-agent behavior. Record the result; choose the fallback in the design if it fails.
+- [x] 3.1 Spike the limited key: forced command, refusal of everything else, and guest-agent behavior. Record the result; choose the fallback in the design if it fails.
 - [x] 3.2 Write the VM script for deploy, backup, and status. Verify with tests using a fake `docker`: success, failed pull, failed backup, not ready with a previous version, not ready on the first deploy, rejected input, and overlapping runs.
 - [ ] 3.3 Set up the directories, account, token (private prompt), and production server ID. Verify file permissions and that the other bot kept running.
 
 ## 4. GitHub
 
 - [ ] 4.1 Add the build workflow after CI with the `AUTO_DEPLOY` toggle, and the deploy button with a version. Verify with the workflow linter, toggle off and on, and a rollback.
-- [ ] 4.2 Create the `production` environment limited to `main`, with the deploy key, host key, and address. Verify that pull requests do not get them.
-- [ ] 4.3 Make the GHCR image public and verify that the VM can download it without credentials.
+- [x] 4.2 Create the `production` environment limited to `main`, with the deploy key, host key, and address. Verify that pull requests do not get them.
+- [x] 4.3 Make the GHCR image public and verify that the VM can download it without credentials.
 
 ## 5. Backups
 
