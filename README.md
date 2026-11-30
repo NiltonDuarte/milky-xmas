@@ -38,7 +38,7 @@ The planned opt-in Discord mode for the local chat can read or post bot messages
 
 Create a bot in the [Discord Developer Portal](https://discord.com/developers/applications) and install it in a test server with the bot and application commands scopes. Use a channel where your account can send messages and use application commands. Leave the application's Interactions Endpoint URL blank so it receives interactions through the Gateway. [Discord interaction delivery](https://docs.discord.com/developers/interactions/receiving-and-responding)
 
-Set `DISCORD_BOT_TOKEN` to the bot token in your local environment and set `DISCORD_TEST_GUILD_ID` to the test server ID. Set `MILKY_GIFT_DB` to a SQLite file on a persistent writable volume. The bot creates the file and schema on startup. Keep that file across restarts to retain gift inventories, aura, and cooldowns.
+Set `DISCORD_BOT_TOKEN` to the bot token in your local environment and set `DISCORD_GUILD_ID` to the test server ID. The bot serves only that server, so a test bot and the production bot can share a token as long as each has its own server. Set `MILKY_GIFT_DB` to a SQLite file on a persistent writable volume. The bot creates the file and schema on startup. Keep that file across restarts to retain gift inventories, aura, and cooldowns.
 
 Start the bot:
 

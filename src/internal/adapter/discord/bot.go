@@ -26,6 +26,9 @@ type bot struct {
 }
 
 func Run(ctx context.Context, token, guildID string, service app.Service, setup *app.GuildSetup, encounter func(string, string) *app.GrinchEncounter, tree *app.Tree) error {
+	if guildID == "" {
+		return errors.New("a Discord server is required")
+	}
 	runCtx, stop := context.WithCancel(ctx)
 	channels := &grinchChannels{ctx: runCtx, setup: setup, build: encounter, workers: make(map[grinchChannel]grinchWorker)}
 	defer func() {
@@ -44,7 +47,7 @@ func Run(ctx context.Context, token, guildID string, service app.Service, setup 
 		b.guildAvailable(runCtx, s, event.Guild)
 	})
 	session.AddHandler(func(_ *discordgo.Session, event *discordgo.GuildDelete) {
-		if event.Guild != nil {
+		if event.Guild != nil && b.permitsGuild(event.ID) {
 			channels.remove(event.ID)
 		}
 	})
@@ -69,7 +72,7 @@ func Run(ctx context.Context, token, guildID string, service app.Service, setup 
 		return fmt.Errorf("look up Discord bot user: %w", err)
 	}
 	go b.avatars.run(runCtx, self.ID) // A bot's user ID is its application ID.
-	log.Printf("Discord bot ready with /setup and gameplay commands (configured test guild %q)", guildID)
+	log.Printf("Discord bot ready with /setup and gameplay commands (serving Discord server %s)", guildID)
 	<-ctx.Done()
 	return nil
 }
@@ -107,9 +110,6 @@ func (b bot) registerCommands(ctx context.Context, session *discordgo.Session) e
 	wanted := make(map[string]bool, len(commands))
 	for _, command := range commands {
 		wanted[command.Name] = true
-		if b.guildID == "" {
-			command.Contexts = &[]discordgo.InteractionContextType{discordgo.InteractionContextGuild}
-		}
 		if _, err := session.ApplicationCommandCreate(user.ID, b.guildID, command, discordgo.WithContext(ctx)); err != nil {
 			return fmt.Errorf("register /%s in Discord server %s: %w", command.Name, b.guildID, err)
 		}

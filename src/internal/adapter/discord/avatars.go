@@ -26,7 +26,8 @@ import (
 )
 
 // Discord cannot put a picture inside text, but it can put an emoji there. The bot keeps one
-// application emoji per player, made from their avatar, and writes it before their mention.
+// application emoji per player, made from their avatar, and writes it before their mention. Bots
+// that share a token share those emojis, so each one only touches the emojis of its own server.
 
 const (
 	// Discord's limits on the characters of a Components V2 message and of a plain one.
@@ -46,6 +47,7 @@ type avatarRequest struct{ userID, url string }
 type avatarEmojis struct {
 	session *discordgo.Session
 	guild   string
+	scope   string // The part of an emoji name that tells its server.
 
 	mu     sync.Mutex
 	appID  string
@@ -56,7 +58,7 @@ type avatarEmojis struct {
 
 func newAvatarEmojis(session *discordgo.Session, guild string) *avatarEmojis {
 	return &avatarEmojis{
-		session: session, guild: guild, emojis: make(map[string]avatarEmoji), asked: make(map[avatarRequest]bool),
+		session: session, guild: guild, scope: avatarScope(guild), emojis: make(map[string]avatarEmoji), asked: make(map[avatarRequest]bool),
 		queue: make(chan avatarRequest, 500),
 	}
 }
@@ -91,7 +93,7 @@ func (a *avatarEmojis) load(ctx context.Context, appID string) error {
 	defer a.mu.Unlock()
 	a.appID = appID
 	for _, emoji := range existing {
-		if userID, hash, ok := parseAvatarName(emoji.Name); ok {
+		if userID, hash, ok := parseAvatarName(emoji.Name, a.scope); ok {
 			a.emojis[userID] = avatarEmoji{emoji.ID, emoji.Name, hash}
 		}
 	}
@@ -143,7 +145,7 @@ func (a *avatarEmojis) make(ctx context.Context, request avatarRequest) error {
 	if err != nil {
 		return err
 	}
-	name, err := avatarName(request.userID, hash)
+	name, err := avatarName(request.userID, hash, a.scope)
 	if err != nil {
 		return err
 	}
@@ -229,20 +231,27 @@ func avatarHash(url string) string {
 	return hex.EncodeToString(sum[:3])
 }
 
-// avatarName carries the player and the picture, so the emojis can be matched again after a
+func avatarScope(guild string) string {
+	sum := sha1.Sum([]byte(guild))
+	return hex.EncodeToString(sum[:3])
+}
+
+// avatarName carries the player, the picture, and the server, so the emojis can be matched again after a
 // restart. Emoji names hold up to 32 letters, digits, and underscores.
-func avatarName(userID, hash string) (string, error) {
+func avatarName(userID, hash, scope string) (string, error) {
 	id, err := strconv.ParseUint(userID, 10, 64)
 	if err != nil {
 		return "", fmt.Errorf("user ID %q: %w", userID, err)
 	}
-	return "u" + strconv.FormatUint(id, 36) + "_" + hash, nil
+	return "u" + strconv.FormatUint(id, 36) + "_" + hash + "_" + scope, nil
 }
 
-func parseAvatarName(name string) (string, string, bool) {
-	encoded, hash, found := strings.Cut(strings.TrimPrefix(name, "u"), "_")
+// parseAvatarName reads a name made for the given server. Any other name is not this bot's emoji.
+func parseAvatarName(name, scope string) (string, string, bool) {
+	encoded, rest, found := strings.Cut(strings.TrimPrefix(name, "u"), "_")
+	hash, owner, scoped := strings.Cut(rest, "_")
 	id, err := strconv.ParseUint(encoded, 36, 64)
-	if !strings.HasPrefix(name, "u") || !found || err != nil || len(hash) != 6 {
+	if !strings.HasPrefix(name, "u") || !found || !scoped || owner != scope || err != nil || len(hash) != 6 {
 		return "", "", false
 	}
 	return strconv.FormatUint(id, 10), hash, true

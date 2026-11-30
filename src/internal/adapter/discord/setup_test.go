@@ -33,7 +33,7 @@ func TestSetupChannels(t *testing.T) {
 		stop()
 		channels.wait()
 	}()
-	b := bot{setup: setup, grinches: channels}
+	b := bot{guildID: "200", setup: setup, grinches: channels}
 	session, err := discordgo.New("Bot fixture")
 	if err != nil {
 		t.Fatal(err)

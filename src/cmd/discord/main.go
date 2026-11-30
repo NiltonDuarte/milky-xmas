@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"log"
 	"math/rand/v2"
@@ -26,11 +27,9 @@ func main() {
 		log.Fatal("DISCORD_BOT_TOKEN is required")
 	}
 
-	guildID := strings.TrimSpace(os.Getenv("DISCORD_TEST_GUILD_ID"))
-	if guildID != "" {
-		if id, err := strconv.ParseUint(guildID, 10, 64); err != nil || id == 0 {
-			log.Fatal("DISCORD_TEST_GUILD_ID must be a valid Discord server ID")
-		}
+	guildID, err := configuredServer(os.Getenv)
+	if err != nil {
+		log.Fatal(err)
 	}
 
 	path := strings.TrimSpace(os.Getenv("MILKY_GIFT_DB"))
@@ -54,6 +53,22 @@ func main() {
 		closeLog()
 		os.Exit(1)
 	}
+}
+
+// configuredServer reads the one Discord server this bot serves. It is required because bots that
+// share a token would otherwise both answer in every server.
+func configuredServer(getenv func(string) string) (string, error) {
+	guildID := strings.TrimSpace(getenv("DISCORD_GUILD_ID"))
+	if guildID == "" {
+		if strings.TrimSpace(getenv("DISCORD_TEST_GUILD_ID")) != "" {
+			return "", errors.New("DISCORD_TEST_GUILD_ID is now called DISCORD_GUILD_ID: rename it and start again")
+		}
+		return "", errors.New("DISCORD_GUILD_ID is required: set it to the ID of the Discord server this bot serves")
+	}
+	if id, err := strconv.ParseUint(guildID, 10, 64); err != nil || id == 0 {
+		return "", errors.New("DISCORD_GUILD_ID must be a valid Discord server ID")
+	}
+	return guildID, nil
 }
 
 func run(ctx context.Context, token, guildID, path string, tuning core.Tuning) error {

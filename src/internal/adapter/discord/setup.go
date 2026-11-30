@@ -35,8 +35,10 @@ func setupCommand() *discordgo.ApplicationCommand {
 	}
 }
 
+// permitsGuild reports whether an event belongs to the server this bot serves. Another bot with the
+// same token may serve the other servers.
 func (b bot) permitsGuild(guild string) bool {
-	return guild != "" && (b.guildID == "" || b.guildID == guild)
+	return guild != "" && b.guildID == guild
 }
 
 func (b bot) guildAvailable(ctx context.Context, session *discordgo.Session, guild *discordgo.Guild) {
