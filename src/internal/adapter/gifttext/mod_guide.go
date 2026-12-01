@@ -24,6 +24,7 @@ var ModGuideTopics = []StatsChoice{
 	{Value: "fight", Label: "Grinch: numbers", Emoji: "⚔️"},
 	{Value: "world", Label: "Tree, Advent, snowballs, quotes", Emoji: "🌲"},
 	{Value: "records", Label: "Stats, data and changing numbers", Emoji: "📊"},
+	{Value: "issues", Label: "Known issues", Emoji: "🐞"},
 }
 
 // ModGuide explains one topic of the bot to a moderator, with the numbers in use. It reports false
@@ -50,6 +51,8 @@ func ModGuide(topic string, tuning core.Tuning) ([]string, bool) {
 		return modWorld(tuning), true
 	case "records":
 		return modRecords(), true
+	case "issues":
+		return modKnownIssues(), true
 	}
 	return nil, false
 }
@@ -257,5 +260,15 @@ func modRecords() []string {
 		"### 🔁 If the bot restarts\nOpen gift drops stop working, and the message counts for rains and quotes start over.",
 		"### 🔧 Changing numbers\nNot possible from Discord. Whoever runs the bot edits `tuning.yaml` and restarts it. " +
 			"This guide and `/guide` then show the new numbers.",
+	}
+}
+
+// modKnownIssues lists problems the bot cannot fix, so moderators can answer players.
+func modKnownIssues() []string {
+	return []string{
+		"## 🐞 Known issues",
+		"### ⏳ Fight timers on phones\n" +
+			"In the Discord phone app, the countdowns of a Grinch fight (start, escape and last chance) do not update. " +
+			"This is a limitation of Discord.",
 	}
 }

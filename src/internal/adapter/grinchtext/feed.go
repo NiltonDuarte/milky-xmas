@@ -56,7 +56,7 @@ var (
 	}
 	// What the Grinch says when a player loses their last HP.
 	linesDown = []string{
-		"Another one off my naughty list!",
+		"Another one down in the snow!",
 		"Nap time. Don't wake them.",
 		"Max, drag that one off the snow.",
 		"One less Who to bother me!",

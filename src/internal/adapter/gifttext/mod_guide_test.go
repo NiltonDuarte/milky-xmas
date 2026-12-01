@@ -57,3 +57,11 @@ func TestModGuideFollowsTuning(t *testing.T) {
 		t.Errorf("the spawn chance in use is missing:\n%s", text)
 	}
 }
+
+func TestModGuideListsTheKnownIssues(t *testing.T) {
+	issues, ok := ModGuide("issues", core.DefaultTuning())
+	text := strings.Join(issues, "\n")
+	if !ok || !strings.Contains(text, "Discord phone app") || !strings.Contains(text, "limitation of Discord") {
+		t.Fatalf("known issues = %q, %v", text, ok)
+	}
+}
