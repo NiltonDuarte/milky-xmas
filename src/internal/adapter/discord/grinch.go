@@ -334,13 +334,17 @@ func (display grinchDisplay) Announce(ctx context.Context, state core.Grinch) (a
 	defer cancel()
 	send := func(message *discordgo.MessageSend) (*discordgo.Message, error) {
 		message.Flags = discordgo.MessageFlagsIsComponentsV2
-		message.AllowedMentions = &discordgo.MessageAllowedMentions{}
+		if message.AllowedMentions == nil {
+			message.AllowedMentions = &discordgo.MessageAllowedMentions{}
+		}
 		return display.session.ChannelMessageSendComplex(display.channel, message,
 			discordgo.WithContext(ctx), discordgo.WithRetryOnRatelimit(false), discordgo.WithRestRetries(0))
 	}
+	elfs := elfRoleOf(display.session, display.channel)
 	picture, err := send(&discordgo.MessageSend{
-		Components: grinchPictureView(state, grinchImageName),
-		Files:      []*discordgo.File{grinchPicture{grinchImageName, grinchImage}.file()},
+		Components:      grinchPictureView(state, grinchImageName, elfs),
+		Files:           []*discordgo.File{grinchPicture{grinchImageName, grinchImage}.file()},
+		AllowedMentions: elfPing(elfs), // The only message of a fight that notifies anyone.
 	})
 	if err != nil {
 		return app.GrinchAnnouncement{}, err
@@ -436,11 +440,11 @@ func (display grinchDisplay) updatePicture(ctx context.Context, state core.Grinc
 	if !final && display.shown.is(state.PictureID, picture.name) {
 		return nil
 	}
-	components := grinchPictureView(state, picture.name)
+	components := grinchPictureView(state, picture.name, elfRoleOf(display.session, display.channel))
 	files := []*discordgo.File{picture.file()}
 	_, err := display.session.ChannelMessageEditComplex(&discordgo.MessageEdit{
 		ID: state.PictureID, Channel: display.channel, Components: &components, Flags: discordgo.MessageFlagsIsComponentsV2,
-		Files: files, Attachments: attachmentsFor(files),
+		Files: files, Attachments: attachmentsFor(files), AllowedMentions: elfPing(""),
 	}, discordgo.WithContext(ctx))
 	switch {
 	case err == nil:

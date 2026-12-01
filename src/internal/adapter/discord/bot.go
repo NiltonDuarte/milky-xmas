@@ -104,6 +104,7 @@ func (b bot) registerCommands(ctx context.Context, session *discordgo.Session) e
 		statsCommand(),
 		guideCommand(),
 		modGuideCommand(),
+		elfArmyCommand(),
 		helpCommand(),
 		setupCommand(),
 	}
@@ -221,6 +222,9 @@ func (b bot) handleInteraction(session *discordgo.Session, event *discordgo.Inte
 		if len(data.Options) == 0 {
 			b.handleModGuide(session, event.Interaction)
 		}
+		return
+	case elfArmyCommandName:
+		b.handleElfArmy(session, event.Interaction, data.Options)
 		return
 	case gifttext.HelpCommand:
 		if sub := commandSubcommand(data.Options, gifttext.HelpSubcommand); sub != nil && len(sub.Options) == 0 {

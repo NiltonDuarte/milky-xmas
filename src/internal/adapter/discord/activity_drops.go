@@ -88,7 +88,11 @@ func (b bot) observeDrop(session *discordgo.Session, event *discordgo.MessageCre
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
 	defer cancel()
-	sent, err := session.ChannelMessageSendComplex(event.ChannelID, dropMessage(*drop, b.drops.pick), discordgo.WithContext(ctx))
+	message := dropMessage(*drop, b.drops.pick)
+	if role := elfRoleOf(session, event.ChannelID); role != "" {
+		message.Content, message.AllowedMentions = "<@&"+role+">\n"+message.Content, elfPing(role)
+	}
+	sent, err := session.ChannelMessageSendComplex(event.ChannelID, message, discordgo.WithContext(ctx))
 	if err != nil {
 		log.Printf("Announce activity gift drop: %v", err)
 		return

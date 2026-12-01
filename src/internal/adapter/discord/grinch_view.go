@@ -26,9 +26,15 @@ const (
 	colorActivity = 0x1E1F22 // The darkest tone, so the activity box stands out from the panel above it.
 )
 
-// grinchPictureView is the message above the fight's text, with only the picture.
-func grinchPictureView(state core.Grinch, image string) []discordgo.MessageComponent {
-	return []discordgo.MessageComponent{grinchContainer(grinchAccent(state), []discordgo.MessageComponent{grinchGallery([]string{image})})}
+// grinchPictureView is the message above the fight's text: the picture, and above it the tag of
+// the elfs role when the server has one.
+func grinchPictureView(state core.Grinch, image, elfRole string) []discordgo.MessageComponent {
+	view := []discordgo.MessageComponent{grinchContainer(grinchAccent(state), []discordgo.MessageComponent{grinchGallery([]string{image})})}
+	if elfRole != "" {
+		call := discordgo.TextDisplay{Content: "<@&" + elfRole + "> 👽 The Grinch appeared!"}
+		view = append([]discordgo.MessageComponent{call}, view...)
+	}
+	return view
 }
 
 func grinchAccent(state core.Grinch) int {

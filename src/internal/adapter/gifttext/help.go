@@ -41,6 +41,7 @@ func Help(access HelpAccess) string {
 			text.WriteString("/give gift <player> <amount> <rarity>  Give gifts to a player\n")
 			text.WriteString("/grinch summon                         Summon the Grinch\n")
 			text.WriteString("/spirit                                Reveal the Christmas spirit\n")
+			text.WriteString("/elf-army [channel]                    Post the button to join the elfs\n")
 		}
 		if access.Manager {
 			text.WriteString("/setup view                            See the configured channels\n")

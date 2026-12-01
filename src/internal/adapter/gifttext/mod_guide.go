@@ -63,7 +63,7 @@ func modOverview() []string {
 		"### 👥 Everyone\n" +
 			"`/daily claim` · `/look in-your-stocking` · `/send gift` · `/open gift` · `/naughty or-nice-list` · `/throw snowball` · " +
 			"`/advent calendar` · `/water` · `/stats` · `/guide` · `/help me-milky`",
-		"### 🧰 Manage Messages\n`/give gift` · `/grinch summon` · `/spirit` · `/mod-guide`\n" +
+		"### 🧰 Manage Messages\n`/give gift` · `/grinch summon` · `/spirit` · `/elf-army` · `/mod-guide`\n" +
 			"### ⚙️ Manage Server\n`/setup view` · `/setup channel`\n" +
 			"-# Administrators can use all of them.",
 		"### 🤖 On its own\nGift drops, Grinch visits, Christmas quotes, the tree losing water and the Advent doors unlocking.",
@@ -81,7 +81,7 @@ func modSetup() []string {
 			"• View Channel and Send Messages\n" +
 			"• Attach Files: pictures and fight standings\n" +
 			"• Manage Roles, with its role above `elfs`: elf army button",
-		"-# The Christmas introduction and its elf army button are turned off for now. Turning off boss stops the Grinch in that channel.",
+		"-# The Christmas introduction is turned off for now; `/elf-army` posts its button. Turning off boss stops the Grinch in that channel.",
 	}
 }
 
@@ -96,6 +96,9 @@ func modTools() []string {
 		"**`/spirit`**\n" +
 			"Posts the server's Christmas spirit **for everyone to see**: the good auras added up against the bad ones, " +
 			"as they are at that moment. Meant for the end of the event.",
+		"**`/elf-army [channel]`**\n" +
+			"Posts the button that gives the `elfs` role, in this channel or the chosen one. " +
+			"Gift drops and Grinch fights tag that role. Keep it mentionable, or nobody is notified.",
 	}
 }
 

@@ -28,7 +28,7 @@ func TestModGuideTopics(t *testing.T) {
 	for _, command := range []string{
 		"/daily claim", "/look in-your-stocking", "/send gift", "/open gift", "/naughty or-nice-list", "/throw snowball",
 		"/advent calendar", "/water", "/stats", "/guide", "/help me-milky", "/give gift", "/grinch summon", "/spirit",
-		"/mod-guide", "/setup view", "/setup channel",
+		"/mod-guide", "/elf-army", "/setup view", "/setup channel",
 	} {
 		if !strings.Contains(all.String(), command) {
 			t.Errorf("the moderator guide does not mention %s", command)
