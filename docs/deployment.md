@@ -11,6 +11,8 @@ Every commit on `main` that passes CI is published as an image (the **Build** wo
 
 A deploy restarts the bot: open drops are lost and a fight is interrupted, so deploy between fights and keep `AUTO_DEPLOY` off during the event. If the new version is not ready in time, the previous version and its data return and the workflow fails.
 
+The bot can be deployed before it is invited to its server: it waits and adds its commands within a minute of joining. A successful deploy therefore does not prove that the server ID is right; check that the commands appear.
+
 The numbers of the event are in `tuning.yaml`, which is part of the image: commit the change and deploy.
 
 ## Roll back

@@ -64,17 +64,58 @@ func Run(ctx context.Context, token, guildID string, service app.Service, setup 
 		return fmt.Errorf("open Discord gateway: %w", err)
 	}
 	defer session.Close()
-	if err := b.registerCommands(ctx, session); err != nil {
-		return err
+	invited := b.inServer(session)
+	if invited {
+		if err := b.registerCommands(ctx, session); err != nil {
+			return err
+		}
 	}
 	self, err := session.User("@me", discordgo.WithContext(ctx))
 	if err != nil {
 		return fmt.Errorf("look up Discord bot user: %w", err)
 	}
 	go b.avatars.run(runCtx, self.ID) // A bot's user ID is its application ID.
-	log.Printf("Discord bot ready with /setup and gameplay commands (serving Discord server %s)", guildID)
+	if invited {
+		log.Printf("Discord bot ready with /setup and gameplay commands (serving Discord server %s)", guildID)
+	} else {
+		log.Printf("Discord bot ready, waiting to be invited to Discord server %s", guildID)
+		go awaitInvite(runCtx, inviteCheckInterval,
+			func() bool { return b.inServer(session) },
+			func() error { return b.registerCommands(runCtx, session) })
+	}
 	<-ctx.Done()
 	return nil
+}
+
+const inviteCheckInterval = 30 * time.Second
+
+// inServer reports whether the connected bot is a member of its server.
+func (b bot) inServer(session *discordgo.Session) bool {
+	_, err := session.State.Guild(b.guildID)
+	return err == nil
+}
+
+// awaitInvite registers the commands once the bot joins its server. It keeps trying after a failure,
+// for example an invite without permission to add commands that is corrected later.
+func awaitInvite(ctx context.Context, interval time.Duration, joined func() bool, register func() error) {
+	ticker := time.NewTicker(interval)
+	defer ticker.Stop()
+	for {
+		select {
+		case <-ctx.Done():
+			return
+		case <-ticker.C:
+		}
+		if !joined() {
+			continue
+		}
+		if err := register(); err != nil {
+			log.Printf("Joined the Discord server, but could not add the commands yet: %v", err)
+			continue
+		}
+		log.Print("Joined the Discord server and added the commands")
+		return
+	}
 }
 
 func (b bot) registerCommands(ctx context.Context, session *discordgo.Session) error {

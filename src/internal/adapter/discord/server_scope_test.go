@@ -1,6 +1,8 @@
 package discord
 
 import (
+	"context"
+	"errors"
 	"net/http"
 	"path/filepath"
 	"testing"
@@ -74,5 +76,55 @@ func TestEventsOfAnotherServerAreIgnored(t *testing.T) {
 func TestRunRequiresAServer(t *testing.T) {
 	if err := Run(t.Context(), "token", "", app.Service{}, nil, nil, nil); err == nil {
 		t.Error("started without a server")
+	}
+}
+
+func TestAwaitInviteRegistersOnceInvited(t *testing.T) {
+	checks, attempts := 0, 0
+	joined := func() bool {
+		checks++
+		return checks > 2
+	}
+	awaitInvite(t.Context(), time.Millisecond, joined, func() error {
+		if checks <= 2 {
+			t.Error("registered commands before the invite")
+		}
+		attempts++
+		if attempts == 1 {
+			return errors.New("missing access")
+		}
+		return nil
+	})
+	if attempts != 2 {
+		t.Errorf("registration attempts = %d, want a failure and one success", attempts)
+	}
+}
+
+func TestAwaitInviteStopsWithTheBot(t *testing.T) {
+	ctx, cancel := context.WithCancel(t.Context())
+	awaitInvite(ctx, time.Millisecond, func() bool { cancel(); return false }, func() error {
+		t.Error("registered commands without an invite")
+		return nil
+	})
+}
+
+func TestInServerUsesOnlyTheConfiguredServer(t *testing.T) {
+	session, err := discordgo.New("Bot fixture")
+	if err != nil {
+		t.Fatal(err)
+	}
+	b := bot{guildID: "200"}
+	if err := session.State.GuildAdd(&discordgo.Guild{ID: "201"}); err != nil {
+		t.Fatal(err)
+	}
+	if b.inServer(session) {
+		t.Error("another server counted as the configured one")
+	}
+	// Discord lists a joined server as unavailable until it sends the details.
+	if err := session.State.GuildAdd(&discordgo.Guild{ID: "200", Unavailable: true}); err != nil {
+		t.Fatal(err)
+	}
+	if !b.inServer(session) {
+		t.Error("the configured server was not recognized")
 	}
 }

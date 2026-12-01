@@ -44,6 +44,28 @@ The Discord bot SHALL register its commands only in its configured server and SH
 - **WHEN** players talk in the production server
 - **THEN** the test bot posts no drops, quotes, or Grinch there
 
+### Requirement: Starting before the invite
+
+The Discord bot SHALL start without being a member of its configured server, report that it is ready and waiting, and register its commands within a minute of joining, without a restart. While it is already a member, a failed registration at startup SHALL still stop it. This is Discord-specific.
+
+#### Scenario: Invited later
+
+- **GIVEN** a running bot that is not in its server
+- **WHEN** a moderator invites it there
+- **THEN** its commands appear within a minute and it posts its setup prompt
+
+#### Scenario: Invite without commands
+
+- **GIVEN** a waiting bot invited without permission to add commands
+- **WHEN** it is invited again with that permission
+- **THEN** its commands appear within a minute
+
+#### Scenario: Wrong server ID
+
+- **GIVEN** a server ID that the bot is never invited to
+- **WHEN** the bot starts
+- **THEN** it keeps waiting and answers in no server
+
 ### Requirement: Avatars per server
 
 The Discord bot SHALL use, replace, and delete only the avatar emojis made for its configured server.

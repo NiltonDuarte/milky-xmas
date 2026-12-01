@@ -48,7 +48,7 @@ The script waits for a running request before starting another, and the script's
 
 ### Deploy steps
 
-Pull, back up with the running image, stop, start the new digest, wait up to 60 seconds for "Discord bot ready". On failure: restore that backup and the previous digest, confirm it is ready, and exit non-zero. On the first deploy there is nothing to restore, so the container is stopped and the failure reported. A pull or backup failure happens before the stop and leaves the running bot alone. Keep the two latest images of this repository only. Never run `docker system prune`, which would affect the other bot.
+Pull, back up with the running image, stop, start the new digest, wait up to 60 seconds for "Discord bot ready". A bot that is not in its server yet also reports ready, so that it can be deployed before the invite; the trade-off is that a wrong server ID no longer fails the deploy. On failure: restore that backup and the previous digest, confirm it is ready, and exit non-zero. On the first deploy there is nothing to restore, so the container is stopped and the failure reported. A pull or backup failure happens before the stop and leaves the running bot alone. Keep the two latest images of this repository only. Never run `docker system prune`, which would affect the other bot.
 
 ### Backups
 

@@ -5,6 +5,7 @@
 - [x] 1.1 Replace `DISCORD_TEST_GUILD_ID` with a required `DISCORD_GUILD_ID`, with a clear error for the old name. Verify with tests for missing, invalid, old, and valid values, and that the bot does not connect on an error.
 - [x] 1.2 Scope avatar emoji names to the server. Verify with tests that another server's and older names are ignored, never deleted, and that names fit Discord's limit.
 - [x] 1.3 Verify with adapter tests that messages, commands, buttons, and availability events of another server change nothing.
+- [x] 1.4 Start before the bot is invited and add the commands after it joins. Verify with tests for a later invite, a failed registration, shutdown while waiting, and another server.
 
 ## 2. Image and backup command
 
