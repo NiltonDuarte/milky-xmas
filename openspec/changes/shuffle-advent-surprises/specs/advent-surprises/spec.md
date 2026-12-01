@@ -8,18 +8,18 @@ Give each player their own calendar of surprises to open and revisit.
 
 ### Requirement: Each player has their own calendar
 
-`/advent view` SHALL show the 24 numbered doors in an order of the player's own, and the surprises behind them SHALL be dealt in an order of the player's own. Both orders SHALL stay the same for that player through the year.
+`/advent calendar` SHALL show the 24 numbered doors in an order of the player's own, and the surprises behind them SHALL be dealt in an order of the player's own. Both orders SHALL stay the same for that player through the year.
 
 #### Scenario: Two players
 
 - **GIVEN** two players in the same server
-- **WHEN** each runs `/advent view` and opens door 2
+- **WHEN** each runs `/advent calendar` and opens door 2
 - **THEN** their buttons are in different orders and their surprises are dealt differently
 
 #### Scenario: Viewing again
 
 - **GIVEN** a player who has viewed the calendar
-- **WHEN** they run `/advent view` again
+- **WHEN** they run `/advent calendar` again
 - **THEN** the buttons are in the same order
 
 ### Requirement: Clicking a door shows its surprise

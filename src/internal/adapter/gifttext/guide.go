@@ -58,7 +58,7 @@ func guideStart() []string {
 		"### ☀️ Every day\n" +
 			"🎁 `/daily claim` your presents\n" +
 			"💧 `/water` the Christmas tree\n" +
-			"📅 `/advent view` and open the day's door\n" +
+			"📅 `/advent calendar` and open the day's door\n" +
 			"💬 Chat, and watch for falling gifts and the Grinch",
 	}
 }
@@ -91,8 +91,8 @@ func guideDrops(tuning core.Tuning) []string {
 	return []string{
 		fmt.Sprintf("## 📦 Gift drops\nDrops appear while people chat. Press a button before they are gone: a drop stays open for %s.", span(drops.Lifetime)),
 		fmt.Sprintf("### 🎁 Falling gifts\n"+
-			"A 1 in %d chance with each message. Pick one of the %d boxes. One gift per player, and each box opens once.",
-			drops.RandomActiveOneIn, core.GiftDropSlots),
+			"A 1 in %d chance with each message, at least %s apart in a channel. Pick one of the %d boxes. One gift per player, and each box opens once.",
+			drops.RandomActiveOneIn, span(drops.RandomActiveMinInterval), core.GiftDropSlots),
 		fmt.Sprintf("### 🌧️ Gift Rain\n"+
 			"Comes after %d to %d messages. You can collect again every %s, until %d prizes are taken in total. "+
 			"%d%% of the time you get %s Coal instead of a gift.",
@@ -104,7 +104,7 @@ func guideDrops(tuning core.Tuning) []string {
 
 func guideAura(tuning core.Tuning) []string {
 	aura, rain := tuning.Aura, tuning.Drops.GiftRain
-	rules := fmt.Sprintf("## 😇 Aura 😈\nYour aura goes from %d (bad deeds) to +%d (good deeds). See it with **`/aura check`**.\n", core.AuraMin, core.AuraMax) +
+	rules := fmt.Sprintf("## 😇 Aura 😈\nYour aura goes from %d (bad deeds) to +%d (good deeds). See it with **`/naughty or-nice-list`**.\n", core.AuraMin, core.AuraMax) +
 		"**Up:** sending gifts, watering the tree\n" +
 		"**Down:** sending Coal, throwing a 🟡 yellow snowball\n"
 	if aura.SendCooldown > 0 {
@@ -204,7 +204,7 @@ func guideTree(tuning core.Tuning) []string {
 
 func guideAdvent() []string {
 	return []string{
-		fmt.Sprintf("## 📅 Advent calendar\n**`/advent view`** shows your %d doors, in an order that is only yours.", core.AdventDays),
+		fmt.Sprintf("## 📅 Advent calendar\n**`/advent calendar`** shows your %d doors, in an order that is only yours.", core.AdventDays),
 		"A door unlocks each day from December 1, at 00:00 UTC. Missed days can still be opened until the end of December 24 UTC.",
 	}
 }

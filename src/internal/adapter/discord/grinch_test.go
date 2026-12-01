@@ -42,7 +42,7 @@ func TestGrinchSummon(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		posted := false
+		posted, pictured := false, false
 		callbacks, replies := 0, 0
 		session.Client.Transport = transportFunc(func(r *http.Request) (*http.Response, error) {
 			switch {
@@ -67,25 +67,39 @@ func TestGrinchSummon(t *testing.T) {
 				}
 				return fakeResponse(http.StatusOK, `{"id":"999"}`), nil
 			case r.URL.Path == "/api/v9/channels/400/messages" && r.Method == http.MethodPost:
-				if posted {
-					t.Error("duplicate announcement")
-				}
-				posted = true
 				var message struct {
 					Content    string
 					Flags      discordgo.MessageFlags
 					Components []json.RawMessage
 				}
-				if files := decodeMultipartPayload(t, r, &message, "grinch.jpg"); files != 1 {
-					t.Errorf("announcement carried %d images", files)
+				if strings.HasPrefix(r.Header.Get("Content-Type"), "multipart/") {
+					if pictured {
+						t.Error("duplicate announcement")
+					}
+					pictured = true
+					if files := decodeMultipartPayload(t, r, &message, "grinch.jpg"); files != 1 {
+						t.Errorf("the picture message carried %d images", files)
+					}
+					if shown := string(message.Components[0]); len(message.Components) != 1 || message.Flags != discordgo.MessageFlagsIsComponentsV2 ||
+						!strings.Contains(shown, "attachment://grinch.jpg") || strings.Contains(shown, "The Grinch is coming!") {
+						t.Errorf("picture message = %s", shown)
+					}
+					return fakeResponse(http.StatusOK, `{"id":"998","timestamp":"2026-12-01T12:00:00Z"}`), nil
+				}
+				if !pictured || posted {
+					t.Error("the text must follow its picture, once")
+				}
+				posted = true
+				if err := json.NewDecoder(r.Body).Decode(&message); err != nil {
+					t.Fatal(err)
 				}
 				if announced := string(message.Components[0]); len(message.Components) != 1 || message.Content != "" ||
-					message.Flags != discordgo.MessageFlagsIsComponentsV2 || !strings.Contains(announced, "attachment://grinch.jpg") ||
+					message.Flags != discordgo.MessageFlagsIsComponentsV2 || strings.Contains(announced, "attachment://") ||
 					!strings.Contains(announced, "The Grinch is coming!") || !strings.Contains(announced, "Ready") || !strings.Contains(announced, "🎅") {
 					t.Errorf("announcement = %+v", message)
 				}
 				return fakeResponse(http.StatusOK, `{"id":"999","timestamp":"2026-12-01T12:00:00Z"}`), nil
-			case r.Method == http.MethodPatch && r.URL.Path == "/api/v9/channels/400/messages/999":
+			case r.Method == http.MethodPatch && (r.URL.Path == "/api/v9/channels/400/messages/999" || r.URL.Path == "/api/v9/channels/400/messages/998"):
 				return fakeResponse(http.StatusOK, `{"id":"999"}`), nil
 			default:
 				t.Fatalf("unexpected request %s %s", r.Method, r.URL.Path)
@@ -423,7 +437,7 @@ func TestGrinchFinalMessageImages(t *testing.T) {
 		phase  core.GrinchPhase
 		images []string
 	}{
-		{"won", core.GrinchWon, []string{"grinchdead.webp"}},
+		{"won", core.GrinchWon, []string{"grinchdead.jpg"}},
 		{"defeat", core.GrinchDefeat, []string{"maxpee.jpg"}},
 		{"escaped", core.GrinchEscaped, []string{"maxpee.jpg"}},
 	} {
@@ -435,6 +449,12 @@ func TestGrinchFinalMessageImages(t *testing.T) {
 			edits := 0
 			session.Client.Transport = transportFunc(func(r *http.Request) (*http.Response, error) {
 				edits++
+				if strings.HasSuffix(r.URL.Path, "/messages/999") { // The text and buttons.
+					if body, _ := io.ReadAll(r.Body); strings.Contains(string(body), "attachment://") {
+						t.Errorf("the text message shows a picture: %s", body)
+					}
+					return fakeResponse(http.StatusOK, `{"id":"999"}`), nil
+				}
 				_, params, err := mime.ParseMediaType(r.Header.Get("Content-Type"))
 				if err != nil {
 					t.Fatal(err)
@@ -481,8 +501,8 @@ func TestGrinchFinalMessageImages(t *testing.T) {
 				}
 				return fakeResponse(http.StatusOK, `{"id":"999"}`), nil
 			})
-			state := core.Grinch{ID: "g", MessageID: "999", Phase: tt.phase, EndedAt: time.Now()}
-			if err := (grinchDisplay{session, "400", classicFight(core.DefaultTuning().Grinch), nil, nil}).Update(t.Context(), state); err != nil || edits != 1 {
+			state := core.Grinch{ID: "g", MessageID: "999", PictureID: "998", Phase: tt.phase, EndedAt: time.Now()}
+			if err := (grinchDisplay{session, "400", classicFight(core.DefaultTuning().Grinch), nil, nil}).Update(t.Context(), state); err != nil || edits != 2 {
 				t.Fatalf("Update = %v after %d edits", err, edits)
 			}
 		})
@@ -578,4 +598,56 @@ func classicFight(rules core.GrinchRules) core.GrinchRules {
 	rules.FightDuration = time.Minute
 	rules.DefensePerPlayer, rules.DefenseMinimum, rules.DefenseMaxDefenses = 0, 0, 6
 	return rules
+}
+
+func TestGrinchTellsOnlyAFallenPlayerThatTheyDied(t *testing.T) {
+	now := time.Date(2026, 12, 1, 12, 0, 0, 0, time.UTC)
+	store := &giftfixture.Store{}
+	fight := core.Grinch{ID: "fight", MessageID: "999", Phase: core.GrinchAttack, HP: 4000, StartedAt: now, TimedAt: now,
+		Joined: map[string]bool{"50": true, "60": true}, Accepted: map[string]bool{}, PlayerDamage: map[string]int{"50": 100},
+		DamageDealt: map[string]core.GrinchDamage{}, Gifts: map[string]int{}, Snowballs: map[string]int{}, Fallen: []string{"50"}}
+	if saved, err := store.SaveGrinch(t.Context(), "scope", 0, fight, "200", nil); !saved || err != nil {
+		t.Fatalf("save = %v, %v", saved, err)
+	}
+	b := &grinchBot{guild: "200", channel: "400",
+		encounter: app.NewGrinchEncounter(store, "200", "scope", core.DefaultTuning().Grinch,
+			func() time.Time { return now }, func(int) int { return 0 })}
+	s, err := discordgo.New("Bot fixture")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var told []string
+	s.Client.Transport = transportFunc(func(r *http.Request) (*http.Response, error) {
+		switch {
+		case strings.HasSuffix(r.URL.Path, "/callback"):
+			return fakeResponse(http.StatusNoContent, ""), nil
+		case r.Method == http.MethodPost && strings.Contains(r.URL.Path, "/webhooks/"):
+			var followup discordgo.WebhookParams
+			if err := json.NewDecoder(r.Body).Decode(&followup); err != nil {
+				t.Fatal(err)
+			}
+			if followup.Flags != discordgo.MessageFlagsEphemeral {
+				t.Errorf("the notice is not private: %+v", followup)
+			}
+			told = append(told, followup.Content)
+			return fakeResponse(http.StatusOK, `{"id":"1"}`), nil
+		default:
+			return fakeResponse(http.StatusOK, `{"id":"999"}`), nil
+		}
+	})
+	press := func(user string) {
+		b.button(s, &discordgo.Interaction{
+			ID: fmt.Sprint((now.UnixMilli() - 1420070400000) << 22), ChannelID: "400", Message: &discordgo.Message{ID: "999"},
+			Member: &discordgo.Member{User: &discordgo.User{ID: user}},
+			Data:   discordgo.MessageComponentInteractionData{CustomID: "grinch:fight:attack:0"},
+		})
+	}
+	press("60")
+	if len(told) != 0 {
+		t.Fatalf("a standing player was told %q", told)
+	}
+	press("50")
+	if !slices.Equal(told, []string{grinchDiedMessage}) {
+		t.Fatalf("a fallen player was told %q", told)
+	}
 }

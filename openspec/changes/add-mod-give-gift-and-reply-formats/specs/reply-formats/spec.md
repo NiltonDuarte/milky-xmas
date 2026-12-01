@@ -28,17 +28,17 @@ A collected daily claim SHALL show the heading `## 🎅🏻 Christmas won’t be
 
 ### Requirement: Aura presentation
 
-`/aura check` SHALL show the aura scale that `single-aura-scale` defines in a code block. Discord SHALL show the bad good image above that line in the private reply.
+`/naughty or-nice-list` SHALL show the aura scale that `single-aura-scale` defines in a code block. Discord SHALL show the bad good image above that line in the private reply.
 
 #### Scenario: Aura line
 
 - **GIVEN** a player has any aura
-- **WHEN** they run `/aura check`
+- **WHEN** they run `/naughty or-nice-list`
 - **THEN** the reply shows Bad on the left and Good on the right in a code block
 
 #### Scenario: Image above the aura line
 
-- **GIVEN** a player runs `/aura check` in Discord
+- **GIVEN** a player runs `/naughty or-nice-list` in Discord
 - **WHEN** the reply is shown
 - **THEN** the image appears above the aura line, and the local chat shows only the aura line
 

@@ -68,7 +68,8 @@ type GrinchMove struct {
 // exact number of successful defenses and the participant count.
 type Grinch struct {
 	ID        string
-	MessageID string
+	MessageID string // The message with the fight's text and buttons.
+	PictureID string // The message above it with the Grinch's picture.
 	Phase     GrinchPhase
 	StartedAt time.Time
 	// CountdownAt is when the first player pressed Start. Registration closes RegistrationDuration
@@ -325,6 +326,7 @@ func (g *Grinch) hurt(rules GrinchRules, move GrinchMove, percent int) {
 		return
 	}
 	g.Fallen = append(g.Fallen, move.Member)
+	g.bossEvent(GrinchEvent{Kind: EventDown, Member: move.Member, Roll: move.Roll})
 	if g.hasSurvivor() {
 		return
 	}

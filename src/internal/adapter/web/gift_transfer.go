@@ -36,8 +36,8 @@ func replyGiftTransfer(w http.ResponseWriter, r *http.Request, service app.Servi
 }
 
 func replyAura(w http.ResponseWriter, r *http.Request, service app.Service, args []string) {
-	if len(args) != 1 || args[0] != "check" {
-		http.Error(w, "Use /aura check.", http.StatusBadRequest)
+	if len(args) != 1 || args[0] != "or-nice-list" {
+		http.Error(w, "Use /naughty or-nice-list.", http.StatusBadRequest)
 		return
 	}
 	member := app.Member{ServerID: fixtureServerID, UserID: fixtureUserID}

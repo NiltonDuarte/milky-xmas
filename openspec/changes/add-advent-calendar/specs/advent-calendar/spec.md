@@ -12,7 +12,7 @@ Both interfaces SHALL display a calendar with doors 1 through 24 and SHALL allow
 
 #### Scenario: View available doors
 - **GIVEN** it is December 4 UTC and a member opened door 1
-- **WHEN** they use `/advent view`
+- **WHEN** they use `/advent calendar`
 - **THEN** they see door 1 as opened, doors 2–4 as available, and doors 5–24 as locked
 
 #### Scenario: Open a missed door

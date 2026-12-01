@@ -305,3 +305,33 @@ func TestGiftRainEndsAfterTenClaimsWithCoal(t *testing.T) {
 		t.Fatalf("coal saved = %d, awarded %d", total, coal)
 	}
 }
+
+func TestRandomActiveDropsRestBetweenEachOtherPerChannel(t *testing.T) {
+	now := time.Date(2026, 12, 1, 18, 0, 0, 0, time.UTC)
+	// Every roll wins, and a Gift Rain is far away.
+	service := NewService(&dropStoreFixture{}, func() time.Time { return now }, func(bound int) int {
+		if bound == core.GiftRainMessageRange {
+			return core.GiftRainMessageRange - 1
+		}
+		return 0
+	})
+	drops := NewActivityDrops(service)
+	random := func(channel string) bool {
+		drop := drops.Observe("server", channel)
+		return drop != nil && drop.Kind == core.RandomActiveDrop
+	}
+	if !random("a") {
+		t.Fatal("no first drop")
+	}
+	now = now.Add(core.RandomActiveInterval - time.Second)
+	if random("a") {
+		t.Error("a second drop came before the interval ended")
+	}
+	if !random("b") {
+		t.Error("another channel was held back")
+	}
+	now = now.Add(time.Second)
+	if !random("a") {
+		t.Error("no drop after the interval")
+	}
+}

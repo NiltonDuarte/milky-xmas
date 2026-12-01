@@ -46,8 +46,18 @@ func TestDrawQuoteShowsEveryQuoteBeforeRepeating(t *testing.T) {
 
 func TestChristmasQuotesAreComplete(t *testing.T) {
 	for i, quote := range ChristmasQuotes() {
-		if quote.Text == "" || quote.Author == "" || quote.Work == "" || len(quote.Text) > 1500 {
+		if quote.Text == "" || quote.Author == "" && quote.Work == "" || len(quote.Text) > 1500 {
 			t.Errorf("quote %d is incomplete or too long: %+v", i, quote)
 		}
+	}
+}
+
+func TestChristmasQuotesDoNotRepeat(t *testing.T) {
+	seen := map[string]bool{}
+	for _, quote := range ChristmasQuotes() {
+		if seen[quote.Text] {
+			t.Errorf("repeated quote %q", quote.Text)
+		}
+		seen[quote.Text] = true
 	}
 }

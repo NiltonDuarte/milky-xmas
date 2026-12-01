@@ -1,8 +1,13 @@
 package discord
 
 import (
+	"bytes"
+	"crypto/sha256"
 	"encoding/json"
+	"fmt"
+	"io"
 	"net/http"
+	"os"
 	"slices"
 	"strconv"
 	"strings"
@@ -30,6 +35,7 @@ func TestAdventViewAndButtons(t *testing.T) {
 	}
 	var edits []replyBox
 	var surprises []string
+	var pictures []int
 	var acks []discordgo.InteractionResponseType
 	session.Client.Transport = transportFunc(func(r *http.Request) (*http.Response, error) {
 		if strings.HasSuffix(r.URL.Path, "/callback") {
@@ -42,7 +48,22 @@ func TestAdventViewAndButtons(t *testing.T) {
 		}
 		if r.Method == http.MethodPost {
 			var followup discordgo.WebhookParams
-			if err := json.NewDecoder(r.Body).Decode(&followup); err != nil {
+			if strings.HasPrefix(r.Header.Get("Content-Type"), "multipart/") {
+				body, err := io.ReadAll(r.Body)
+				if err != nil {
+					t.Fatal(err)
+				}
+				r.Body = io.NopCloser(bytes.NewReader(body))
+				decodeMultipartPayload(t, r, &followup, "")
+				if len(followup.Embeds) != 1 || followup.Embeds[0].Image == nil {
+					t.Fatalf("surprise has no picture: %+v", followup)
+				}
+				name := strings.TrimPrefix(followup.Embeds[0].Image.URL, "attachment://")
+				r.Body = io.NopCloser(bytes.NewReader(body))
+				if files := decodeMultipartPayload(t, r, &followup, name); files != 1 {
+					t.Fatalf("surprise picture %q was uploaded %d times", name, files)
+				}
+			} else if err := json.NewDecoder(r.Body).Decode(&followup); err != nil {
 				t.Fatal(err)
 			}
 			if followup.Flags != discordgo.MessageFlagsEphemeral {
@@ -55,12 +76,22 @@ func TestAdventViewAndButtons(t *testing.T) {
 			surprises = append(surprises, text)
 			return fakeResponse(http.StatusOK, `{"id":"124"}`), nil
 		}
+		body, err := io.ReadAll(r.Body)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for picture := 1; picture <= core.AdventPictures; picture++ {
+			if bytes.Contains(body, adventImage(picture).Data) {
+				pictures = append(pictures, picture)
+			}
+		}
+		r.Body = io.NopCloser(bytes.NewReader(body))
 		edits = append(edits, decodeBox(t, r, "advent.jpg"))
 		return fakeResponse(http.StatusOK, `{"id":"123"}`), nil
 	})
 	view := func() {
 		var interaction discordgo.Interaction
-		payload := `{"id":"300","application_id":"100","guild_id":"200","token":"fixture","type":2,"member":{"user":{"id":"555"}},"data":{"name":"advent","type":1,"options":[{"name":"view","type":1}]}}`
+		payload := `{"id":"300","application_id":"100","guild_id":"200","token":"fixture","type":2,"member":{"user":{"id":"555"}},"data":{"name":"advent","type":1,"options":[{"name":"calendar","type":1}]}}`
 		if err := json.Unmarshal([]byte(payload), &interaction); err != nil {
 			t.Fatal(err)
 		}
@@ -132,6 +163,11 @@ func TestAdventViewAndButtons(t *testing.T) {
 		t.Fatalf("stored doors = %b, %v", doors, err)
 	}
 
+	// Door 2 was open at first (picture 3); opening door 3 moves to picture 4.
+	if !slices.Equal(pictures, []int{3, 4}) {
+		t.Fatalf("pictures = %v", pictures)
+	}
+
 	click("3") // An opened door shows the same surprise again.
 	click("2")
 	if len(surprises) != 3 || surprises[1] != surprises[0] || surprises[0] != surprise(3) || surprises[2] != surprise(2) ||
@@ -152,5 +188,45 @@ func TestAdventViewAndButtons(t *testing.T) {
 	click("x")
 	if len(acks) != before {
 		t.Fatalf("invalid advent buttons were answered: %v", acks[before:])
+	}
+}
+
+func TestAdventReplyShowsTheCalendarsPicture(t *testing.T) {
+	seen := map[[32]byte]int{}
+	for picture := 1; picture <= core.AdventPictures; picture++ {
+		image := adventReply("", core.AdventCalendar{Picture: picture}).Image
+		if image == nil || image.Name != "advent.jpg" {
+			t.Fatalf("picture %d = %+v", picture, image)
+		}
+		want, err := os.ReadFile(fmt.Sprintf("advent/day_%02d.jpg", picture))
+		if err != nil || !bytes.Equal(image.Data, want) {
+			t.Fatalf("picture %d does not come from its file: %v", picture, err)
+		}
+		sum := sha256.Sum256(image.Data)
+		if other := seen[sum]; other != 0 {
+			t.Errorf("pictures %d and %d are the same", other, picture)
+		}
+		seen[sum] = picture
+	}
+}
+
+func TestEveryAdventGiftHasItsPicture(t *testing.T) {
+	seen := map[[32]byte]string{}
+	for item := range core.AdventDays {
+		gift, _ := adventtext.GiftFor(item)
+		params := adventSurprise(1, app.AdventOpening{Status: core.DoorOpened, Item: item})
+		if len(params.Files) != 1 || params.Files[0].Name != gift.Picture || params.Files[0].ContentType != "image/jpeg" ||
+			params.Embeds[0].Image.URL != "attachment://"+gift.Picture || params.Flags != discordgo.MessageFlagsEphemeral {
+			t.Fatalf("surprise of %s = %+v", gift.Name, params)
+		}
+		data, err := io.ReadAll(params.Files[0].Reader)
+		if err != nil {
+			t.Fatal(err)
+		}
+		sum := sha256.Sum256(data)
+		if other := seen[sum]; other != "" {
+			t.Errorf("%s and %s have the same picture", other, gift.Name)
+		}
+		seen[sum] = gift.Name
 	}
 }

@@ -38,6 +38,7 @@ func TestActivityDropsOnlyObserveConfiguredChannelsAndRenderEightButtons(t *test
 		}
 	})
 	b := bot{guildID: "200", setup: setup, drops: newDropBot(app.NewActivityDrops(service))}
+	b.drops.pick = func(int) int { return 0 }
 	session, err := discordgo.New("Bot fixture")
 	if err != nil {
 		t.Fatal(err)
@@ -54,8 +55,8 @@ func TestActivityDropsOnlyObserveConfiguredChannelsAndRenderEightButtons(t *test
 			} `json:"components"`
 			Embeds []struct{ Image struct{ URL string } } `json:"embeds"`
 		}
-		if files := decodeMultipartPayload(t, r, &message, "giftrain.webp"); files != 1 ||
-			len(message.Embeds) != 1 || message.Embeds[0].Image.URL != "attachment://giftrain.webp" {
+		if files := decodeMultipartPayload(t, r, &message, "giftrain.png"); files != 1 ||
+			len(message.Embeds) != 1 || message.Embeds[0].Image.URL != "attachment://giftrain.png" {
 			t.Fatalf("rain image = %+v with %d files", message.Embeds, files)
 		}
 		posts++
@@ -346,13 +347,21 @@ type capturedEdit struct {
 func TestDropMessageImages(t *testing.T) {
 	for _, tt := range []struct {
 		kind    core.GiftDropKind
+		picked  int
 		content string
 		image   string
 	}{
-		{core.RandomActiveDrop, randomActiveDropMessage, "grinchmax.png"},
-		{core.GiftRainDrop, giftRainMessage, "giftrain.webp"},
+		{core.RandomActiveDrop, 2, randomActiveDropMessage, "grinchgifts.jpg"},
+		{core.GiftRainDrop, 0, giftRainMessage, "giftrain.png"},
+		{core.GiftRainDrop, 1, giftRainMessage, "giftrain2.jpg"},
+		{core.GiftRainDrop, 2, giftRainMessage, "giftrain3.jpg"},
 	} {
-		message := dropMessage(app.GiftDrop{ID: "7", Kind: tt.kind})
+		message := dropMessage(app.GiftDrop{ID: "7", Kind: tt.kind}, func(n int) int {
+			if n != 3 {
+				t.Errorf("picked from %d pictures", n)
+			}
+			return tt.picked
+		})
 		if message.Content != tt.content || len(message.Embeds) != 1 || message.Embeds[0].Image.URL != "attachment://"+tt.image ||
 			len(message.Files) != 1 || message.Files[0].Name != tt.image || len(message.Components) != 2 {
 			t.Errorf("%s message = %+v", tt.kind, message)

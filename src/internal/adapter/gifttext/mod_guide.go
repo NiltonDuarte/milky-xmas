@@ -58,8 +58,8 @@ func modOverview() []string {
 	return []string{
 		"## 🛠️ Moderator guide\nHow the whole bot works and the numbers it is using.\n-# Pick a topic in the menu. Only you see this.",
 		"### 👥 Everyone\n" +
-			"`/daily claim` · `/look in-your-stocking` · `/send gift` · `/open gift` · `/aura check` · `/throw snowball` · " +
-			"`/advent view` · `/water` · `/stats` · `/guide` · `/help me-milky`",
+			"`/daily claim` · `/look in-your-stocking` · `/send gift` · `/open gift` · `/naughty or-nice-list` · `/throw snowball` · " +
+			"`/advent calendar` · `/water` · `/stats` · `/guide` · `/help me-milky`",
 		"### 🧰 Manage Messages\n`/give gift` · `/grinch summon` · `/spirit` · `/mod-guide`\n" +
 			"### ⚙️ Manage Server\n`/setup view` · `/setup channel`\n" +
 			"-# Administrators can use all of them.",
@@ -126,10 +126,10 @@ func modDrops(tuning core.Tuning) []string {
 	return []string{
 		fmt.Sprintf("## 📦 Gift drops\nThey come from players' messages in channels with commands on. A drop stays open for %s.", span(drops.Lifetime)),
 		fmt.Sprintf("### 🎁 Random Active Drop\n"+
-			"1 in %d chance per message. %d boxes, one per player, each box opens once.\n"+
+			"1 in %d chance per message, at least %s apart in a channel. %d boxes, one per player, each box opens once.\n"+
 			"Odds: Normal %d%% · Rare %d%% · Epic %d%%\n"+
 			"Nice list: Normal %d%% · Rare %d%% · Epic %d%%",
-			drops.RandomActiveOneIn, core.GiftDropSlots, daily.Normal, daily.Rare, daily.Epic, boosted.Normal, boosted.Rare, boosted.Epic),
+			drops.RandomActiveOneIn, span(drops.RandomActiveMinInterval), core.GiftDropSlots, daily.Normal, daily.Rare, daily.Epic, boosted.Normal, boosted.Rare, boosted.Epic),
 		fmt.Sprintf("### 🌧️ Gift Rain\n"+
 			"Comes after %d to %d messages in a channel, drawn again each time. Ends after %d collections.\n"+
 			"Each collection: %d%% Coal, otherwise a gift with the odds Normal %d%% · Rare %d%% · Epic %d%%.\n"+
@@ -141,7 +141,7 @@ func modDrops(tuning core.Tuning) []string {
 
 func modAura(tuning core.Tuning) []string {
 	aura, tree, grinch := tuning.Aura, tuning.Tree, tuning.Grinch
-	limits := fmt.Sprintf("## 😇 Aura\nGoes from %d to +%d. `/aura check` shows only the player's own.\n"+
+	limits := fmt.Sprintf("## 😇 Aura\nGoes from %d to +%d. `/naughty or-nice-list` shows only the player's own.\n"+
 		"**Up:** gifts sent (+%d/+%d/+%d), watering (+%d, only from an aura of 0 up)\n"+
 		"**Down:** each Coal sent (-%d), each 🟡 thrown (-%d)",
 		core.AuraMin, core.AuraMax, core.NormalGiftPoints, core.RareGiftPoints, core.EpicGiftPoints, tree.WaterAura,

@@ -15,6 +15,7 @@ const (
 	// Boss side: what the Grinch did to the players and what they took back from him.
 	EventPhase    GrinchEventKind = "phase"
 	EventMiss     GrinchEventKind = "miss"
+	EventDown     GrinchEventKind = "down" // A player lost their last HP.
 	EventGift     GrinchEventKind = "gift"
 	EventSnowball GrinchEventKind = "snowball"
 )

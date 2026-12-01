@@ -35,7 +35,8 @@ drops:
   lifetime: 10m       # quanto tempo um drop fica aberto (Random Active Drop e Gift Rain)
 
   random_active:
-    one_in: 20        # aparece em 1 a cada N mensagens (20 = 5%)
+    one_in: 50        # aparece em 1 a cada N mensagens (50 = 2%)
+    min_interval: 15m # tempo minimo entre dois Random Active Drops no mesmo canal (0s = sem limite)
 
   gift_rain:
     min_messages: 5       # a chuva aparece depois de min a max mensagens no canal,

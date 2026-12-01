@@ -173,7 +173,7 @@ func (b *grinchBot) button(s *discordgo.Session, i *discordgo.Interaction) {
 	if parts[2] == grinchReviveID {
 		move.Phase, move.Revive = "", core.GiftRarity(parts[3])
 	}
-	_, reply, err := b.encounter.Play(playContext, parts[1], i.Message.ID, move)
+	state, reply, err := b.encounter.Play(playContext, parts[1], i.Message.ID, move)
 	stopPlay()
 	switch {
 	case err != nil:
@@ -186,6 +186,11 @@ func (b *grinchBot) button(s *discordgo.Session, i *discordgo.Interaction) {
 	default:
 		// Show the new buttons now, without waiting for the next tick of the panel.
 		b.refresh(s, i.ID)
+		// Everyone shares the fight message, so a player who is down hears it privately.
+		if rules := b.encounter.Rules(); rules.CanRevive() && state.ID == parts[1] && state.EndedAt.IsZero() &&
+			state.PlayerDamage[move.Member] >= 100 {
+			privateFollowup(s, i, grinchDiedMessage)
+		}
 	}
 }
 
@@ -223,11 +228,17 @@ const grinchImageName = "grinch.jpg"
 
 // grinchReviveID is the part of a button ID that asks to get back up with a gift.
 const grinchReviveID = "revive"
+
+// grinchDiedMessage is told privately to a player who is out of HP after pressing a fight button.
+const grinchDiedMessage = "💀 **You died!** Use your gift to revive."
 const maxImageName = "maxpee.jpg"
-const grinchDeadImageName = "grinchdead.webp"
+const grinchDeadImageName = "grinchdead.jpg"
 
 //go:embed grinch.jpg
 var grinchImage []byte
+
+//go:embed grinchfight.webp
+var grinchFightImage []byte
 
 // maxImage is shown when the Grinch survives the fight.
 //
@@ -236,7 +247,7 @@ var maxImage []byte
 
 // grinchDeadImage is shown when the group defeats the Grinch.
 //
-//go:embed grinchdead.webp
+//go:embed grinchdead.jpg
 var grinchDeadImage []byte
 
 //go:embed grinchdefense.gif
@@ -246,6 +257,7 @@ var grinchDefenseImage []byte
 var grinchFinalImage []byte
 
 const (
+	grinchFightImageName   = "grinchfight.webp"
 	grinchDefenseImageName = "grinchdefense.gif"
 	grinchFinalImageName   = "grinchfinal.jpg"
 )
@@ -259,16 +271,19 @@ func (picture grinchPicture) file() *discordgo.File {
 	return &discordgo.File{Name: picture.name, ContentType: http.DetectContentType(picture.data), Reader: bytes.NewReader(picture.data)}
 }
 
-// phasePicture is the picture of a running fight: the Grinch attacking while the players defend,
-// him escaping through the wall in the last 5%, and his portrait otherwise.
+// phasePicture is the picture before and during a fight: the call while players are still to
+// start it, one while they defend, him escaping through the wall in the last 5%, and the fight
+// picture otherwise.
 func phasePicture(phase core.GrinchPhase) grinchPicture {
 	switch phase {
+	case core.GrinchPending, core.GrinchLobby:
+		return grinchPicture{grinchImageName, grinchImage}
 	case core.GrinchDefense:
 		return grinchPicture{grinchDefenseImageName, grinchDefenseImage}
 	case core.GrinchFinalAttack:
 		return grinchPicture{grinchFinalImageName, grinchFinalImage}
 	default:
-		return grinchPicture{grinchImageName, grinchImage}
+		return grinchPicture{grinchFightImageName, grinchFightImage}
 	}
 }
 
@@ -309,30 +324,107 @@ type grinchDisplay struct {
 	avatars *avatarEmojis
 }
 
-func (display grinchDisplay) Announce(ctx context.Context, state core.Grinch) (string, time.Time, error) {
+// The fight is two messages: the Grinch's picture, and below it the text and buttons. The phone
+// app reloads the pictures of a message each time it is edited, so the picture's message is edited
+// only when the picture changes, not on every click.
+func (display grinchDisplay) Announce(ctx context.Context, state core.Grinch) (app.GrinchAnnouncement, error) {
 	state.Phase = core.GrinchLobby
 	state.StartedAt = time.Now()
-	message, err := display.session.ChannelMessageSendComplex(display.channel, &discordgo.MessageSend{
-		Components:      display.avatars.components(grinchView(display.rules, state, []string{grinchImageName}, false, false)),
-		Flags:           discordgo.MessageFlagsIsComponentsV2,
-		Files:           []*discordgo.File{{Name: grinchImageName, ContentType: "image/jpeg", Reader: bytes.NewReader(grinchImage)}},
-		AllowedMentions: &discordgo.MessageAllowedMentions{},
-	}, discordgo.WithContext(ctx), discordgo.WithRetryOnRatelimit(false), discordgo.WithRestRetries(0))
-	if err != nil {
-		return "", time.Time{}, err
+	ctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), pictureUploadTimeout)
+	defer cancel()
+	send := func(message *discordgo.MessageSend) (*discordgo.Message, error) {
+		message.Flags = discordgo.MessageFlagsIsComponentsV2
+		message.AllowedMentions = &discordgo.MessageAllowedMentions{}
+		return display.session.ChannelMessageSendComplex(display.channel, message,
+			discordgo.WithContext(ctx), discordgo.WithRetryOnRatelimit(false), discordgo.WithRestRetries(0))
 	}
-	start := message.Timestamp
+	picture, err := send(&discordgo.MessageSend{
+		Components: grinchPictureView(state, grinchImageName),
+		Files:      []*discordgo.File{grinchPicture{grinchImageName, grinchImage}.file()},
+	})
+	if err != nil {
+		return app.GrinchAnnouncement{}, err
+	}
+	panel, err := send(&discordgo.MessageSend{Components: display.avatars.components(grinchView(display.rules, state, false, false))})
+	if err != nil {
+		// A picture without its buttons is no announcement.
+		cleanup, stop := context.WithTimeout(context.Background(), 3*time.Second)
+		defer stop()
+		if removal := display.session.ChannelMessageDelete(display.channel, picture.ID, discordgo.WithContext(cleanup)); removal != nil {
+			log.Printf("Remove the picture of a failed Grinch announcement: %v", removal)
+		}
+		return app.GrinchAnnouncement{}, err
+	}
+	start := panel.Timestamp
 	if start.IsZero() {
 		start = state.StartedAt
 	}
-	display.shown.set(message.ID, grinchImageName)
-	return message.ID, start, nil
+	display.shown.set(picture.ID, grinchImageName)
+	return app.GrinchAnnouncement{MessageID: panel.ID, PictureID: picture.ID, At: start}, nil
 }
 
 func (display grinchDisplay) Update(ctx context.Context, state core.Grinch) error {
-	final := !state.EndedAt.IsZero() && state.Phase != core.GrinchCancelled
+	if err := display.updatePanel(ctx, state); err != nil {
+		return err
+	}
+	return display.updatePicture(ctx, state)
+}
+
+func grinchFinished(state core.Grinch) bool {
+	return !state.EndedAt.IsZero() && state.Phase != core.GrinchCancelled
+}
+
+// updatePanel edits the message with the fight's text and buttons.
+func (display grinchDisplay) updatePanel(ctx context.Context, state core.Grinch) error {
 	_, overflow := grinchStandings(display.rules, state)
-	overflow = final && overflow
+	overflow = grinchFinished(state) && overflow
+	var files []*discordgo.File
+	if overflow {
+		files = []*discordgo.File{{Name: grinchStandingsFile, Reader: strings.NewReader(grinchStandingsText(display.rules, state))}}
+		var cancel context.CancelFunc
+		ctx, cancel = context.WithTimeout(context.WithoutCancel(ctx), pictureUploadTimeout)
+		defer cancel()
+	}
+	edit := func(files []*discordgo.File, attach, denied bool) error {
+		components := display.avatars.components(grinchView(display.rules, state, attach, denied))
+		message := &discordgo.MessageEdit{
+			ID: state.MessageID, Channel: display.channel, Components: &components, Flags: discordgo.MessageFlagsIsComponentsV2,
+			AllowedMentions: &discordgo.MessageAllowedMentions{Parse: []discordgo.AllowedMentionType{}},
+		}
+		if len(files) > 0 {
+			message.Files, message.Attachments = files, attachmentsFor(files)
+		}
+		_, err := display.session.ChannelMessageEditComplex(message, discordgo.WithContext(ctx))
+		return err
+	}
+	err := edit(files, overflow, false)
+	if overflow && discordCode(err, 50013) { // Without permission to attach files.
+		err = edit(nil, false, true)
+	}
+	if discordCode(err, 10008) {
+		return nil // The message was deleted.
+	}
+	return err
+}
+
+// updatePicture changes the picture's message when the fight needs another picture.
+func (display grinchDisplay) updatePicture(ctx context.Context, state core.Grinch) error {
+	if state.PictureID == "" {
+		return nil
+	}
+	ctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), pictureUploadTimeout)
+	defer cancel()
+	remove := func() error {
+		err := display.session.ChannelMessageDelete(display.channel, state.PictureID, discordgo.WithContext(ctx))
+		if discordCode(err, 10008) {
+			return nil
+		}
+		return err
+	}
+	if state.Phase == core.GrinchCancelled {
+		return remove()
+	}
+	final := grinchFinished(state)
 	picture := phasePicture(state.Phase)
 	switch {
 	case final && state.Phase == core.GrinchWon:
@@ -341,54 +433,35 @@ func (display grinchDisplay) Update(ctx context.Context, state core.Grinch) erro
 		// The Grinch survived: Max's picture replaces his.
 		picture = grinchPicture{maxImageName, maxImage}
 	}
-	images := []string{picture.name}
-	var files []*discordgo.File
-	// The final message uploads its picture again, as replacing the attachments also drops stale
-	// ones. A running fight uploads only when the picture changes.
-	changed := state.Phase != core.GrinchCancelled && !final && !display.shown.is(state.MessageID, picture.name)
-	if final || changed {
-		files = append(files, picture.file())
-		if overflow {
-			files = append(files, &discordgo.File{Name: grinchStandingsFile, Reader: strings.NewReader(grinchStandingsText(display.rules, state))})
+	if !final && display.shown.is(state.PictureID, picture.name) {
+		return nil
+	}
+	components := grinchPictureView(state, picture.name)
+	files := []*discordgo.File{picture.file()}
+	_, err := display.session.ChannelMessageEditComplex(&discordgo.MessageEdit{
+		ID: state.PictureID, Channel: display.channel, Components: &components, Flags: discordgo.MessageFlagsIsComponentsV2,
+		Files: files, Attachments: attachmentsFor(files),
+	}, discordgo.WithContext(ctx))
+	switch {
+	case err == nil:
+		display.shown.set(state.PictureID, picture.name)
+	case discordCode(err, 10008):
+		return nil
+	case discordCode(err, 50013):
+		// Nothing can be uploaded. The picture there shows the Grinch, so when he survived it is
+		// removed rather than left looking like the end of the fight.
+		if final && state.Phase != core.GrinchWon {
+			return remove()
 		}
-		var cancel context.CancelFunc
-		ctx, cancel = context.WithTimeout(context.WithoutCancel(ctx), pictureUploadTimeout)
-		defer cancel()
-	}
-	if state.Phase == core.GrinchCancelled {
-		images = nil
-	}
-	edit := func(files []*discordgo.File, images []string, attach, denied bool) *discordgo.MessageEdit {
-		components := display.avatars.components(grinchView(display.rules, state, images, attach, denied))
-		edit := &discordgo.MessageEdit{
-			ID: state.MessageID, Channel: display.channel, Components: &components, Flags: discordgo.MessageFlagsIsComponentsV2,
-			AllowedMentions: &discordgo.MessageAllowedMentions{Parse: []discordgo.AllowedMentionType{}},
-		}
-		if len(files) > 0 {
-			edit.Files, edit.Attachments = files, attachmentsFor(files)
-		}
-		return edit
-	}
-	_, err := display.session.ChannelMessageEditComplex(edit(files, images, overflow, false), discordgo.WithContext(ctx))
-	var denied *discordgo.RESTError
-	if err == nil && len(files) > 0 {
-		display.shown.set(state.MessageID, picture.name)
-	}
-	if (overflow || changed) && errors.As(err, &denied) && denied.Message != nil && denied.Message.Code == 50013 {
-		// Without permission to attach files nothing can be uploaded. The announcement's picture is the
-		// Grinch's portrait, so it stays only when he lost the fight. When he won, Max's picture cannot
-		// be shown and the message has no picture rather than the Grinch's.
-		var kept []string
-		if state.Phase == core.GrinchWon {
-			kept = []string{grinchImageName}
-		}
-		_, err = display.session.ChannelMessageEditComplex(edit(nil, kept, false, true), discordgo.WithContext(ctx))
-	}
-	var rest *discordgo.RESTError
-	if errors.As(err, &rest) && rest.Message != nil && rest.Message.Code == 10008 {
-		return nil // The original message was deleted.
+		return nil
 	}
 	return err
+}
+
+// discordCode reports whether Discord refused a request with this error code.
+func discordCode(err error, code int) bool {
+	var rest *discordgo.RESTError
+	return errors.As(err, &rest) && rest.Message != nil && rest.Message.Code == code
 }
 
 func grinchMessage(rules core.GrinchRules, state core.Grinch) (string, []discordgo.MessageComponent) {
@@ -490,27 +563,49 @@ func grinchMessage(rules core.GrinchRules, state core.Grinch) (string, []discord
 		content += fmt.Sprintf("\n-# Wait %s between your moves.", spanText(rules.ClickCooldown))
 	}
 	if rules.CanRevive() && state.SomeoneDown() && len(rows) > 0 {
-		if ends := state.LastChanceEnds(rules); !ends.IsZero() {
-			content += fmt.Sprintf("\n💀 **Everyone is down!** Use a gift to get back up, or the Grinch wins <t:%d:R>.", ends.Unix())
-		} else {
-			content += fmt.Sprintf("\n💀 %s is out of HP! A gift button spends **your** gift to bring them back. If you are down, it brings you back.",
-				mentionUser(state.NextFallen()))
-		}
+		// The hint sits right above the buttons it is about.
+		rows = append(rows, discordgo.TextDisplay{Content: reviveHint(rules, state)})
 		var gifts []discordgo.MessageComponent
 		for _, gift := range []struct {
 			rarity core.GiftRarity
 			label  string
-		}{{core.NormalGift, "Normal"}, {core.RareGift, "Rare"}, {core.EpicGift, "Epic"}} {
+			style  discordgo.ButtonStyle // The color shows the rarity.
+		}{
+			{core.NormalGift, "Normal", discordgo.SecondaryButton},
+			{core.RareGift, "Rare", discordgo.SuccessButton},
+			{core.EpicGift, "Epic", discordgo.PrimaryButton}, // Discord has no purple; blurple is the closest.
+		} {
 			if hp := rules.ReviveHP(gift.rarity); hp > 0 {
 				gifts = append(gifts, discordgo.Button{
 					Label: fmt.Sprintf("%s · %d%% HP", gift.label, hp), Emoji: &discordgo.ComponentEmoji{Name: "🎁"},
-					Style: discordgo.SuccessButton, CustomID: fmt.Sprintf("grinch:%s:%s:%s", state.ID, grinchReviveID, gift.rarity),
+					Style: gift.style, CustomID: fmt.Sprintf("grinch:%s:%s:%s", state.ID, grinchReviveID, gift.rarity),
 				})
 			}
 		}
 		rows = append(rows, discordgo.ActionsRow{Components: gifts})
 	}
 	return content, rows
+}
+
+// reviveHint tells standing players whom their gift brings back, and a group with nobody left
+// standing how long it has to get back up.
+func reviveHint(rules core.GrinchRules, state core.Grinch) string {
+	ends := state.LastChanceEnds(rules)
+	if ends.IsZero() {
+		fallen := mentionUser(state.NextFallen())
+		return fmt.Sprintf("💀 %s is out of HP! Use **your** gift to revive %s.", fallen, fallen)
+	}
+	// The fight clock may run out before the last chance does.
+	if deadline := state.Deadline(rules); !deadline.IsZero() && deadline.Before(ends) {
+		ends = deadline
+	}
+	who := "Everyone is down!"
+	if len(state.Joined) == 1 {
+		who = "You are down!"
+	}
+	// The length is written out too, as the phone app does not count the timestamp down.
+	return fmt.Sprintf("⏳ **%s** You have **%s** to use a gift and keep fighting. Time runs out <t:%d:R>.",
+		who, spanText(max(0, ends.Sub(state.DownAt)).Round(time.Second)), ends.Unix())
 }
 
 // spanText words a duration for a sentence: "1 minute", "90 seconds".

@@ -46,7 +46,7 @@ func TestLocalChatAppliesTunedGiftRain(t *testing.T) {
 	if got := send("/message festive chat"); got != "Message recorded." {
 		t.Fatalf("first message = %q", got)
 	}
-	if got := send("/message festive chat"); !strings.Contains(got, "It's raining gifts") {
+	if got := send("/message festive chat"); !strings.Contains(got, "Presents are falling from the sky") {
 		t.Fatalf("second message did not start the rain: %q", got)
 	}
 	if got := send("/drop collect 1"); strings.Contains(got, "All the gifts") {

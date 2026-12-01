@@ -16,12 +16,13 @@ Arquivos de origem: `src/internal/core/tuning.go` (padrões e validação), `cor
 
 | Variável | Valor | Onde |
 | --- | --- | --- |
-| Chance por mensagem | **1 em 20 (5%)** (`drops.random_active.one_in`, aparece quando o sorteio dá 0) | `core.DropTuning.RandomActiveDropEligible` |
+| Chance por mensagem | **1 em 50 (2%)** (`drops.random_active.one_in`, aparece quando o sorteio dá 0) | `core.DropTuning.RandomActiveDropEligible` |
+| Intervalo mínimo | **15 min** entre dois drops no mesmo canal (`drops.random_active.min_interval`); recomeça se o bot reiniciar | `app.Observe` |
 | Botões | **8** (2 linhas de 4), fixo (não ajustável) | `core` e Discord |
 | Coletas por jogador | **1** por drop | `app.Claim` |
 | Prêmio | **1 gift** | `app.Claim` |
 | Vida do drop | **10 min** (`drops.lifetime`) | `app/activity_drops.go` |
-| Imagem | `grinchmax.png` | Discord |
+| Imagem | `grinchgifts.jpg` | Discord |
 | Botão aberto | fica **desabilitado** para todos, e cada botão só pode ser aberto uma vez | `app.Claim` e Discord |
 
 **Raridade do gift**
@@ -45,7 +46,7 @@ Arquivos de origem: `src/internal/core/tuning.go` (padrões e validação), `cor
 | Limite por jogador | **1 coleta por minuto** (`drops.gift_rain.claim_cooldown`), vale para todas as chuvas juntas | `app.Claim` |
 | Aviso de espera | "You cannot collect another gift yet.", **sem dizer o tempo** | Discord |
 | Vida do drop | **10 min** (`drops.lifetime`), se não chegar a 10 coletas antes | `app/activity_drops.go` |
-| Imagem | `giftrain.webp` | Discord |
+| Imagem | `giftrain.png`, `giftrain2.jpg` ou `giftrain3.jpg`, sorteada a cada chuva | Discord |
 | Botões | **não** são desabilitados | Discord |
 
 **Prêmio de cada coleta**

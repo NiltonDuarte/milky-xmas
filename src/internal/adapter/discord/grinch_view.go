@@ -26,26 +26,33 @@ const (
 	colorActivity = 0x1E1F22 // The darkest tone, so the activity box stands out from the panel above it.
 )
 
-// grinchView is the whole fight message. Images are the attachment names shown at the top.
-// Standings that do not fit are written to the standings file; denied says the bot may not attach it.
-func grinchView(rules core.GrinchRules, state core.Grinch, images []string, attachFile, denied bool) []discordgo.MessageComponent {
+// grinchPictureView is the message above the fight's text, with only the picture.
+func grinchPictureView(state core.Grinch, image string) []discordgo.MessageComponent {
+	return []discordgo.MessageComponent{grinchContainer(grinchAccent(state), []discordgo.MessageComponent{grinchGallery([]string{image})})}
+}
+
+func grinchAccent(state core.Grinch) int {
+	switch {
+	case state.Phase == core.GrinchPending || state.Phase == core.GrinchLobby:
+		return colorLobby
+	case state.Phase == core.GrinchWon && !state.EndedAt.IsZero():
+		return colorWon
+	case !state.EndedAt.IsZero():
+		return colorEnded
+	}
+	return colorFight
+}
+
+// grinchView is the fight's text and buttons. Standings that do not fit are written to the standings file; denied says the bot may not attach it.
+func grinchView(rules core.GrinchRules, state core.Grinch, attachFile, denied bool) []discordgo.MessageComponent {
 	content, rows := grinchMessage(rules, state)
 	panel := []discordgo.MessageComponent{discordgo.TextDisplay{Content: content}}
-	if len(images) > 0 {
-		panel = append([]discordgo.MessageComponent{grinchGallery(images)}, panel...)
-	}
-	accent := colorFight
 	switch {
 	case state.Phase == core.GrinchCancelled:
 		return []discordgo.MessageComponent{grinchContainer(colorEnded, []discordgo.MessageComponent{discordgo.TextDisplay{Content: content}})}
 	case state.Phase == core.GrinchLobby:
-		accent = colorLobby
 		panel = append(panel, discordgo.Separator{}, discordgo.TextDisplay{Content: grinchJoinedList(state)})
 	case !state.EndedAt.IsZero():
-		accent = colorEnded
-		if state.Phase == core.GrinchWon {
-			accent = colorWon
-		}
 		sections, overflow := grinchStandings(rules, state)
 		panel = append(panel, discordgo.Separator{})
 		for _, section := range sections {
@@ -63,7 +70,7 @@ func grinchView(rules core.GrinchRules, state core.Grinch, images []string, atta
 	if !active {
 		panel = append(panel, rows...) // The Start button of the registration.
 	}
-	view := []discordgo.MessageComponent{grinchContainer(accent, panel)}
+	view := []discordgo.MessageComponent{grinchContainer(grinchAccent(state), panel)}
 	if active {
 		view = append(view, grinchActivity(state, rows, grinchCards(rules, state)))
 	}

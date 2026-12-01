@@ -28,6 +28,8 @@ type dropChannel struct{ server, channel string }
 type dropActivity struct {
 	messages int
 	target   int
+	// lastRandom is when the channel last had a Random Active Drop. It is kept in memory.
+	lastRandom time.Time
 }
 
 type liveDrop struct {
@@ -99,10 +101,14 @@ func (drops *ActivityDrops) Observe(server, channel string) *GiftDrop {
 		drops.activity[key] = activity
 		return drops.createLocked(core.GiftRainDrop)
 	}
-	drops.activity[key] = activity
-	if tuning.RandomActiveDropEligible(drops.service.random(tuning.RandomActiveOneIn)) {
+	now := drops.service.now().UTC()
+	resting := !activity.lastRandom.IsZero() && now.Sub(activity.lastRandom) < tuning.RandomActiveMinInterval
+	if !resting && tuning.RandomActiveDropEligible(drops.service.random(tuning.RandomActiveOneIn)) {
+		activity.lastRandom = now
+		drops.activity[key] = activity
 		return drops.createLocked(core.RandomActiveDrop)
 	}
+	drops.activity[key] = activity
 	return nil
 }
 

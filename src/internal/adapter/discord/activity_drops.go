@@ -6,6 +6,7 @@ import (
 	_ "embed"
 	"fmt"
 	"log"
+	"math/rand/v2"
 	"strconv"
 	"strings"
 	"time"
@@ -17,15 +18,33 @@ import (
 )
 
 const (
-	randomActiveDropMessage = "Watch out! Something is falling down!"
-	giftRainMessage         = "🎁 It's raining gifts! 🎁 Hallelujah"
+	randomActiveDropMessage = "The Grinch's heart grew three sizes and he brought you a present! Collect it quick before he changes his mind!"
+	giftRainMessage         = "Oh look! Presents are falling from the sky! Collect one while you can."
 )
 
-//go:embed grinchmax.png
+//go:embed grinchgifts.jpg
 var activeDropImage []byte
 
-//go:embed giftrain.webp
+//go:embed giftrain.png
 var giftRainImage []byte
+
+//go:embed giftrain2.jpg
+var giftRainSleighImage []byte
+
+//go:embed giftrain3.jpg
+var giftRainSkyImage []byte
+
+type dropPicture struct {
+	name, contentType string
+	data              []byte
+}
+
+// giftRainPictures are the pictures a Gift Rain chooses from at random.
+var giftRainPictures = []dropPicture{
+	{"giftrain.png", "image/png", giftRainImage},
+	{"giftrain2.jpg", "image/jpeg", giftRainSleighImage},
+	{"giftrain3.jpg", "image/jpeg", giftRainSkyImage},
+}
 
 // dropEndImage replaces the picture of a Random Active Drop whose time ran out.
 //
@@ -39,10 +58,12 @@ type dropBot struct {
 	drops   *app.ActivityDrops
 	// lifetime is how long a drop stays open. Tests shorten it.
 	lifetime time.Duration
+	// pick chooses a number from 0 to n-1 for a drop's picture. Tests fix it.
+	pick func(n int) int
 }
 
 func newDropBot(drops *app.ActivityDrops) *dropBot {
-	return &dropBot{drops: drops, lifetime: drops.Lifetime()}
+	return &dropBot{drops: drops, lifetime: drops.Lifetime(), pick: rand.IntN}
 }
 
 func (b bot) observeDrop(session *discordgo.Session, event *discordgo.MessageCreate) {
@@ -67,7 +88,7 @@ func (b bot) observeDrop(session *discordgo.Session, event *discordgo.MessageCre
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
 	defer cancel()
-	sent, err := session.ChannelMessageSendComplex(event.ChannelID, dropMessage(*drop), discordgo.WithContext(ctx))
+	sent, err := session.ChannelMessageSendComplex(event.ChannelID, dropMessage(*drop, b.drops.pick), discordgo.WithContext(ctx))
 	if err != nil {
 		log.Printf("Announce activity gift drop: %v", err)
 		return
@@ -113,16 +134,16 @@ func showDropEnd(session *discordgo.Session, channelID, messageID, content strin
 	}
 }
 
-func dropMessage(drop app.GiftDrop) *discordgo.MessageSend {
-	content, name, image, contentType := randomActiveDropMessage, "grinchmax.png", activeDropImage, "image/png"
+func dropMessage(drop app.GiftDrop, pick func(n int) int) *discordgo.MessageSend {
+	content, picture := randomActiveDropMessage, dropPicture{"grinchgifts.jpg", "image/jpeg", activeDropImage}
 	if drop.Kind == core.GiftRainDrop {
-		content, name, image, contentType = giftRainMessage, "giftrain.webp", giftRainImage, "image/webp"
+		content, picture = giftRainMessage, giftRainPictures[pick(len(giftRainPictures))]
 	}
 	return &discordgo.MessageSend{
 		Content:         content,
 		Components:      dropComponents(drop.ID, 0),
-		Embeds:          []*discordgo.MessageEmbed{{Image: &discordgo.MessageEmbedImage{URL: "attachment://" + name}}},
-		Files:           []*discordgo.File{{Name: name, ContentType: contentType, Reader: bytes.NewReader(image)}},
+		Embeds:          []*discordgo.MessageEmbed{{Image: &discordgo.MessageEmbedImage{URL: "attachment://" + picture.name}}},
+		Files:           []*discordgo.File{{Name: picture.name, ContentType: picture.contentType, Reader: bytes.NewReader(picture.data)}},
 		AllowedMentions: &discordgo.MessageAllowedMentions{},
 	}
 }

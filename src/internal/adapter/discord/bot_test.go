@@ -44,7 +44,7 @@ func TestRegisterCommands(t *testing.T) {
 				}
 			}
 			if command.Name == "advent" {
-				if len(command.Options) != 1 || command.Options[0].Name != "view" ||
+				if len(command.Options) != 1 || command.Options[0].Name != "calendar" ||
 					command.Options[0].Type != discordgo.ApplicationCommandOptionSubCommand {
 					t.Fatalf("unexpected Advent subcommands: %+v", command.Options)
 				}
@@ -75,8 +75,8 @@ func TestRegisterCommands(t *testing.T) {
 					command.Options[0].Type != discordgo.ApplicationCommandOptionSubCommand || len(command.Options[0].Options) != 0 {
 					t.Errorf("unexpected look command: %+v", command)
 				}
-			case "aura":
-				if len(command.Options) != 1 || command.Options[0].Name != "check" ||
+			case "naughty":
+				if len(command.Options) != 1 || command.Options[0].Name != "or-nice-list" ||
 					command.Options[0].Type != discordgo.ApplicationCommandOptionSubCommand || len(command.Options[0].Options) != 0 {
 					t.Errorf("unexpected aura command: %+v", command)
 				}
@@ -93,7 +93,7 @@ func TestRegisterCommands(t *testing.T) {
 	if err := (bot{guildID: "200"}).registerCommands(t.Context(), session); err != nil {
 		t.Fatal(err)
 	}
-	if got := strings.Join(commands, ","); got != "daily,send,give,open,aura,look,advent,grinch,throw,water,spirit,stats,guide,mod-guide,help,setup" {
+	if got := strings.Join(commands, ","); got != "daily,send,give,open,naughty,look,advent,grinch,throw,water,spirit,stats,guide,mod-guide,help,setup" {
 		t.Errorf("registered commands = %q", got)
 	}
 	want := "GET /api/v9/users/@me" + strings.Repeat("\nPOST /api/v9/applications/100/guilds/200/commands", len(commands)) +

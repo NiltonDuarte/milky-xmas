@@ -27,7 +27,11 @@ func Opening(day int, opening app.AdventOpening) string {
 	case core.DoorExpired:
 		return "This Advent calendar closed at the end of December 24 UTC."
 	case core.DoorOpened:
-		return fmt.Sprintf("**🎁 Door %d**\n\n%s", day, Content(opening.Item))
+		gift, ok := GiftFor(opening.Item)
+		if !ok {
+			return "This Advent surprise could not be found."
+		}
+		return fmt.Sprintf("**🎁 Door %d**\n\n🎄 You received %s!", day, gift.Name)
 	default:
 		return "Could not open the Advent door. Try again."
 	}

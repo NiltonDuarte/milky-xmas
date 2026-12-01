@@ -115,7 +115,7 @@ func newHandler(service app.Service, grinch grinchFixture, activity ...*app.Acti
 			case "/give":
 				replyGiveGift(w, r, service, args)
 				return
-			case "/aura":
+			case "/naughty":
 				replyAura(w, r, service, args)
 				return
 			case "/daily":
@@ -126,7 +126,7 @@ func newHandler(service app.Service, grinch grinchFixture, activity ...*app.Acti
 			}
 		}
 
-		http.Error(w, "Unknown command. Try /daily claim, /advent view, /grinch view, /send gift, /open gift, /aura check, /look in-your-stocking, /water, /spirit, /stats, /guide, /mod-guide, or /help me-milky.", http.StatusBadRequest)
+		http.Error(w, "Unknown command. Try /daily claim, /advent calendar, /grinch view, /send gift, /open gift, /naughty or-nice-list, /look in-your-stocking, /water, /spirit, /stats, /guide, /mod-guide, or /help me-milky.", http.StatusBadRequest)
 	})
 	return http.NewCrossOriginProtection().Handler(mux)
 }
@@ -138,9 +138,9 @@ func replyActivityMessage(w http.ResponseWriter, r *http.Request, drops *app.Act
 	}
 	var replies []string
 	if drop := drops.Observe(fixtureServerID, fixtureServerID); drop != nil {
-		headline := "Watch out! Something is falling down!"
+		headline := "The Grinch's heart grew three sizes and he brought you a present! Collect it quick before he changes his mind!"
 		if drop.Kind == core.GiftRainDrop {
-			headline = "🎁 It's raining gifts! 🎁 Hallelujah"
+			headline = "Oh look! Presents are falling from the sky! Collect one while you can."
 		}
 		replies = append(replies, fmt.Sprintf("%s\n🎁 🎁 🎁 🎁\n🎁 🎁 🎁 🎁\n/drop collect %s", headline, drop.ID))
 	}

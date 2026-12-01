@@ -14,7 +14,8 @@ import (
 var badGoodImage []byte
 
 const sendCommandName = "send"
-const auraCommandName = "aura"
+const auraCommandName = "naughty"
+const auraSubcommandName = "or-nice-list"
 
 func sendCommand() *discordgo.ApplicationCommand {
 	minQuantity := float64(1)
@@ -47,9 +48,9 @@ func auraCommand() *discordgo.ApplicationCommand {
 	return &discordgo.ApplicationCommand{
 		Type:        discordgo.ChatApplicationCommand,
 		Name:        auraCommandName,
-		Description: "View your personal aura",
+		Description: "Your place on the Naughty or Nice list",
 		Options: []*discordgo.ApplicationCommandOption{
-			{Type: discordgo.ApplicationCommandOptionSubCommand, Name: "check", Description: "Check your Bad deeds and Good deeds"},
+			{Type: discordgo.ApplicationCommandOptionSubCommand, Name: auraSubcommandName, Description: "Check your Bad deeds and Good deeds"},
 		},
 	}
 }
@@ -74,7 +75,7 @@ func (b bot) handleSendGift(session *discordgo.Session, interaction *discordgo.I
 }
 
 func (b bot) handleAura(session *discordgo.Session, interaction *discordgo.Interaction, options []*discordgo.ApplicationCommandInteractionDataOption) {
-	sub := commandSubcommand(options, "check")
+	sub := commandSubcommand(options, auraSubcommandName)
 	if sub == nil || len(sub.Options) != 0 {
 		return
 	}

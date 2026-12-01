@@ -47,7 +47,7 @@ func TestLocalActivityGiftRain(t *testing.T) {
 			t.Fatalf("activity reply = %q", got)
 		}
 	}
-	if got := send("/message festive chat"); !strings.Contains(got, "🎁 It's raining gifts! 🎁 Hallelujah\n🎁 🎁 🎁 🎁\n🎁 🎁 🎁 🎁\n/drop collect 1") {
+	if got := send("/message festive chat"); !strings.Contains(got, "Oh look! Presents are falling from the sky! Collect one while you can.\n🎁 🎁 🎁 🎁\n🎁 🎁 🎁 🎁\n/drop collect 1") {
 		t.Fatalf("rain presentation = %q", got)
 	}
 	if got := send("/drop collect 1"); got != "You collected a rare gift." {

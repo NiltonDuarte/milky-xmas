@@ -18,8 +18,15 @@ type GrinchStore interface {
 // NeedGift is the reply to a revival without a gift of the chosen rarity.
 const NeedGift = "You don't have a gift of that rarity."
 
+// GrinchAnnouncement says where an announced fight is shown and when it began.
+type GrinchAnnouncement struct {
+	MessageID string // The message players press buttons on.
+	PictureID string // The picture's own message, when the display keeps it apart.
+	At        time.Time
+}
+
 type GrinchDisplay interface {
-	Announce(context.Context, core.Grinch) (string, time.Time, error)
+	Announce(context.Context, core.Grinch) (GrinchAnnouncement, error)
 	Update(context.Context, core.Grinch) error
 }
 
@@ -96,15 +103,18 @@ func (e *GrinchEncounter) Spawn(ctx context.Context, activity time.Time, manual 
 	if err != nil || !reserved {
 		return false, err
 	}
-	message, started, err := display.Announce(ctx, state)
+	announced, err := display.Announce(ctx, state)
 	if err != nil {
 		return false, err // Retain the reservation during an uncertain send.
 	}
-	_, saved, err := e.change(ctx, func(g *core.Grinch) bool {
+	// Sending the announcement may outlast the caller's time, and the sent message must be saved.
+	save, cancel := context.WithTimeout(context.WithoutCancel(ctx), 3*time.Second)
+	defer cancel()
+	_, saved, err := e.change(save, func(g *core.Grinch) bool {
 		if g.ID != state.ID || g.Phase != core.GrinchPending {
 			return false
 		}
-		g.MessageID, g.StartedAt, g.Phase = message, started, core.GrinchLobby
+		g.MessageID, g.PictureID, g.StartedAt, g.Phase = announced.MessageID, announced.PictureID, announced.At, core.GrinchLobby
 		g.Joined = make(map[string]bool)
 		g.PlayerDamage = make(map[string]int)
 		g.DamageDealt = make(map[string]core.GrinchDamage)

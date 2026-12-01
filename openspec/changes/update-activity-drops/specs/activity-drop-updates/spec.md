@@ -14,7 +14,7 @@ Discord SHALL attach the Grinch and Max image to a Random Active Drop and the gi
 
 - **GIVEN** a Random Active Drop appears
 - **WHEN** the message is posted
-- **THEN** it shows `Watch out! Something is falling down!`, the Grinch and Max image, and eight gift buttons
+- **THEN** it shows `The Grinch's heart grew three sizes and he brought you a present! Collect it quick before he changes his mind!`, the Grinch and Max image, and eight gift buttons
 
 #### Scenario: Gift Rain image
 

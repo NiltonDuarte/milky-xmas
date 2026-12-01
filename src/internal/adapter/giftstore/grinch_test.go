@@ -22,9 +22,9 @@ type grinchDisplayFixture struct {
 	updateError error
 }
 
-func (d *grinchDisplayFixture) Announce(_ context.Context, _ core.Grinch) (string, time.Time, error) {
+func (d *grinchDisplayFixture) Announce(_ context.Context, _ core.Grinch) (app.GrinchAnnouncement, error) {
 	d.created++
-	return "message", d.now, d.sendError
+	return app.GrinchAnnouncement{MessageID: "message", At: d.now}, d.sendError
 }
 
 func (d *grinchDisplayFixture) Update(_ context.Context, _ core.Grinch) error {

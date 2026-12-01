@@ -39,7 +39,7 @@ func TestGiftTransferAndAuraInChat(t *testing.T) {
 		status  int
 		reply   string
 	}{
-		{"/aura check", http.StatusOK, gifttext.Aura(20)},
+		{"/naughty or-nice-list", http.StatusOK, gifttext.Aura(20)},
 		{"/daily claim", http.StatusOK, "## 🎅🏻 Christmas won’t be Christmas without any presents.\n```\nYou collected 2 gifts 🎁.\nGift rarity · epic ·\n```"},
 		{"/send gift friend normal 1", http.StatusBadRequest, "You don't have enough gifts of that rarity."},
 		{"/send gift fixture epic 1", http.StatusBadRequest, "Choose another player in this server."},
@@ -48,12 +48,12 @@ func TestGiftTransferAndAuraInChat(t *testing.T) {
 		{"/send gift friend mystery 1", http.StatusBadRequest, "Choose normal, rare, epic, or coal."},
 		{"/send gift friend epic 2", http.StatusOK, "Sent 2 🎁 epic gifts to friend. Your 😇 good deeds are going up."},
 		{"/send gift friend epic 1", http.StatusBadRequest, "You don't have enough gifts of that rarity."},
-		{"/aura check", http.StatusOK, gifttext.Aura(50)},
+		{"/naughty or-nice-list", http.StatusOK, gifttext.Aura(50)},
 		{"/daily claim", http.StatusOK, "🎅 You already got the gift for today, the next gift 🎁 is in 24 hours."},
 		{"/send gift friend coal 3", http.StatusBadRequest, "You don't have enough Coal."},
-		{"/aura check", http.StatusOK, gifttext.Aura(50)},
+		{"/naughty or-nice-list", http.StatusOK, gifttext.Aura(50)},
 		{"/send gift friend coal 2", http.StatusOK, "Sent 2 🌑 Coal to friend. Your 😈 bad deeds are increasing. Beware!"},
-		{"/aura check", http.StatusOK, gifttext.Aura(40)},
+		{"/naughty or-nice-list", http.StatusOK, gifttext.Aura(40)},
 	} {
 		form := url.Values{"command": {step.command}}
 		request := httptest.NewRequest(http.MethodPost, "/chat", strings.NewReader(form.Encode()))

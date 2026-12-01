@@ -96,8 +96,8 @@ func TestEncounterReadsThePlayersList(t *testing.T) {
 
 type announcedDisplay struct{}
 
-func (*announcedDisplay) Announce(context.Context, core.Grinch) (string, time.Time, error) {
-	return "message", time.Date(2026, 12, 1, 12, 0, 0, 0, time.UTC), nil
+func (*announcedDisplay) Announce(context.Context, core.Grinch) (app.GrinchAnnouncement, error) {
+	return app.GrinchAnnouncement{MessageID: "message", At: time.Date(2026, 12, 1, 12, 0, 0, 0, time.UTC)}, nil
 }
 func (*announcedDisplay) Update(context.Context, core.Grinch) error { return nil }
 

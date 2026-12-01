@@ -52,15 +52,16 @@ func DrawQuote(left []int, last, total, roll int) (picked int, rest []int) {
 	return picked, slices.DeleteFunc(rest, func(i int) bool { return i == picked })
 }
 
-// Quote is a Christmas quote or verse. Text may have several lines.
+// Quote is a Christmas quote or verse. Text may have several lines. Author or Work may be empty.
 type Quote struct {
 	Text   string
 	Author string
 	Work   string
 }
 
-// ChristmasQuotes are the quotes the bot shows. They are all in the public domain; keep it so,
-// because the repository is public.
+// ChristmasQuotes are the quotes the bot shows. A line from a book or poem names its author and
+// work; a film line names only the film. Longer texts must be in the public domain, because the
+// repository is public.
 func ChristmasQuotes() []Quote {
 	const (
 		dickens, carol = "Charles Dickens", "A Christmas Carol"
@@ -88,5 +89,53 @@ func ChristmasQuotes() []Quote {
 		{"\"Christmas won't be Christmas without any presents,\"\ngrumbled Jo, lying on the rug.", "Louisa May Alcott", "Little Women"},
 		{"Yes, Virginia, there is a Santa Claus. He exists as certainly as love and generosity and devotion exist.", "Francis P. Church", "The Sun, 1897"},
 		{"The magi, as you know, were wise men, wonderfully wise men, who brought gifts to the Babe in the manger.\nThey invented the art of giving Christmas presents.", "O. Henry", "The Gift of the Magi"},
+		// Short film and television lines the team chose; they are not in the public domain.
+		{"The best way to spread Christmas cheer is singing loud for all to hear.", "", "Elf"},
+		{"Merry Christmas, ya filthy animal.", "", "Home Alone 2"},
+		{"Maybe Christmas, perhaps, means a little bit more.", "", "The Grinch"},
+		{"Santa! I know him!", "", "Elf"},
+		{"Every time a bell rings, an angel gets his wings.", "", "It’s a Wonderful Life"},
+		{"The first gift of Christmas!", "", "The Polar Express"},
+		{"Christmas isn’t just a day, it’s a frame of mind.", "", "Miracle on 34th Street"},
+		{"Seeing isn’t believing. Believing is seeing.", "", "The Santa Clause"},
+		{"We’re going to have the hap-hap-happiest Christmas.", "", "Christmas Vacation"},
+		{"Santa Claus? The Santa Claus?", "", "The Santa Clause"},
+		{"It’s Christmas Eve. It’s the one night of the year when we all act a little nicer.", "", "Scrooged"},
+		{"You’ll shoot your eye out!", "", "A Christmas Story"},
+		{"We elves try to stick to the four main food groups.", "", "Elf"},
+		{"What if Christmas, he thought, doesn’t come from a store?", "", "The Grinch"},
+		{"Christmas is just about my favorite time.", "", "The Muppet Christmas Carol"},
+		{"That’s what Christmas is all about, Charlie Brown.", "", "A Charlie Brown Christmas"},
+		{"Put that cookie down! Now!", "", "Jingle All the Way"},
+		{"You smell like beef and cheese. You don’t smell like Santa.", "", "Elf"},
+		{"Bah! Humbug!", "", "A Christmas Carol"},
+		{"It’s Christmas. It’s the time to be with the people you love.", "", "Love Actually"},
+		{"Nobody’s leaving. Nobody’s walking out on this fun, old-fashioned family Christmas.", "", "Christmas Vacation"},
+		{"The bell still rings for me, as it does for all who truly believe.", "", "The Polar Express"},
+		{"Christmas was on its way. Lovely, glorious, beautiful Christmas.", "", "A Christmas Story"},
+		{"I’m a cotton-headed ninny muggins.", "", "Elf"},
+		{"Merry Christmas, you wonderful old Building and Loan!", "", "It’s a Wonderful Life"},
+		{"A toy is never truly happy until it is loved by a child.", "", "Rudolph the Red-Nosed Reindeer"},
+		{"Christmas Day will always be, just as long as we have we.", "", "How the Grinch Stole Christmas"},
+		{"Just because you can’t see something, doesn’t mean it doesn’t exist.", "", "The Santa Clause"},
+		{"Isn’t there anyone who knows what Christmas is all about?", "", "A Charlie Brown Christmas"},
+		{"This is extremely important. Will you please tell Santa that instead of presents this year, I just want my family back?", "", "Home Alone"},
+		{"It’s Christmas Eve and we are going to go celebrate being young and being alive.", "", "The Holiday"},
+		{"Christmas is a time when people of all religions come together to worship Jesus Christ.", "", "The Simpsons Christmas special"},
+		{"Now I have a machine gun. Ho-ho-ho.", "", "Die Hard"},
+		{"Christmas is a time for miracles.", "", "Die Hard"},
+		{"Sometimes the most real things in the world are the things we can’t see.", "", "The Polar Express"},
+		{"You can mess with a lot of things, but you can’t mess with kids on Christmas.", "", "Home Alone 2"},
+		{"Faith is believing in things when common sense tells you not to.", "", "Miracle on 34th Street"},
+		{"It’s not what’s under the Christmas tree that matters, it’s who’s around it.", "Commonly attributed to A Charlie Brown Christmas", ""},
+		{"Christmas isn’t a season. It’s a feeling.", "Christmas saying", ""},
+		{"Can we take a direct flight back to reality, or do we have to change planes in Denver?", "", "The Santa Clause"},
+		{"Christmas is coming, but I’m not happy.", "", "A Charlie Brown Christmas"},
+		{"Santa’s coming to town!", "", "Elf"},
+		{"We’re your worst nightmare. Elves with attitude.", "", "The Santa Clause"},
+		{"You have such a pretty face. You should be on a Christmas card.", "", "Elf"},
+		{"It’s Christmas Eve, and you’re not even a little bit excited?", "", "The Polar Express"},
+		{"And what happened then? Well, in Whoville they say that the Grinch’s small heart grew three sizes that day.", "", "The Grinch"},
+		{"Merry Christmas to all, and to all a good night!", "", "The Santa Clause"},
 	}
 }

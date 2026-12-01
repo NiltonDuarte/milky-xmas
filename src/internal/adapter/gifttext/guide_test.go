@@ -27,8 +27,8 @@ func TestGuideTopics(t *testing.T) {
 		all.WriteString(text)
 	}
 	for _, command := range []string{
-		"/daily claim", "/look in-your-stocking", "/send gift", "/open gift", "/aura check",
-		"/throw snowball", "/advent view", "/water", "/stats", "/help me-milky",
+		"/daily claim", "/look in-your-stocking", "/send gift", "/open gift", "/naughty or-nice-list",
+		"/throw snowball", "/advent calendar", "/water", "/stats", "/help me-milky",
 	} {
 		if !strings.Contains(all.String(), command) {
 			t.Errorf("the guide does not mention %s", command)

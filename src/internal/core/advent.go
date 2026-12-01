@@ -4,10 +4,14 @@ import (
 	"crypto/sha256"
 	"encoding/binary"
 	"fmt"
+	"math/bits"
 	"time"
 )
 
 const AdventDays = 24
+
+// AdventPictures is the number of calendar pictures: the closed calendar and one for each door.
+const AdventPictures = 25
 
 type DoorStatus string
 
@@ -25,6 +29,8 @@ type AdventCalendar struct {
 	Doors [AdventDays]DoorStatus
 	// Order lists the door indexes in the order this player sees them.
 	Order [AdventDays]int
+	// Picture is the calendar picture to show, from 1 to AdventPictures.
+	Picture int
 }
 
 // AdventOrder shuffles the numbers 0 to AdventDays-1. The result depends only on the seed, so
@@ -84,8 +90,14 @@ func AdventStatus(now time.Time, day int, opened bool) DoorStatus {
 	return DoorAvailable
 }
 
+// AdventPicture is the calendar picture for the opened doors. Picture N+1 has days 1 to N
+// ticked, so it follows the highest door the player opened; picture 1 has no ticks.
+func AdventPicture(opened uint32) int {
+	return bits.Len32(opened&(1<<AdventDays-1)) + 1
+}
+
 func AdventView(now time.Time, opened uint32, order [AdventDays]int) AdventCalendar {
-	calendar := AdventCalendar{Year: now.UTC().Year(), Order: order}
+	calendar := AdventCalendar{Year: now.UTC().Year(), Order: order, Picture: AdventPicture(opened)}
 	for i := range calendar.Doors {
 		calendar.Doors[i] = AdventStatus(now, i+1, opened&(1<<i) != 0)
 	}

@@ -78,9 +78,9 @@ func TestGiftTransferAuraAndSocksInteractions(t *testing.T) {
 		}
 	}
 	aura := discordgo.ApplicationCommandInteractionData{
-		CommandType: discordgo.ChatApplicationCommand, Name: "aura",
+		CommandType: discordgo.ChatApplicationCommand, Name: "naughty",
 		Options: []*discordgo.ApplicationCommandInteractionDataOption{
-			{Type: discordgo.ApplicationCommandOptionSubCommand, Name: "check"},
+			{Type: discordgo.ApplicationCommandOptionSubCommand, Name: "or-nice-list"},
 		},
 	}
 	socks := discordgo.ApplicationCommandInteractionData{CommandType: discordgo.ChatApplicationCommand, Name: "look", Options: []*discordgo.ApplicationCommandInteractionDataOption{{Type: discordgo.ApplicationCommandOptionSubCommand, Name: "in-your-stocking"}}}
@@ -121,7 +121,7 @@ func TestGiftTransferAuraAndSocksInteractions(t *testing.T) {
 				}
 				return fakeResponse(http.StatusNoContent, ""), nil
 			case 2:
-				if image := map[string]string{"aura": "badgood.jpg", "look": "stocking.jpg"}[step.data.Name]; image != "" {
+				if image := map[string]string{"naughty": "badgood.jpg", "look": "stocking.jpg"}[step.data.Name]; image != "" {
 					if box := decodeBox(t, r, image); box.text != step.content || len(box.rows) != 0 {
 						t.Errorf("expected %s above %q, got %+v", image, step.content, box)
 					}

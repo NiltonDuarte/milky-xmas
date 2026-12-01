@@ -8,7 +8,7 @@ Reward conversation in enabled event channels through shared, collectible gift d
 
 ### Requirement: Random Active Drop
 
-The system SHALL use qualifying human activity in a channel enabled for commands to randomly announce a Random Active Drop. Its message SHALL be `Watch out! Something is falling down!` and show eight gift controls in two rows of four. A player SHALL receive at most one gift from each such drop while it is live for ten minutes.
+The system SHALL use qualifying human activity in a channel enabled for commands to randomly announce a Random Active Drop. Its message SHALL be `The Grinch's heart grew three sizes and he brought you a present! Collect it quick before he changes his mind!` and show eight gift controls in two rows of four. A player SHALL receive at most one gift from each such drop while it is live for ten minutes.
 
 #### Scenario: Player collects a Random Active Drop
 

@@ -65,7 +65,7 @@ Both interfaces SHALL support `/send gift` with a different recipient in the sam
 
 ### Requirement: Personal aura
 
-Both interfaces SHALL support `/aura check` and show `😈 Bad <bad>%  |  😇 Good <good>%`. Both percentages SHALL start at 0%. A successful gift SHALL affect only the sender's Good deeds. Discord transfers and aura SHALL persist across restarts.
+Both interfaces SHALL support `/naughty or-nice-list` and show `😈 Bad <bad>%  |  😇 Good <good>%`. Both percentages SHALL start at 0%. A successful gift SHALL affect only the sender's Good deeds. Discord transfers and aura SHALL persist across restarts.
 
 #### Scenario: Check neutral aura
 
@@ -92,7 +92,7 @@ The bot SHALL register `gift` under `/send` with required Discord user, rarity c
 #### Scenario: Use the Discord commands
 
 - **GIVEN** the bot is online in the configured server and the player can use application commands
-- **WHEN** they choose the recipient, rarity, and quantity in `/send gift` or run `/aura check`
+- **WHEN** they choose the recipient, rarity, and quantity in `/send gift` or run `/naughty or-nice-list`
 - **THEN** Discord shows the result only to the invoking player
 
 #### Scenario: Select a bot account

@@ -88,3 +88,23 @@ func TestAdventOrderIsAStableShufflePerSeed(t *testing.T) {
 		}
 	}
 }
+
+func TestAdventPictureFollowsTheOpenedDoors(t *testing.T) {
+	now := time.Date(2026, 12, 24, 12, 0, 0, 0, time.UTC)
+	for _, tt := range []struct {
+		name   string
+		opened uint32
+		want   int
+	}{
+		{"nothing opened", 0, 1},
+		{"door 1", 1 << 0, 2},
+		{"doors 1 and 2", 1<<0 | 1<<1, 3},
+		{"only door 3", 1 << 2, 4},
+		{"door 3 then the missed door 1", 1<<2 | 1<<0, 4},
+		{"door 24", 1 << 23, 25},
+	} {
+		if got := AdventView(now, tt.opened, AdventOrder("player")).Picture; got != tt.want {
+			t.Errorf("%s: picture = %d, want %d", tt.name, got, tt.want)
+		}
+	}
+}

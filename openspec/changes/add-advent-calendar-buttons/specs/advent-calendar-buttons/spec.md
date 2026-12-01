@@ -8,12 +8,12 @@ Let players open Advent doors from a picture with numbered buttons.
 
 ### Requirement: Calendar with numbered buttons
 
-Discord SHALL answer `/advent view` privately with the Advent calendar image, the player's Advent gift total, and 24 buttons numbered 1 to 24. A door that can be opened today SHALL have an enabled button. An opened door SHALL show ❌ and a disabled button. A door that is locked or expired SHALL have a disabled button.
+Discord SHALL answer `/advent calendar` privately with the Advent calendar image, the player's Advent gift total, and 24 buttons numbered 1 to 24. A door that can be opened today SHALL have an enabled button. An opened door SHALL show ❌ and a disabled button. A door that is locked or expired SHALL have a disabled button.
 
 #### Scenario: View on December 4
 
 - **GIVEN** it is December 4 UTC and the player opened door 2
-- **WHEN** the player runs `/advent view`
+- **WHEN** the player runs `/advent calendar`
 - **THEN** the image appears above the text, buttons 1, 3, and 4 are enabled, button 2 shows ❌ disabled, and buttons 5 to 24 are disabled
 
 ### Requirement: Open a door by clicking
@@ -35,7 +35,7 @@ Clicking an enabled button SHALL open that door once for the player, award the A
 #### Scenario: Calendar closed
 
 - **GIVEN** it is after December 24 UTC
-- **WHEN** the player runs `/advent view`
+- **WHEN** the player runs `/advent calendar`
 - **THEN** every button is disabled
 
 ### Requirement: Other ways to open keep working

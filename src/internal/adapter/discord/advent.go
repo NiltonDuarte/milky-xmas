@@ -2,7 +2,8 @@ package discord
 
 import (
 	"context"
-	_ "embed"
+	"embed"
+	"fmt"
 	"strconv"
 	"strings"
 	"time"
@@ -14,6 +15,7 @@ import (
 )
 
 const adventCommandName = "advent"
+const adventSubcommandName = "calendar"
 
 func adventCommand() *discordgo.ApplicationCommand {
 	return &discordgo.ApplicationCommand{
@@ -21,14 +23,14 @@ func adventCommand() *discordgo.ApplicationCommand {
 		Name:        adventCommandName,
 		Description: "Open your Christmas Advent calendar",
 		Options: []*discordgo.ApplicationCommandOption{
-			{Type: discordgo.ApplicationCommandOptionSubCommand, Name: "view", Description: "View your Advent doors"},
+			{Type: discordgo.ApplicationCommandOptionSubCommand, Name: adventSubcommandName, Description: "View your Advent doors"},
 		},
 	}
 }
 
 func (b bot) handleAdvent(session *discordgo.Session, interaction *discordgo.Interaction, options []*discordgo.ApplicationCommandInteractionDataOption) {
 	if len(options) != 1 || options[0] == nil || options[0].Type != discordgo.ApplicationCommandOptionSubCommand ||
-		options[0].Name != "view" {
+		options[0].Name != adventSubcommandName {
 		return
 	}
 	respondPrivatelyWith(session, interaction, func(ctx context.Context, member app.Member) privateReply {
@@ -43,15 +45,45 @@ func (b bot) handleAdvent(session *discordgo.Session, interaction *discordgo.Int
 
 const adventImageName = "advent.jpg"
 
-//go:embed advent.jpg
-var adventImage []byte
+//go:embed advent/day_*.jpg
+var adventImages embed.FS
+
+// adventImage is one calendar picture. Every picture from 1 to core.AdventPictures is
+// embedded, which a test checks.
+func adventImage(picture int) *privateImage {
+	data, err := adventImages.ReadFile(fmt.Sprintf("advent/day_%02d.jpg", picture))
+	if err != nil {
+		return nil
+	}
+	return &privateImage{Name: adventImageName, Data: data}
+}
+
+//go:embed gifts/*.jpg
+var adventGiftImages embed.FS
+
+// adventSurprise is the private message of an opened door: its text above the gift's picture.
+func adventSurprise(day int, opening app.AdventOpening) *discordgo.WebhookParams {
+	embed := &discordgo.MessageEmbed{Description: adventtext.Opening(day, opening)}
+	params := &discordgo.WebhookParams{Embeds: []*discordgo.MessageEmbed{embed}, Flags: discordgo.MessageFlagsEphemeral}
+	gift, ok := adventtext.GiftFor(opening.Item)
+	if !ok {
+		return params
+	}
+	data, err := adventGiftImages.ReadFile("gifts/" + gift.Picture)
+	if err != nil {
+		return params
+	}
+	embed.Image = &discordgo.MessageEmbedImage{URL: "attachment://" + gift.Picture}
+	params.Files = []*discordgo.File{privateImage{Name: gift.Picture, Data: data}.file()}
+	return params
+}
 
 const adventButtonPrefix = "advent:"
 
 func adventReply(text string, calendar core.AdventCalendar) privateReply {
 	return privateReply{
 		Content:    text,
-		Image:      &privateImage{Name: adventImageName, Data: adventImage},
+		Image:      adventImage(calendar.Picture),
 		Components: adventComponents(calendar),
 	}
 }
@@ -123,11 +155,7 @@ func (b bot) adventButton(session *discordgo.Session, interaction *discordgo.Int
 		privateFollowup(session, interaction, adventtext.Opening(day, opening))
 		return
 	}
-	// An embed holds a long recipe; a plain message stops at 2000 characters.
-	if _, err := session.FollowupMessageCreate(interaction, true, &discordgo.WebhookParams{
-		Embeds: []*discordgo.MessageEmbed{{Description: adventtext.Opening(day, opening)}},
-		Flags:  discordgo.MessageFlagsEphemeral,
-	}, discordgo.WithContext(ctx)); err != nil {
+	if _, err := session.FollowupMessageCreate(interaction, true, adventSurprise(day, opening), discordgo.WithContext(ctx)); err != nil {
 		logInteractionError(interaction.ID, "show Advent surprise", err)
 	}
 	if err := showReply(session, interaction, adventReply(adventtext.Header(calendar), calendar)); err != nil {

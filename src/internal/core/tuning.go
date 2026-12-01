@@ -70,7 +70,9 @@ type DropTuning struct {
 	Lifetime time.Duration
 	// RandomActiveOneIn makes a Random Active Drop appear on one message in this many.
 	RandomActiveOneIn int
-	GiftRain          GiftRainTuning
+	// RandomActiveMinInterval is the shortest time between two Random Active Drops in a channel.
+	RandomActiveMinInterval time.Duration
+	GiftRain                GiftRainTuning
 }
 
 // RandomActiveDropEligible reports whether a qualifying activity message starts a random
@@ -193,12 +195,13 @@ type Tuning struct {
 // docs/grinch-fight-numbers.md.
 const (
 	GiftDropSlots           = 8
-	RandomActiveDropRolls   = 20
+	RandomActiveDropRolls   = 50
 	GiftRainMinimumMessages = 5
 	GiftRainMessageRange    = 96
 	GiftRainClaimLimit      = 10
 	RainCoalPercent         = 25
 	GiftDropLifetime        = 10 * time.Minute
+	RandomActiveInterval    = 15 * time.Minute
 	GiftRainClaimCooldown   = time.Minute
 
 	GrinchJoinDuration = time.Minute
@@ -213,8 +216,9 @@ func DefaultTuning() Tuning {
 			BoostedRarity: RarityOdds{Normal: 50, Rare: 35, Epic: 15},
 		},
 		Drops: DropTuning{
-			Lifetime:          GiftDropLifetime,
-			RandomActiveOneIn: RandomActiveDropRolls,
+			Lifetime:                GiftDropLifetime,
+			RandomActiveOneIn:       RandomActiveDropRolls,
+			RandomActiveMinInterval: RandomActiveInterval,
 			GiftRain: GiftRainTuning{
 				MinMessages:   GiftRainMinimumMessages,
 				MaxMessages:   GiftRainMinimumMessages + GiftRainMessageRange - 1,
@@ -313,6 +317,7 @@ func (tuning Tuning) Validate() error {
 	drops := tuning.Drops
 	positive("drops.lifetime", drops.Lifetime)
 	atLeast("drops.random_active.one_in", drops.RandomActiveOneIn, 1)
+	atLeastZero("drops.random_active.min_interval", drops.RandomActiveMinInterval)
 	rain := drops.GiftRain
 	atLeast("drops.gift_rain.min_messages", rain.MinMessages, 1)
 	if rain.MaxMessages < rain.MinMessages {

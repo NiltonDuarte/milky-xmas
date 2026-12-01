@@ -56,7 +56,7 @@ The production bot runs on a Google Cloud VM and is built, deployed, and backed 
 
 ## Gift transfers and aura
 
-Daily claims award one rarity per claim with a 70% chance of normal, 25% rare, and 5% epic. Daily gifts saved before this update become normal gifts. Aura is a single scale from -50 (bad deeds) to +50 (good deeds), and everyone starts neutral at 0. Each gift sent moves the sender 5, 10, or 30 points toward good, respectively. In `/send gift`, choose Coal to transfer Coal, which moves the sender 5 points per item toward bad. The aura never leaves the scale. `/aura check` draws the scale with a marker on its middle, a finger under your place, and your value beside your side. Upgrading from the earlier separate Bad and Good percentages resets everyone to 0.
+Daily claims award one rarity per claim with a 70% chance of normal, 25% rare, and 5% epic. Daily gifts saved before this update become normal gifts. Aura is a single scale from -50 (bad deeds) to +50 (good deeds), and everyone starts neutral at 0. Each gift sent moves the sender 5, 10, or 30 points toward good, respectively. In `/send gift`, choose Coal to transfer Coal, which moves the sender 5 points per item toward bad. The aura never leaves the scale. `/naughty or-nice-list` draws the scale with a marker on its middle, a finger under your place, and your value beside your side. Upgrading from the earlier separate Bad and Good percentages resets everyone to 0.
 
 A gift, Coal, or Yellow Snowball moves the sender's aura only once a day per recipient in each direction, and the aura rises and falls at most 15 points per UTC day; the items always move. The daily claim also gives 1 Coal to anyone at zero or below, and watering is a good deed only from zero up.
 
@@ -72,9 +72,9 @@ At +25 or more a player is on the Nice list, and at -25 or less on the Naughty l
 | Gift Rain | | 25% chance of getting the gift twice; 30s between collections instead of 1 minute |
 | Grinch fight | 20% more attack damage; a wrong defense or a counterattack costs 34% HP instead of 20% | a wrong defense or a counterattack costs 10% HP; no Coal if the Grinch wins |
 
-In the local chat, run `/aura check`, then `/daily claim`. Use the rarity shown in the reply to send one gift, for example `/send gift friend normal 1`. Check that the confirmation and a new `/aura check` show the expected aura. Try sending more than you claimed and check that the aura stays the same. The browser plays as `fixture`, and `friend` is a simulated recipient. A claim after giving away your last gift still shows the original cooldown.
+In the local chat, run `/naughty or-nice-list`, then `/daily claim`. Use the rarity shown in the reply to send one gift, for example `/send gift friend normal 1`. Check that the confirmation and a new `/naughty or-nice-list` show the expected aura. Try sending more than you claimed and check that the aura stays the same. The browser plays as `fixture`, and `friend` is a simulated recipient. A claim after giving away your last gift still shows the original cooldown.
 
-In the Discord test server, use two human accounts with application command permissions. With the first account, run `/aura check`, claim gifts, then select the second account, the awarded rarity, and quantity 1 under `/send gift`. Check that both command results are private. The first account's aura moves toward good and the second account's aura stays neutral. With the second account, send the same gift back to verify it was credited. Try selecting yourself or a bot to check that the transfer is rejected. Restart the bot with the same SQLite database and confirm that both accounts keep their aura and current balances.
+In the Discord test server, use two human accounts with application command permissions. With the first account, run `/naughty or-nice-list`, claim gifts, then select the second account, the awarded rarity, and quantity 1 under `/send gift`. Check that both command results are private. The first account's aura moves toward good and the second account's aura stays neutral. With the second account, send the same gift back to verify it was credited. Try selecting yourself or a bot to check that the transfer is rejected. Restart the bot with the same SQLite database and confirm that both accounts keep their aura and current balances.
 
 ## Socks inventory
 
@@ -92,11 +92,13 @@ In the local chat, give yourself Snowballs first (they come from the Grinch figh
 
 ## Advent calendar
 
-Use `/advent view` to see your calendar: the image and 24 numbered buttons. Each player sees the buttons in their own order, and behind each door each player finds a different surprise, such as a recipe. Click a number to get its surprise in a private message. A door can be opened from midnight UTC on its December date until December 24 ends UTC; a missed door can be opened later in that time. An opened door turns green and can be clicked again to read its surprise. Doors that are not available are disabled.
+Use `/advent calendar` to see your calendar: the calendar picture and 24 numbered buttons. Each player sees the buttons in their own order, and behind each door each player finds a different toy. Click a number to get its surprise, with a picture, in a private message. A door can be opened from midnight UTC on its December date until December 24 ends UTC; a missed door can be opened later in that time. An opened door turns green and can be clicked again to read its surprise. Doors that are not available are disabled.
 
-The surprises are the files `src/internal/adapter/adventtext/content/01.md` to `24.md`. Edit them and rebuild the bot. The file number is not the door number, because each player's order differs.
+The pictures are `src/internal/adapter/discord/advent/day_01.jpg` to `day_25.jpg`. `day_01.jpg` has no ticks and `day_N+1.jpg` has days 1 to N ticked. The picture follows the highest door the player opened, so it changes when they click a new door. Replace the files and rebuild the bot.
 
-The local chat has no buttons: `/advent view` lists the doors in your order, and `/advent open <day>` stands in for a click.
+The surprises are 24 toys: their names are in `src/internal/adapter/adventtext/gifts.go` and their pictures in `src/internal/adapter/discord/gifts/`. Edit them and rebuild the bot. The order in the list is not the door number, because each player's order differs. The chicken salpicão recipe, an earlier surprise, is kept in [docs](docs/advent-recipe-chicken-salpicao.md).
+
+The local chat has no buttons: `/advent calendar` lists the doors in your order, and `/advent open <day>` stands in for a click.
 
 ## Discord channel setup
 
@@ -122,7 +124,7 @@ In the local chat, use `/grinch summon`, then `/grinch join` to press Start. Any
 
 Moderators with Manage Messages or Administrator can run `/give gift <recipient> <amount> <rarity>` to add normal, rare, or epic gifts to a player. It does not use the moderator's inventory and does not change aura or cooldowns. Reply is private. In the local chat, run `/give gift friend 3 rare`; the browser acts as the moderator.
 
-`/daily claim` uses a heading and code block, `/look in-your-stocking` shows the contents in three sections divided by lines, and `/aura check` uses a code block. In Discord, `/aura check` shows the bad good image above the aura scale, both in one box. The local chat shows the text only.
+`/daily claim` uses a heading and code block, `/look in-your-stocking` shows the contents in three sections divided by lines, and `/naughty or-nice-list` uses a code block. In Discord, `/naughty or-nice-list` shows the bad good image above the aura scale, both in one box. The local chat shows the text only.
 
 In the Discord test server, check that a member without Manage Messages cannot see `/give` or is refused, that a moderator's grant appears in the recipient's `/look in-your-stocking`, and that the aura image appears above the aura line.
 
@@ -142,7 +144,7 @@ In the Discord test server, enable a channel and chat until a drop appears. Chec
 
 ## Advent calendar acceptance
 
-In the Discord test server, run `/advent view`, click today's number, and check that the surprise arrives in a private message, the button turns green, and clicking it again shows the same surprise. Check that a later day's button is disabled, and that a second account sees a different button order.
+In the Discord test server, run `/advent calendar`, click today's number, and check that the surprise arrives in a private message, the button turns green, and clicking it again shows the same surprise. Check that a later day's button is disabled, and that a second account sees a different button order.
 
 **Temporary test window:** until November 29, 2026 (UTC), every Advent door is available, so the calendar can be tested before December. Doors opened in the window are stored separately and do not count in December. Remove the window from `core/advent.go` afterwards.
 
@@ -150,7 +152,7 @@ In the Discord test server, run `/advent view`, click today's number, and check 
 
 Run `/water` to water the server's Christmas tree. It starts withered at 10% water, loses 1% every hour no matter how often it is watered, and gains 2% per watering. It is full and alive from 100% and holds up to 110%, a reserve that keeps it alive for about ten hours without water. Each player can water once every hour. The event ends on January 5, 2027 at 01:00 UTC. These numbers are the defaults of the `tree` section in `tuning.yaml` (`start_level`, `water_points`, `water_aura`, `decay_interval`, `water_cooldown`, `event_end`); the 100% and 110% levels are fixed. After that the tree keeps its final level and `/water` only shows it privately. Each watering that counts also moves the player's aura 1 point toward good deeds (`water_aura`; 0 turns this off), up to +50. In Discord a watering is posted to the channel as one box with the tree picture, and a ten-square water bar. There are four pictures: up to 25%, 26% to 50%, 51% to 75%, and from 76%. From 100% up all ten squares are blue and the percentage shows the reserve. A refusal, such as watering too soon or watering a tree at 110%, is private; at 110% the player also sees the decorated tree. The local chat shows the same text without the image.
 
-In the Discord test server, run `/water` from two accounts and check the public box, the picture, and `/aura check`, then run it again right away to see the private refusal. Restart the bot with the same database to check the level continues.
+In the Discord test server, run `/water` from two accounts and check the public box, the picture, and `/naughty or-nice-list`, then run it again right away to see the private refusal. Restart the bot with the same database to check the level continues.
 
 ## Christmas spirit
 

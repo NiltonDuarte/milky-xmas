@@ -28,8 +28,8 @@ func newGrinchFixture(now func() time.Time, store app.GrinchStore, rules core.Gr
 	}
 }
 
-func (fixture grinchFixture) Announce(_ context.Context, fight core.Grinch) (string, time.Time, error) {
-	return fight.ID, fixture.now(), nil
+func (fixture grinchFixture) Announce(_ context.Context, fight core.Grinch) (app.GrinchAnnouncement, error) {
+	return app.GrinchAnnouncement{MessageID: fight.ID, At: fixture.now()}, nil
 }
 
 func (fixture grinchFixture) Update(context.Context, core.Grinch) error {

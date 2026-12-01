@@ -13,7 +13,7 @@ func replyAdvent(w http.ResponseWriter, r *http.Request, service app.Service, ar
 	member := app.Member{ServerID: fixtureServerID, UserID: fixtureUserID}
 	w.Header().Set("Content-Type", "text/plain; charset=utf-8")
 	switch {
-	case len(args) == 1 && args[0] == "view":
+	case len(args) == 1 && args[0] == "calendar":
 		calendar, err := service.ViewAdvent(r.Context(), member)
 		if err != nil {
 			http.Error(w, "Could not load your Advent calendar. Try again.", http.StatusInternalServerError)
@@ -33,6 +33,6 @@ func replyAdvent(w http.ResponseWriter, r *http.Request, service app.Service, ar
 		}
 		io.WriteString(w, adventtext.Opening(day, opening))
 	default:
-		http.Error(w, "Use /advent view or /advent open <day>.", http.StatusBadRequest)
+		http.Error(w, "Use /advent calendar or /advent open <day>.", http.StatusBadRequest)
 	}
 }

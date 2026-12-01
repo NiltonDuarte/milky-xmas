@@ -5,7 +5,9 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"regexp"
 	"slices"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -93,11 +95,11 @@ func fightWithPlayers(phase core.GrinchPhase, players int) core.Grinch {
 func TestGrinchViewListsWhoJoined(t *testing.T) {
 	rules := core.DefaultTuning().Grinch
 	lobby := fightWithPlayers(core.GrinchLobby, 0)
-	if text := viewText(t, grinchView(rules, lobby, []string{grinchImageName}, false, false)); !strings.Contains(text, "Nobody yet") {
+	if text := viewText(t, grinchView(rules, lobby, false, false)); !strings.Contains(text, "Nobody yet") {
 		t.Errorf("empty lobby = %q", text)
 	}
 	lobby = fightWithPlayers(core.GrinchLobby, 2)
-	view := grinchView(rules, lobby, []string{grinchImageName}, false, false)
+	view := grinchView(rules, lobby, false, false)
 	if text := viewText(t, view); !strings.Contains(text, "**Ready (2)**\n<@p00> <@p01>") || !strings.Contains(text, "The Grinch is coming!") {
 		t.Errorf("lobby = %q", text)
 	}
@@ -114,7 +116,7 @@ func TestGrinchViewShowsPlayerCardsDuringTheFight(t *testing.T) {
 	rules := core.DefaultTuning().Grinch
 	fight := fightWithPlayers(core.GrinchAttack, 2)
 	fight.PlayerDamage["p01"] = 100
-	view := grinchView(rules, fight, []string{grinchImageName}, false, false)
+	view := grinchView(rules, fight, false, false)
 	if len(view) != 2 {
 		t.Fatalf("two players give %d components, want the panel and one activity box with the cards in it", len(view))
 	}
@@ -149,7 +151,7 @@ func TestGrinchViewCapsCardsAndStaysWithinDiscordsLimit(t *testing.T) {
 		fight := fightWithPlayers(phase, 12)
 		fight.PlayerDamage["p11"], fight.PlayerDamage["p10"] = 100, 40
 		fight.FinalRound = 1
-		view := grinchView(rules, fight, []string{grinchImageName}, false, false)
+		view := grinchView(rules, fight, false, false)
 		text := viewText(t, view)
 		if got := strings.Count(text, "**<@"); got != grinchCardLimit {
 			t.Errorf("%s: %d cards, want %d", phase, got, grinchCardLimit)
@@ -169,7 +171,7 @@ func TestGrinchViewShowsFinalLeaderboards(t *testing.T) {
 	fight := fightWithPlayers(core.GrinchWon, 3)
 	fight.EndedAt = time.Now()
 	fight.Gifts["p01"], fight.Snowballs["p02"] = 5, 2
-	view := grinchView(rules, fight, []string{grinchImageName}, false, false)
+	view := grinchView(rules, fight, false, false)
 	text := viewText(t, view)
 	for _, want := range []string{
 		"The group defeated the Grinch!", "**🏆 Damage leaderboard**\n1. <@p00>", "**🎁 Gift leaderboard**\n1. <@p01> — 5",
@@ -188,19 +190,19 @@ func TestGrinchViewShowsFinalLeaderboards(t *testing.T) {
 
 	big := fightWithPlayers(core.GrinchEscaped, 25)
 	big.EndedAt = time.Now()
-	attached := viewText(t, grinchView(rules, big, []string{grinchImageName}, true, false))
-	data, _ := json.Marshal(grinchView(rules, big, []string{grinchImageName}, true, false))
+	attached := viewText(t, grinchView(rules, big, true, false))
+	data, _ := json.Marshal(grinchView(rules, big, true, false))
 	if !strings.Contains(attached, "Full standings are attached.") || !strings.Contains(string(data), "attachment://"+grinchStandingsFile) {
 		t.Errorf("25 players without the file: %q", attached)
 	}
 	if strings.Count(attached, "<@p") != grinchStandingsLimit { // Only the damage board has scores, and it lists ten.
 		t.Errorf("the damage board must list ten players and the others none: %q", attached)
 	}
-	denied := viewText(t, grinchView(rules, big, []string{grinchImageName}, false, true))
+	denied := viewText(t, grinchView(rules, big, false, true))
 	if !strings.Contains(denied, "Full standings require permission to attach files.") {
 		t.Errorf("view without permission = %q", denied)
 	}
-	if text := viewText(t, grinchView(rules, core.Grinch{ID: "g", Phase: core.GrinchCancelled}, []string{grinchImageName}, false, false)); !strings.Contains(text, "cancelled") {
+	if text := viewText(t, grinchView(rules, core.Grinch{ID: "g", Phase: core.GrinchCancelled}, false, false)); !strings.Contains(text, "cancelled") {
 		t.Errorf("cancelled view = %q", text)
 	}
 }
@@ -246,14 +248,14 @@ func TestGrinchFinalMessageWithoutPermissionToAttachFiles(t *testing.T) {
 func TestGrinchViewShowsOnlyTheBossArea(t *testing.T) {
 	rules := core.DefaultTuning().Grinch
 	fight := fightWithPlayers(core.GrinchDefense, 2)
-	text := viewText(t, grinchView(rules, fight, []string{grinchImageName}, false, false))
+	text := viewText(t, grinchView(rules, fight, false, false))
 	if want := "👽 **The Grinch**\n*The Grinch is watching…*"; !strings.Contains(text, want) {
 		t.Errorf("empty area misses %q in %q", want, text)
 	}
 
 	fight.BossFeed = []core.GrinchEvent{{Kind: core.EventPhase, Phase: core.GrinchDefense, Roll: 0}, {Kind: core.EventMiss, Member: "p01", Amount: 10, Roll: 3}}
 	fight.PlayerFeed = []core.GrinchEvent{{Kind: core.EventHit, Member: "p00", Damage: 1}, {Kind: core.EventDefend, Member: "p01", Damage: 15, Roll: 0}}
-	text = viewText(t, grinchView(rules, fight, []string{grinchImageName}, false, false))
+	text = viewText(t, grinchView(rules, fight, false, false))
 	want := "👽 **The Grinch**\n💥 “Max, mark it down: one direct hit!”\n↳ <@p01> was hit by a snowball: -10% HP\n👽 “Fine! Let's see you dodge THIS!”\n↳ Defense: hide behind the tree!"
 	if !strings.Contains(text, want) {
 		t.Errorf("view misses %q in %q", want, text)
@@ -263,10 +265,10 @@ func TestGrinchViewShowsOnlyTheBossArea(t *testing.T) {
 		t.Errorf("the running fight shows damage: %q", text)
 	}
 	// The areas belong to a fight in progress, not to registration or the final message.
-	lobby := viewText(t, grinchView(rules, fightWithPlayers(core.GrinchLobby, 1), []string{grinchImageName}, false, false))
+	lobby := viewText(t, grinchView(rules, fightWithPlayers(core.GrinchLobby, 1), false, false))
 	ended := fightWithPlayers(core.GrinchWon, 1)
 	ended.EndedAt = time.Now()
-	final := viewText(t, grinchView(rules, ended, []string{grinchImageName}, false, false))
+	final := viewText(t, grinchView(rules, ended, false, false))
 	for name, text := range map[string]string{"lobby": lobby, "final": final} {
 		if strings.Contains(text, "The Grinch**") {
 			t.Errorf("%s shows the fight areas: %q", name, text)
@@ -292,7 +294,7 @@ func TestGrinchActivityAreasKeepTheirHeight(t *testing.T) {
 		}
 	}
 	// The activity is a box of its own, apart from the panel with the image and buttons.
-	view := grinchView(core.DefaultTuning().Grinch, full, []string{grinchImageName}, false, false)
+	view := grinchView(core.DefaultTuning().Grinch, full, false, false)
 	if len(view) != 2 || view[1].(discordgo.Container).Components[0].(discordgo.TextDisplay).Content[:len("👽 **The Grinch**")] != "👽 **The Grinch**" {
 		t.Errorf("the activity box is not the second component: %d top-level components", len(view))
 	}
@@ -303,7 +305,7 @@ func TestGrinchButtonsSitInTheActivityBoxBelowTheTextArea(t *testing.T) {
 	for _, phase := range []core.GrinchPhase{core.GrinchSnowballs, core.GrinchDefense, core.GrinchAttack, core.GrinchFinalAttack} {
 		fight := fightWithPlayers(phase, 3)
 		fight.FinalRound = 1
-		view := grinchView(rules, fight, []string{grinchImageName}, false, false)
+		view := grinchView(rules, fight, false, false)
 		hasRow := func(component discordgo.MessageComponent) bool {
 			data, _ := json.Marshal(component)
 			return strings.Contains(string(data), `"custom_id":"grinch:fight:`+string(phase)+`:`)
@@ -325,9 +327,49 @@ func TestGrinchButtonsSitInTheActivityBoxBelowTheTextArea(t *testing.T) {
 		}
 	}
 	// Registration keeps its Start button in the panel, and has no activity box.
-	lobby := grinchView(rules, fightWithPlayers(core.GrinchLobby, 1), []string{grinchImageName}, false, false)
+	lobby := grinchView(rules, fightWithPlayers(core.GrinchLobby, 1), false, false)
 	data, _ := json.Marshal(lobby)
 	if len(lobby) != 1 || !strings.Contains(string(data), `"label":"Start"`) {
 		t.Errorf("registration = %s, want one panel with the Start button", data)
+	}
+}
+
+func TestGrinchReviveTextAndRarityColors(t *testing.T) {
+	rules := core.DefaultTuning().Grinch
+	fight := fightWithPlayers(core.GrinchAttack, 3)
+	fight.PlayerDamage["p01"], fight.Fallen = 100, []string{"p01"}
+	view := grinchView(rules, fight, false, false)
+	if text := viewText(t, view); !strings.Contains(text, "💀 <@p01> is out of HP! Use **your** gift to revive <@p01>.") ||
+		strings.Contains(text, "You died") {
+		t.Errorf("revival text = %q", text)
+	}
+	data, err := json.Marshal(view)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for label, style := range map[string]discordgo.ButtonStyle{
+		"Normal · ": discordgo.SecondaryButton, "Rare · ": discordgo.SuccessButton, "Epic · ": discordgo.PrimaryButton,
+	} {
+		button := regexp.MustCompile(`\{"label":"` + label + `\d+% HP","style":` + strconv.Itoa(int(style)) + `,`)
+		if !button.Match(data) {
+			t.Errorf("no %q button with style %d in %s", label, style, data)
+		}
+	}
+}
+
+func TestGrinchShowsAFallenLoneFighterTheTimeLeftAboveTheButtons(t *testing.T) {
+	rules := core.DefaultTuning().Grinch
+	now := time.Date(2026, 12, 1, 12, 0, 0, 0, time.UTC)
+	fight := fightWithPlayers(core.GrinchAttack, 1)
+	fight.StartedAt, fight.TimedAt, fight.DownAt = now, now, now
+	for member := range fight.Joined {
+		fight.PlayerDamage[member], fight.Fallen = 100, []string{member}
+	}
+	_, rows := grinchMessage(rules, fight)
+	hint, ok := rows[len(rows)-2].(discordgo.TextDisplay)
+	want := fmt.Sprintf("⏳ **You are down!** You have **20 seconds** to use a gift and keep fighting. Time runs out <t:%d:R>.",
+		now.Add(rules.LastChance).Unix())
+	if !ok || hint.Content != want {
+		t.Fatalf("hint above the gift buttons = %#v, want %q", rows[len(rows)-2], want)
 	}
 }

@@ -137,7 +137,8 @@ type document struct {
 	Drops struct {
 		Lifetime     duration `yaml:"lifetime"`
 		RandomActive struct {
-			OneIn whole `yaml:"one_in"`
+			OneIn       whole    `yaml:"one_in"`
+			MinInterval duration `yaml:"min_interval"`
 		} `yaml:"random_active"`
 		GiftRain struct {
 			MinMessages   whole    `yaml:"min_messages"`
@@ -256,6 +257,7 @@ func defaultsDocument() document {
 	doc.Gifts.GoodDeedsBoost.Rarity = oddsDocument(d.Gifts.BoostedRarity)
 	doc.Drops.Lifetime = duration(d.Drops.Lifetime)
 	doc.Drops.RandomActive.OneIn = whole(d.Drops.RandomActiveOneIn)
+	doc.Drops.RandomActive.MinInterval = duration(d.Drops.RandomActiveMinInterval)
 	rain := d.Drops.GiftRain
 	doc.Drops.GiftRain.MinMessages, doc.Drops.GiftRain.MaxMessages = whole(rain.MinMessages), whole(rain.MaxMessages)
 	doc.Drops.GiftRain.ClaimsToEnd, doc.Drops.GiftRain.ClaimCooldown = whole(rain.ClaimsToEnd), duration(rain.ClaimCooldown)
@@ -317,6 +319,7 @@ func (doc document) tuning() (core.Tuning, error) {
 	t.Gifts.BoostedRarity = doc.Gifts.GoodDeedsBoost.Rarity.core()
 	t.Drops.Lifetime = time.Duration(doc.Drops.Lifetime)
 	t.Drops.RandomActiveOneIn = int(doc.Drops.RandomActive.OneIn)
+	t.Drops.RandomActiveMinInterval = time.Duration(doc.Drops.RandomActive.MinInterval)
 	rain := doc.Drops.GiftRain
 	t.Drops.GiftRain = core.GiftRainTuning{
 		MinMessages: int(rain.MinMessages), MaxMessages: int(rain.MaxMessages), ClaimsToEnd: int(rain.ClaimsToEnd),
