@@ -556,6 +556,7 @@ func TestGrinchIceHitsHarder(t *testing.T) {
 	}
 	// Slot 0 is the 🧊 and slot 1 a ☃️.
 	hit := func(g *Grinch, slot int) {
+		g.Board = 1 // The tiles move after a hit; each hit here is judged on the same board.
 		g.Move(rules, GrinchMove{Phase: GrinchAttack, Slot: slot, Member: "0", At: now, FinalBoard: 1,
 			RequestID: fmt.Sprint(len(g.Accepted))})
 	}

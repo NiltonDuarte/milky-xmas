@@ -411,6 +411,15 @@ func (g *Grinch) accept(move GrinchMove) {
 	}
 }
 
+// rerolled picks the next board of tiles: the drawn one, or a different one when the draw is
+// unusable or equals the board on screen.
+func (g Grinch) rerolled(next uint8) uint8 {
+	if next == 0 || next == 255 || next == g.Board {
+		return g.Board%254 + 1
+	}
+	return next
+}
+
 func (g *Grinch) move(rules GrinchRules, move GrinchMove) string {
 	if g.Accepted[move.RequestID] {
 		return "This action was already counted."
@@ -492,11 +501,7 @@ func (g *Grinch) move(rules GrinchRules, move GrinchMove) string {
 			}
 		}
 		if g.Phase == GrinchDefense {
-			next := move.NextBoard
-			if next == 0 || next == 255 || next == g.Board {
-				next = g.Board%254 + 1
-			}
-			g.Board = next
+			g.Board = g.rerolled(move.NextBoard)
 			g.DefenseRound++
 		}
 	case GrinchAttack:
@@ -514,6 +519,8 @@ func (g *Grinch) move(rules GrinchRules, move GrinchMove) string {
 		if g.HP == rules.AttackBossHP {
 			g.Phase, g.FinalBoard, g.FinalRound, g.SnowballLeft = GrinchFinalAttack, move.FinalBoard, 1, move.SnowballLeft
 			g.bossEvent(GrinchEvent{Kind: EventPhase, Phase: GrinchFinalAttack, Roll: move.Roll})
+		} else {
+			g.Board = g.rerolled(move.NextBoard) // The 🧊 tiles move after every hit.
 		}
 	case GrinchFinalAttack:
 		if move.FinalRound != g.FinalRound {
