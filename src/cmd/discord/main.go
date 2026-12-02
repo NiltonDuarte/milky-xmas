@@ -77,6 +77,12 @@ func run(ctx context.Context, token, guildID, path string, tuning core.Tuning) e
 		return fmt.Errorf("open gift database: %w", err)
 	}
 	defer store.Close()
+	// Once per server: the 🎁 picks of fights from before they gave gifts.
+	if paid, err := store.PayOldGrinchGifts(ctx, guildID); err != nil {
+		log.Printf("Pay the gifts of old Grinch fights: %v", err)
+	} else if paid > 0 {
+		log.Printf("Paid the gifts of old Grinch fights to %d players", paid)
+	}
 
 	service := app.NewService(store, time.Now, rand.IntN).WithTuning(tuning)
 	return discord.Run(ctx, token, guildID, service, app.NewGuildSetup(store),

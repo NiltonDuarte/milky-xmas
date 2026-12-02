@@ -188,7 +188,7 @@ func (e *GrinchEncounter) Play(ctx context.Context, id, message string, move cor
 			return true, map[string]core.GrinchReward{move.Member: {SpentGift: move.Revive}}
 		}
 		if won := g.Gifts[move.Member] - gifts; accepted && won > 0 {
-			return true, map[string]core.GrinchReward{move.Member: {NormalGifts: int64(won)}}
+			return true, map[string]core.GrinchReward{move.Member: {Gift: core.GrinchGiftRarity(won)}}
 		}
 		if accepted && move.Phase == core.GrinchFinalAttack && move.Slot == snowball {
 			return true, map[string]core.GrinchReward{move.Member: {Snowballs: e.rules.FinalSnowballReward}}

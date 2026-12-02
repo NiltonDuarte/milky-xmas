@@ -3,7 +3,7 @@ package core
 import "math"
 
 type GrinchReward struct {
-	NormalGifts     int64 // Normal gifts from a 🎁 pick in the final attack.
+	Gift            GiftRarity // One gift of this rarity, from a 🎁 pick in the final attack.
 	Snowballs       int64
 	Coal            int64
 	YellowSnowballs int64
@@ -28,7 +28,9 @@ func (inventory Inventory) AddGrinchReward(reward GrinchReward) Inventory {
 	if reward.UsedShield {
 		inventory.Shields = 0
 	}
-	inventory.Normal += min(reward.NormalGifts, math.MaxInt64-inventory.Normal)
+	if balance := inventory.balance(reward.Gift); balance != nil && *balance < math.MaxInt64 {
+		*balance++
+	}
 	inventory.Snowballs += min(reward.Snowballs, math.MaxInt64-inventory.Snowballs)
 	inventory.Coal += min(reward.Coal, math.MaxInt64-inventory.Coal)
 	inventory.YellowSnowballs += min(reward.YellowSnowballs, math.MaxInt64-inventory.YellowSnowballs)
@@ -46,4 +48,51 @@ func (g Grinch) LossRewards(rules GrinchRules) map[string]GrinchReward {
 		rewards[member] = GrinchReward{Coal: g.perks(rules, member).LossCoal, YellowSnowballs: int64(len(g.Joined)) * rules.LossYellowPerGroupMember}
 	}
 	return rewards
+}
+
+// GrinchGiftRarity is the gift a 🎁 pick of the drawn points gives: 1 or 2 points a Normal gift,
+// 3 or 4 a Rare gift, and 5 or more an Epic gift.
+func GrinchGiftRarity(points int) GiftRarity {
+	switch {
+	case points >= 5:
+		return EpicGift
+	case points >= 3:
+		return RareGift
+	default:
+		return NormalGift
+	}
+}
+
+// GrinchGiftWords names the gift of a 🎁 pick with its article: "a Rare gift", "an Epic gift".
+func GrinchGiftWords(points int) string {
+	switch GrinchGiftRarity(points) {
+	case EpicGift:
+		return "an Epic gift"
+	case RareGift:
+		return "a Rare gift"
+	default:
+		return "a Normal gift"
+	}
+}
+
+// UnpaidGrinchGifts is what the fights that kept 🎁 picks only as points owe each player. Only
+// each player's total points of a fight were kept, so every 3 points of a fight pay a Rare gift,
+// the value of an average pick, and the rest pays Normal gifts.
+func UnpaidGrinchGifts(fights []Grinch) map[string]Inventory {
+	owed := map[string]Inventory{}
+	for _, fight := range fights {
+		if fight.GiftsInStocking {
+			continue
+		}
+		for member, points := range fight.Gifts {
+			if points <= 0 {
+				continue
+			}
+			gifts := owed[member]
+			gifts.Rare += int64(points / 3)
+			gifts.Normal += int64(points % 3)
+			owed[member] = gifts
+		}
+	}
+	return owed
 }

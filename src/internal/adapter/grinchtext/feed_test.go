@@ -20,9 +20,9 @@ func TestBossLinesShowWhatHeSaysAndDidNewestFirst(t *testing.T) {
 		{Kind: core.EventGift, Member: "4", Amount: 1, Roll: 3},
 	}
 	want := []string{
-		"🎁 “Give it back… oh, you can't. Fine.”", "↳ <@4> took back 1 Normal gift",
+		"🎁 “Give it back… oh, you can't. Fine.”", "↳ <@4> took back a Normal gift",
 		"❄️ “Ugh, a snowball. My one weakness.”", "↳ <@3> took back 1 Snowball",
-		"🎁 “Rude. That wrapping paper was pricey.”", "↳ <@2> took back 3 Normal gifts",
+		"🎁 “Rude. That wrapping paper was pricey.”", "↳ <@2> took back a Rare gift",
 	}
 	if got := BossLines(feed, mention, BossEvents); !slices.Equal(got, want) {
 		t.Fatalf("boss lines =\n%q\nwant\n%q", got, want)

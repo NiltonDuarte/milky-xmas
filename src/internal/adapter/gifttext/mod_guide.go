@@ -219,7 +219,7 @@ func modFight(tuning core.Tuning) []string {
 
 	buttons := fmt.Sprintf("### 🎮 Buttons\n"+
 		"🧊 hits about %d%% harder than ☃️.\n"+
-		"Final row: ⚔️ attacks, 🎁 gives %d to %d Normal gifts (into the stocking), ❄️ gives %d Snowball. ❄️ moves after every pick.",
+		"Final row: ⚔️ attacks, 🎁 draws %d to %d points: 1–2 put a Normal gift in the stocking, 3–4 a Rare, 5 an Epic, ❄️ gives %d Snowball. ❄️ moves after every pick.",
 		(grinch.AttackHeavyDamage*100+grinch.AttackDamage/2)/max(1, grinch.AttackDamage)-100,
 		grinch.GiftPointsMin, grinch.GiftPointsMax, grinch.FinalSnowballReward)
 	if grinch.ClickCooldown > 0 {

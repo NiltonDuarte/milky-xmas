@@ -35,7 +35,7 @@ Phases 1, 3, and 4 take 8 hits per player, and at least 15. A hit takes the phas
 
 **4. Final attack.** A row of five buttons that changes after every click. The ❄️ also moves.
 - ⚔️ damages the Grinch and earns 2 points (kept for later use).
-- 🎁 puts 1 Normal gift in your stocking, with no damage.
+- 🎁 puts a gift in your stocking, with no damage: Normal, Rare or Epic.
 - ❄️ gives you 1 Snowball in your inventory, with no damage.
 
 ## Losing HP and coming back

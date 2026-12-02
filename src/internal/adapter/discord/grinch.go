@@ -638,9 +638,9 @@ func timerName(d time.Duration) string {
 
 func giftPointRange(rules core.GrinchRules) string {
 	if rules.GiftPointsMin == rules.GiftPointsMax {
-		return core.NormalGiftCount(rules.GiftPointsMin)
+		return core.GrinchGiftWords(rules.GiftPointsMin)
 	}
-	return fmt.Sprintf("%d–%d Normal gifts", rules.GiftPointsMin, rules.GiftPointsMax)
+	return "a Normal, Rare or Epic gift"
 }
 
 func snowballReward(rules core.GrinchRules) string {

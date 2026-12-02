@@ -18,14 +18,6 @@ func (rules GrinchRules) SnowballEarned() string {
 	return fmt.Sprintf("❄️ You earned %d Snowballs!", rules.FinalSnowballReward)
 }
 
-// NormalGiftCount words a number of Normal gifts: "1 Normal gift", "2 Normal gifts".
-func NormalGiftCount(n int) string {
-	if n == 1 {
-		return "1 Normal gift"
-	}
-	return fmt.Sprintf("%d Normal gifts", n)
-}
-
 // SnowflakeHit is the reply for a missed defense that cost the given share of maximum HP.
 func SnowflakeHit(percent int) string {
 	return fmt.Sprintf("Snowflake! You lost %d%% of your maximum HP.", percent)
@@ -91,8 +83,8 @@ type Grinch struct {
 	FinalRound   int
 	SnowballLeft int // How many places left of the row's end the Snowball button sits.
 	Gifts        map[string]int
-	// GiftsInStocking says that a 🎁 pick in this fight put Normal gifts in the stocking. Fights
-	// from before kept only points in Gifts.
+	// GiftsInStocking says that a 🎁 pick in this fight put a gift in the stocking. Fights from
+	// before kept only points in Gifts.
 	GiftsInStocking bool
 	Snowballs       map[string]int // Snowballs each player collected with the final ❄️ button.
 	PlayerFeed      []GrinchEvent  // The latest attacks, for the players' text area.
@@ -556,7 +548,7 @@ func (g *Grinch) move(rules GrinchRules, move GrinchMove) string {
 			}
 			g.Gifts[move.Member] += move.GiftPoints
 			g.bossEvent(GrinchEvent{Kind: EventGift, Member: move.Member, Amount: move.GiftPoints, Roll: move.Roll})
-			reply = fmt.Sprintf("🎁 You got %s for your stocking!", NormalGiftCount(move.GiftPoints))
+			reply = fmt.Sprintf("🎁 You got %s for your stocking!", GrinchGiftWords(move.GiftPoints))
 		} else {
 			applied := min(g.HP, perks.boosted(g.FinalDamage(rules)))
 			g.HP -= applied

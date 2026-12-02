@@ -18,7 +18,7 @@ var GuideTopics = []StatsChoice{
 	{Value: GuideStart, Label: "Start here", Emoji: "🎄"},
 	{Value: "gifts", Label: "Gifts and stocking", Emoji: "🎁"},
 	{Value: "drops", Label: "Gift drops", Emoji: "📦"},
-	{Value: "aura", Label: "Aura: Nice and Naughty", Emoji: "😇"},
+	{Value: "aura", Label: "Naughty and Nice List", Emoji: "😇"},
 	{Value: "snowballs", Label: "Snowball war", Emoji: "❄️"},
 	{Value: "grinch", Label: "Grinch fight", Emoji: "👽"},
 	{Value: "tree", Label: "Christmas tree", Emoji: "🌲"},
@@ -157,7 +157,7 @@ func guideGrinch(tuning core.Tuning) []string {
 		"**1. Snowballs**: press ☃️ and bring him down to %s HP within %s\n"+
 		"**2. Defense**: press a 🎄 to hide. A ❄️ hits you\n"+
 		"**3. Attack**: press ☃️, or 🧊 to hit harder\n"+
-		"**4. Final**: ⚔️ attacks, 🎁 puts a Normal gift in your stocking, ❄️ gives a Snowball\n"+
+		"**4. Final**: ⚔️ attacks, 🎁 puts a Normal, Rare or Epic gift in your stocking, ❄️ gives a Snowball\n"+
 		"-# After phase 1 he escapes if he is still standing after %s.",
 		core.FormatHundredths(grinch.SnowballsBossHP), span(grinch.SnowballsDuration), span(grinch.FightDuration))
 	health := fmt.Sprintf("### ❤️ Your HP\nYou start with 100%%. A ❄️ in the defense costs %d%% HP.", grinch.DefenseMissHPLoss)

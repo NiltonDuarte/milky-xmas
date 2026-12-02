@@ -52,8 +52,10 @@ const (
 	ReasonThrowSnowball Reason = "throw_snowball"
 	ReasonModGift       Reason = "mod_gift"
 	ReasonGrinchReward  Reason = "grinch_reward"
-	ReasonWater         Reason = "water"
-	ReasonOpenGift      Reason = "open_gift"
+	// ReasonGrinchBackfill pays the 🎁 picks of fights from before they gave gifts.
+	ReasonGrinchBackfill Reason = "grinch_backfill"
+	ReasonWater          Reason = "water"
+	ReasonOpenGift       Reason = "open_gift"
 )
 
 type GiftClaim struct {

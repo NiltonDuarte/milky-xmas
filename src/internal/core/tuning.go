@@ -139,8 +139,8 @@ type GrinchRules struct {
 	// FinalHitScore is the score points a final hit awards, regardless of the HP it removes. The
 	// points are kept for each player and no leaderboard shows them yet.
 	FinalHitScore int
-	// GiftPointsMin and GiftPointsMax are how many Normal gifts a 🎁 pick puts in the stocking,
-	// drawn in this range.
+	// GiftPointsMin and GiftPointsMax are the range of points a 🎁 pick draws. The points pick the
+	// gift it puts in the stocking (GrinchGiftRarity) and count on the gift leaderboard.
 	GiftPointsMin       int
 	GiftPointsMax       int
 	FinalSnowballReward int64
@@ -260,7 +260,7 @@ func DefaultTuning() Tuning {
 			FinalHitDamage:           84,
 			FinalHitScore:            200,
 			GiftPointsMin:            1,
-			GiftPointsMax:            1,
+			GiftPointsMax:            5,
 			FinalSnowballReward:      1,
 			LossCoal:                 1,
 			LossYellowPerGroupMember: 1,
