@@ -24,66 +24,15 @@ func TestRegisterCommands(t *testing.T) {
 		case "/api/v9/users/@me":
 			return fakeResponse(http.StatusOK, `{"id":"100"}`), nil
 		case "/api/v9/applications/100/guilds/200/commands":
-			if request.Method == http.MethodGet {
-				return fakeResponse(http.StatusOK, `[{"id":"900","name":"socks"},{"id":"300","name":"daily"}]`), nil
-			}
-			var command discordgo.ApplicationCommand
-			if err := json.NewDecoder(request.Body).Decode(&command); err != nil {
+			var registered []discordgo.ApplicationCommand
+			if err := json.NewDecoder(request.Body).Decode(&registered); err != nil {
 				t.Fatal(err)
 			}
-			commands = append(commands, command.Name)
-			if command.Type != discordgo.ChatApplicationCommand ||
-				(command.Name == "daily" && (len(command.Options) != 1 || command.Options[0].Type != discordgo.ApplicationCommandOptionSubCommand || command.Options[0].Name != "claim")) {
-				t.Errorf("unexpected registered command: %+v", command)
+			for _, command := range registered {
+				commands = append(commands, command.Name)
+				checkRegisteredCommand(t, command)
 			}
-			if command.Name == "grinch" {
-				if command.DefaultMemberPermissions == nil || *command.DefaultMemberPermissions != discordgo.PermissionManageMessages ||
-					len(command.Options) != 1 || command.Options[0].Name != "summon" ||
-					command.Options[0].Type != discordgo.ApplicationCommandOptionSubCommand {
-					t.Errorf("unexpected moderator command: %+v", command)
-				}
-			}
-			if command.Name == "advent" {
-				if len(command.Options) != 1 || command.Options[0].Name != "calendar" ||
-					command.Options[0].Type != discordgo.ApplicationCommandOptionSubCommand {
-					t.Fatalf("unexpected Advent subcommands: %+v", command.Options)
-				}
-			}
-			switch command.Name {
-			case "send":
-				checkSendRegistration(t, command)
-			case "setup":
-				if command.DefaultMemberPermissions == nil || *command.DefaultMemberPermissions != discordgo.PermissionManageGuild ||
-					len(command.Options) != 2 || command.Options[0].Name != "view" || command.Options[1].Name != "channel" {
-					t.Errorf("unexpected setup registration: %+v", command)
-				}
-			case "throw":
-				if len(command.Options) != 1 || command.Options[0].Name != "snowball" ||
-					command.Options[0].Type != discordgo.ApplicationCommandOptionSubCommand || len(command.Options[0].Options) != 2 {
-					t.Fatalf("unexpected snowball subcommand: %+v", command)
-				}
-				recipient := command.Options[0].Options[0]
-				if recipient.Name != "recipient" || recipient.Type != discordgo.ApplicationCommandOptionUser || !recipient.Required {
-					t.Errorf("unexpected snowball recipient option: %+v", recipient)
-				}
-				kind := command.Options[0].Options[1]
-				if kind.Name != "type" || !kind.Required || !kind.Autocomplete || kind.Type != discordgo.ApplicationCommandOptionString {
-					t.Errorf("unexpected snowball type option: %+v", kind)
-				}
-			case "look":
-				if len(command.Options) != 1 || command.Options[0].Name != "in-your-stocking" ||
-					command.Options[0].Type != discordgo.ApplicationCommandOptionSubCommand || len(command.Options[0].Options) != 0 {
-					t.Errorf("unexpected look command: %+v", command)
-				}
-			case "naughty":
-				if len(command.Options) != 1 || command.Options[0].Name != "or-nice-list" ||
-					command.Options[0].Type != discordgo.ApplicationCommandOptionSubCommand || len(command.Options[0].Options) != 0 {
-					t.Errorf("unexpected aura command: %+v", command)
-				}
-			}
-			return fakeResponse(http.StatusCreated, `{"id":"300","name":"daily"}`), nil
-		case "/api/v9/applications/100/guilds/200/commands/900":
-			return fakeResponse(http.StatusNoContent, ""), nil
+			return fakeResponse(http.StatusOK, `[]`), nil
 		default:
 			t.Fatalf("unexpected request to %s", request.URL)
 			return nil, nil
@@ -96,10 +45,63 @@ func TestRegisterCommands(t *testing.T) {
 	if got := strings.Join(commands, ","); got != "daily,send,give,open,naughty,look,advent,grinch,throw,water,spirit,stats,guide,mod-guide,elf-army,help,setup" {
 		t.Errorf("registered commands = %q", got)
 	}
-	want := "GET /api/v9/users/@me" + strings.Repeat("\nPOST /api/v9/applications/100/guilds/200/commands", len(commands)) +
-		"\nGET /api/v9/applications/100/guilds/200/commands\nDELETE /api/v9/applications/100/guilds/200/commands/900"
+	// One request replaces the list, which also removes commands that are no longer offered.
+	want := "GET /api/v9/users/@me\nPUT /api/v9/applications/100/guilds/200/commands"
 	if got := strings.Join(requests, "\n"); got != want {
 		t.Errorf("registration requests = %q, want %q", got, want)
+	}
+}
+
+func checkRegisteredCommand(t *testing.T, command discordgo.ApplicationCommand) {
+	t.Helper()
+	if command.Type != discordgo.ChatApplicationCommand ||
+		(command.Name == "daily" && (len(command.Options) != 1 || command.Options[0].Type != discordgo.ApplicationCommandOptionSubCommand || command.Options[0].Name != "claim")) {
+		t.Errorf("unexpected registered command: %+v", command)
+	}
+	if command.Name == "grinch" {
+		if command.DefaultMemberPermissions == nil || *command.DefaultMemberPermissions != discordgo.PermissionManageMessages ||
+			len(command.Options) != 1 || command.Options[0].Name != "summon" ||
+			command.Options[0].Type != discordgo.ApplicationCommandOptionSubCommand {
+			t.Errorf("unexpected moderator command: %+v", command)
+		}
+	}
+	if command.Name == "advent" {
+		if len(command.Options) != 1 || command.Options[0].Name != "calendar" ||
+			command.Options[0].Type != discordgo.ApplicationCommandOptionSubCommand {
+			t.Fatalf("unexpected Advent subcommands: %+v", command.Options)
+		}
+	}
+	switch command.Name {
+	case "send":
+		checkSendRegistration(t, command)
+	case "setup":
+		if command.DefaultMemberPermissions == nil || *command.DefaultMemberPermissions != discordgo.PermissionManageGuild ||
+			len(command.Options) != 2 || command.Options[0].Name != "view" || command.Options[1].Name != "channel" {
+			t.Errorf("unexpected setup registration: %+v", command)
+		}
+	case "throw":
+		if len(command.Options) != 1 || command.Options[0].Name != "snowball" ||
+			command.Options[0].Type != discordgo.ApplicationCommandOptionSubCommand || len(command.Options[0].Options) != 2 {
+			t.Fatalf("unexpected snowball subcommand: %+v", command)
+		}
+		recipient := command.Options[0].Options[0]
+		if recipient.Name != "recipient" || recipient.Type != discordgo.ApplicationCommandOptionUser || !recipient.Required {
+			t.Errorf("unexpected snowball recipient option: %+v", recipient)
+		}
+		kind := command.Options[0].Options[1]
+		if kind.Name != "type" || !kind.Required || !kind.Autocomplete || kind.Type != discordgo.ApplicationCommandOptionString {
+			t.Errorf("unexpected snowball type option: %+v", kind)
+		}
+	case "look":
+		if len(command.Options) != 1 || command.Options[0].Name != "in-your-stocking" ||
+			command.Options[0].Type != discordgo.ApplicationCommandOptionSubCommand || len(command.Options[0].Options) != 0 {
+			t.Errorf("unexpected look command: %+v", command)
+		}
+	case "naughty":
+		if len(command.Options) != 1 || command.Options[0].Name != "or-nice-list" ||
+			command.Options[0].Type != discordgo.ApplicationCommandOptionSubCommand || len(command.Options[0].Options) != 0 {
+			t.Errorf("unexpected aura command: %+v", command)
+		}
 	}
 }
 

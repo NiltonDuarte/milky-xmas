@@ -163,24 +163,10 @@ func (b bot) registerCommands(ctx context.Context, session *discordgo.Session) e
 		helpCommand(),
 		setupCommand(),
 	}
-	wanted := make(map[string]bool, len(commands))
-	for _, command := range commands {
-		wanted[command.Name] = true
-		if _, err := session.ApplicationCommandCreate(user.ID, b.guildID, command, discordgo.WithContext(ctx)); err != nil {
-			return fmt.Errorf("register /%s in Discord server %s: %w", command.Name, b.guildID, err)
-		}
-	}
-	// Remove commands this bot no longer offers, such as the old /socks.
-	existing, err := session.ApplicationCommands(user.ID, b.guildID, discordgo.WithContext(ctx))
-	if err != nil {
-		return fmt.Errorf("list Discord commands in server %s: %w", b.guildID, err)
-	}
-	for _, command := range existing {
-		if !wanted[command.Name] {
-			if err := session.ApplicationCommandDelete(user.ID, b.guildID, command.ID, discordgo.WithContext(ctx)); err != nil {
-				return fmt.Errorf("remove /%s from Discord server %s: %w", command.Name, b.guildID, err)
-			}
-		}
+	// One request replaces the whole list and removes commands this bot no longer offers, such as
+	// the old /socks. Creating them one by one hit Discord's rate limit and took a minute.
+	if _, err := session.ApplicationCommandBulkOverwrite(user.ID, b.guildID, commands, discordgo.WithContext(ctx)); err != nil {
+		return fmt.Errorf("register the commands in Discord server %s: %w", b.guildID, err)
 	}
 	return nil
 }
