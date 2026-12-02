@@ -58,7 +58,7 @@ The production bot runs on a Google Cloud VM and is built, deployed, and backed 
 
 Daily claims award one rarity per claim with a 70% chance of normal, 25% rare, and 5% epic. Daily gifts saved before this update become normal gifts. Aura is a single scale from -50 (bad deeds) to +50 (good deeds), and everyone starts neutral at 0. Each gift sent moves the sender 5, 10, or 30 points toward good, respectively. In `/send gift`, choose Coal to transfer Coal, which moves the sender 5 points per item toward bad. The aura never leaves the scale. `/naughty or-nice-list` draws the scale with a marker on its middle, a finger under your place, and your value beside your side. Upgrading from the earlier separate Bad and Good percentages resets everyone to 0.
 
-A gift, Coal, or Yellow Snowball moves the sender's aura only once a day per recipient in each direction, and the aura rises and falls at most 15 points per EST day; the items always move. The daily claim also gives 1 Coal to anyone at zero or below, and watering is a good deed only from zero up.
+A gift, Coal, or Yellow Snowball moves the sender's aura only once a day per recipient in each direction, and the aura rises and falls at most 15 points per EST day; the items always move. The daily claim also gives the Naughty list 1 Coal. A neutral player (−24 to +24) gets only one gift, of the drawn rarity, or 1 Coal instead: the gift chance is 50% at 0 and grows by 2 points for each point of aura away from 0 (98% at ±24). Watering is a good deed except on the Naughty list.
 
 ### Nice list and Naughty list
 
@@ -92,7 +92,7 @@ In the local chat, give yourself Snowballs first (they come from the Grinch figh
 
 ## Advent calendar
 
-Use `/advent calendar` to see your calendar: the calendar picture and 24 numbered buttons. Each player sees the buttons in their own order, and behind each door each player finds a different toy. Click a number to get its surprise, with a picture, in a private message. A door can be opened from midnight EST (UTC-5) on its December date until December 24 ends in EST; a missed door can be opened later in that time. An opened door turns green and can be clicked again to read its surprise. Doors that are not available are disabled.
+Use `/advent calendar` to see your calendar: the calendar picture and 24 numbered buttons. Each player sees the buttons in their own order, and behind each door each player finds a different toy. Click a number to get its surprise, with a picture, in a private message. A door can be opened from midnight EST (UTC-5) on its December date until the event ends (January 4, 2027 at 20:00 EST, the tree's `event_end`); a missed door can be opened later in that time, and an opened door can be read again any time. An opened door turns green and can be clicked again to read its surprise. Doors that are not available are disabled.
 
 The pictures are `src/internal/adapter/discord/advent/day_01.jpg` to `day_25.jpg`. `day_01.jpg` has no ticks and `day_N+1.jpg` has days 1 to N ticked. The picture follows the highest door the player opened, so it changes when they click a new door. Replace the files and rebuild the bot.
 

@@ -71,10 +71,23 @@ func AdventYearKey(now time.Time) int {
 	if AdventTestWindow(now) {
 		return 1
 	}
-	return now.In(EventZone).Year()
+	return AdventYear(now)
 }
 
-func AdventStatus(now time.Time, day int, opened bool) DoorStatus {
+// AdventYear is the year of the calendar running at the time: the December one, still in January
+// while the event finishes.
+func AdventYear(now time.Time) int {
+	date := now.In(EventZone)
+	if date.Month() == time.January {
+		return date.Year() - 1
+	}
+	return date.Year()
+}
+
+// AdventStatus is the state of a door. A door opens at midnight EST on its December date and can be
+// opened until the event ends (end), or until December 24 ends when there is no end or it belongs to
+// another year's event. An opened door can always be read again.
+func AdventStatus(now time.Time, day int, opened bool, end time.Time) DoorStatus {
 	if day < 1 || day > AdventDays {
 		return DoorInvalid
 	}
@@ -84,11 +97,14 @@ func AdventStatus(now time.Time, day int, opened bool) DoorStatus {
 	if AdventTestWindow(now) {
 		return DoorAvailable
 	}
-	date := now.In(EventZone)
-	if date.Month() < time.December || day > date.Day() {
+	year := AdventYear(now)
+	if now.Before(time.Date(year, time.December, day, 0, 0, 0, 0, EventZone)) {
 		return DoorLocked
 	}
-	if date.Day() > AdventDays {
+	if end.IsZero() || AdventYear(end) != year {
+		end = time.Date(year, time.December, AdventDays+1, 0, 0, 0, 0, EventZone) // Another year's event
+	}
+	if !now.Before(end) {
 		return DoorExpired
 	}
 	return DoorAvailable
@@ -100,10 +116,10 @@ func AdventPicture(opened uint32) int {
 	return bits.Len32(opened&(1<<AdventDays-1)) + 1
 }
 
-func AdventView(now time.Time, opened uint32, order [AdventDays]int) AdventCalendar {
-	calendar := AdventCalendar{Year: now.In(EventZone).Year(), Order: order, Picture: AdventPicture(opened)}
+func AdventView(now time.Time, opened uint32, order [AdventDays]int, end time.Time) AdventCalendar {
+	calendar := AdventCalendar{Year: AdventYear(now), Order: order, Picture: AdventPicture(opened)}
 	for i := range calendar.Doors {
-		calendar.Doors[i] = AdventStatus(now, i+1, opened&(1<<i) != 0)
+		calendar.Doors[i] = AdventStatus(now, i+1, opened&(1<<i) != 0, end)
 	}
 	return calendar
 }

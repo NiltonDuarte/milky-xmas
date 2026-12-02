@@ -8,6 +8,7 @@ import (
 
 	"github.com/NiltonDuarte/milky-xmas/src/internal/adapter/giftfixture"
 	"github.com/NiltonDuarte/milky-xmas/src/internal/app"
+	"github.com/NiltonDuarte/milky-xmas/src/internal/core"
 	"github.com/bwmarrin/discordgo"
 )
 
@@ -15,14 +16,19 @@ func TestDailyClaimInteraction(t *testing.T) {
 	now := time.Date(2026, 12, 1, 18, 0, 0, 0, time.UTC)
 	store := &giftfixture.Store{}
 	roll := 0
-	b := bot{guildID: "200", service: app.NewService(store, func() time.Time { return now }, func(int) int { return roll })}
+	b := bot{guildID: "200", service: app.NewService(store, func() time.Time { return now }, func(n int) int {
+		if n == core.NeutralRolls && roll == 9 {
+			return core.NeutralRolls - 1 // Bob's neutral claim draws Coal.
+		}
+		return roll
+	})}
 	for _, step := range []struct {
 		user, reply string
 		roll        int
 	}{
-		{"alice", "## 🎅🏻 Christmas won’t be Christmas without any presents.\n```\nYou collected 1 gifts 🎁.\nGift rarity · normal ·\n```\n🌑 +1 Coal.", 0},
+		{"alice", "## 🎅🏻 Christmas won’t be Christmas without any presents.\n```\nYou collected 1 gift 🎁.\nGift rarity · normal ·\n```\n⚖️ Neutral: one gift today (a 50% chance; otherwise Coal).", 0},
 		{"alice", "🎅 You already got the gift for today, the next gift 🎁 is in 24 hours.", 5},
-		{"bob", "## 🎅🏻 Christmas won’t be Christmas without any presents.\n```\nYou collected 10 gifts 🎁.\nGift rarity · normal ·\n```\n🌑 +1 Coal.", 9},
+		{"bob", "## 🌑 Coal in your stocking\n```\nYou got 1 Coal today.\n```\n⚖️ Neutral: a gift had a 50% chance. It grows as your aura moves toward the Nice or Naughty list.", 9},
 	} {
 		roll = step.roll
 		session, err := discordgo.New("Bot fixture")

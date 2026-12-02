@@ -19,7 +19,7 @@ var GuideTopics = []StatsChoice{
 	{Value: "gifts", Label: "Gifts and stocking", Emoji: "🎁"},
 	{Value: "drops", Label: "Gift drops", Emoji: "📦"},
 	{Value: "aura", Label: "Naughty and Nice List", Emoji: "😇"},
-	{Value: "snowballs", Label: "Snowball war", Emoji: "❄️"},
+	{Value: "snowballs", Label: "Snowball Fight", Emoji: "❄️"},
 	{Value: "grinch", Label: "Grinch fight", Emoji: "👽"},
 	{Value: "tree", Label: "Christmas tree", Emoji: "🌲"},
 	{Value: "advent", Label: "Advent calendar", Emoji: "📅"},
@@ -45,7 +45,7 @@ func Guide(topic string, tuning core.Tuning) ([]string, bool) {
 	case "tree":
 		return guideTree(tuning), true
 	case "advent":
-		return guideAdvent(), true
+		return guideAdvent(tuning), true
 	case "more":
 		return guideMore(), true
 	}
@@ -113,7 +113,9 @@ func guideAura(tuning core.Tuning) []string {
 	if aura.DailyLimit > 0 {
 		rules += fmt.Sprintf("-# It moves at most %d points up and %d down a day (EST).\n", aura.DailyLimit, aura.DailyLimit)
 	}
-	rules += "-# Watering counts for your aura only from 0 up."
+	if tuning.Tree.WaterAura > 0 {
+		rules += fmt.Sprintf("-# Watering the tree gives +%d aura unless you are on the Naughty list.", tuning.Tree.WaterAura)
+	}
 	return []string{
 		rules,
 		fmt.Sprintf("### 😇 Nice list (+%d or more)\n"+
@@ -124,28 +126,31 @@ func guideAura(tuning core.Tuning) []string {
 			"• But a hit in the fight costs %d%% HP",
 			aura.NiceAt, aura.Nice.DailyExtraGifts, aura.Nice.WaterExtraPoints, aura.Nice.BossDamageBonusPercent, aura.Nice.MissHPLossPercent),
 		fmt.Sprintf("### 😈 Naughty list (%d or less)\n"+
-			"• +%d 🟡 yellow snowball on `/daily claim`\n"+
+			"• +%d 🟡 yellow snowball and +%d %s Coal on `/daily claim`\n"+
 			"• %d%% chance of a double Gift Rain gift, and only %s between them\n"+
 			"• A hit in the fight costs just %d%% HP\n"+
 			"• But your watering adds %d%% less water\n"+
 			"• And %s when the Grinch wins",
-			aura.NaughtyAt, aura.Naughty.DailyYellowSnowballs, aura.Naughty.RainDoublePercent,
+			aura.NaughtyAt, aura.Naughty.DailyYellowSnowballs, aura.DailyCoal, CoalEmoji, aura.Naughty.RainDoublePercent,
 			span(min(rain.ClaimCooldown, aura.Naughty.RainClaimCooldown)), aura.Naughty.MissHPLossPercent,
 			aura.Naughty.WaterLessPoints, coalReward(aura.Naughty.LossCoal)),
-		fmt.Sprintf("-# In between: a hit costs %d%% HP. With an aura of 0 or less, `/daily claim` also gives %d %s Coal.",
-			tuning.Grinch.DefenseMissHPLoss, aura.DailyCoal, CoalEmoji),
+		fmt.Sprintf("### ⚖️ Neutral (%d to +%d)\n"+
+			"• `/daily claim` gives 1 gift or %d %s Coal\n"+
+			"• The gift chance is 50%% at 0 and grows by 2%% for each point toward either list\n"+
+			"• A hit in the fight costs %d%% HP",
+			aura.NaughtyAt+1, aura.NiceAt-1, aura.DailyCoal, CoalEmoji, tuning.Grinch.DefenseMissHPLoss),
 	}
 }
 
 func guideSnowballs(tuning core.Tuning) []string {
 	return []string{
-		"## ❄️ Snowball war\n**`/throw snowball`** at another player. They are told in the channel, and the snowball goes to their stocking.",
+		"## ❄️ Snowball Fight\n**`/throw snowball`** at another player. They are told in the channel, and the snowball goes to their stocking.",
 		"❄️ **Normal snowball**: just for fun, your aura stays the same\n" +
 			"🟡 **Yellow snowball**: a bad deed",
 		fmt.Sprintf("### 🧺 Where to get them\n"+
 			"❄️ `/open gift` (Normal or Rare) and the final phase of the Grinch fight\n"+
 			"🟡 Losing to the Grinch, and the daily claim of the Naughty list\n"+
-			"-# A lost fight gives %d 🟡 for each player who joined it.", tuning.Grinch.LossYellowPerGroupMember),
+			"-# When the Grinch wins or escapes, everyone who joined the fight gets %d 🟡 for each player in it.", tuning.Grinch.LossYellowPerGroupMember),
 	}
 }
 
@@ -181,6 +186,7 @@ func guideGrinch(tuning core.Tuning) []string {
 		}
 	}
 	return []string{join, phases, health, fmt.Sprintf("### 🏆 Rewards\n"+
+		"🎁 Gifts based on your final points\n"+
 		"❄️ Snowballs you pick in the final phase\n"+
 		"If he wins or escapes: %d %s Coal and %d 🟡 for each player who joined\n"+
 		"-# The end shows the damage, gift and Snowball leaderboards.",
@@ -193,7 +199,7 @@ func guideTree(tuning core.Tuning) []string {
 		"**`/water`**: adds %d%% of water, once every %s.",
 		core.TreeFullLevel, core.TreeMaxLevel, interval(tree.DecayInterval), tree.WaterPoints, interval(tree.WaterCooldown))
 	if tree.WaterAura > 0 {
-		water += fmt.Sprintf(" From an aura of 0 up, it is also +%d good deed.", tree.WaterAura)
+		water += fmt.Sprintf(" Unless you are on the Naughty list, it also gives +%d aura.", tree.WaterAura)
 	}
 	return []string{
 		water,
@@ -202,10 +208,11 @@ func guideTree(tuning core.Tuning) []string {
 	}
 }
 
-func guideAdvent() []string {
+func guideAdvent(tuning core.Tuning) []string {
 	return []string{
 		fmt.Sprintf("## 📅 Advent calendar\n**`/advent calendar`** shows your %d doors, in an order that is only yours.", core.AdventDays),
-		"A door unlocks each day from December 1, at 00:00 EST. Missed days can still be opened until the end of December 24 EST.",
+		fmt.Sprintf("A door unlocks each day from December 1, at 00:00 EST. Missed doors can be opened until the event ends, on %s EST, and opened doors can be read again any time.",
+			tuning.Tree.EventEnd.In(core.EventZone).Format("January 2, 2006 at 15:04")),
 	}
 }
 

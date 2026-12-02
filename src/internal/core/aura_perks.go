@@ -25,7 +25,8 @@ type AuraRules struct {
 	SendCooldown time.Duration
 	// DailyLimit is how far the aura can move in each direction per EST day. Zero has no limit.
 	DailyLimit int
-	// DailyCoal is the Coal the daily claim adds for a player whose aura is zero or below.
+	// DailyCoal is the Coal the daily claim adds for a player on the Naughty list, and for a neutral
+	// player who draws Coal.
 	DailyCoal int
 	Nice      NicePerks
 	Naughty   NaughtyPerks
@@ -90,20 +91,48 @@ func (rules AuraRules) LimitDaily(before, after GiftRecord, now time.Time) GiftR
 	return after
 }
 
-// WaterCounts reports whether watering is a good deed for the player's aura. Below zero it is not,
-// so that watering does not pull anyone out of the Naughty list.
-func (rules AuraRules) WaterCounts(aura Aura) bool { return aura >= 0 }
+// WaterCounts reports whether watering is a good deed for the player's aura: everywhere but on the
+// Naughty list, so that watering does not pull anyone out of it.
+func (rules AuraRules) WaterCounts(aura Aura) bool { return int(aura) > rules.NaughtyAt }
+
+// NeutralRolls is the range of a neutral player's daily roll, in tenths of a percent.
+const NeutralRolls = 1000
+
+// NeutralGiftPercent is the chance that a neutral player's daily claim is a gift rather than Coal:
+// 50% at 0, and 2 points more for each point of aura away from 0, toward either list.
+func (rules AuraRules) NeutralGiftPercent(aura Aura) int {
+	distance := int(aura)
+	if distance < 0 {
+		distance = -distance
+	}
+	return min(100, 50+2*distance)
+}
+
+// DailyAmountRoll is the roll for the number of daily gifts: a neutral player gets one gift.
+func (rules AuraRules) DailyAmountRoll(aura Aura, roll int) int {
+	if rules.List(aura) == NeutralList {
+		return 0
+	}
+	return roll
+}
 
 // DailyBonus is what the aura added to a daily claim.
 type DailyBonus struct {
-	Gifts           int64
+	Gifts int64 // Extra gifts of the claim's rarity, for the Nice list.
+	// Neutral marks a neutral player's claim, which is one gift or, when CoalInstead, Coal.
+	Neutral     bool
+	CoalInstead bool
+	// GiftPercent is the neutral player's chance of a gift.
+	GiftPercent     int
 	YellowSnowballs int64
 	Coal            int64
 }
 
-// AddDailyBonus adds the aura's bonus to a record that just claimed gifts of the rarity. What
-// does not fit in the inventory is left out.
-func (rules AuraRules) AddDailyBonus(claimed GiftRecord, rarity GiftRarity) (GiftRecord, DailyBonus) {
+// AddDailyBonus adds the aura's bonus to a record that just claimed gifts of the rarity: the Nice
+// list gets extra gifts and the Naughty list yellow snowballs and Coal. A neutral player claimed
+// one gift, which turns into Coal when the roll (0 to NeutralRolls-1) misses their gift chance. What does not
+// fit in the inventory is left out.
+func (rules AuraRules) AddDailyBonus(claimed GiftRecord, rarity GiftRarity, neutralRoll int) (GiftRecord, DailyBonus) {
 	var bonus DailyBonus
 	switch rules.List(claimed.Aura) {
 	case NiceList:
@@ -114,10 +143,16 @@ func (rules AuraRules) AddDailyBonus(claimed GiftRecord, rarity GiftRarity) (Gif
 	case NaughtyList:
 		bonus.YellowSnowballs = min(int64(rules.Naughty.DailyYellowSnowballs), math.MaxInt64-claimed.Inventory.YellowSnowballs)
 		claimed.Inventory.YellowSnowballs += bonus.YellowSnowballs
-	}
-	if claimed.Aura <= 0 {
 		bonus.Coal = min(int64(rules.DailyCoal), math.MaxInt64-claimed.Inventory.Coal)
 		claimed.Inventory.Coal += bonus.Coal
+	default:
+		bonus.Neutral, bonus.GiftPercent = true, rules.NeutralGiftPercent(claimed.Aura)
+		if balance := claimed.Inventory.balance(rarity); neutralRoll >= bonus.GiftPercent*NeutralRolls/100 && balance != nil && *balance > 0 {
+			*balance--
+			bonus.CoalInstead = true
+			bonus.Coal = min(int64(rules.DailyCoal), math.MaxInt64-claimed.Inventory.Coal)
+			claimed.Inventory.Coal += bonus.Coal
+		}
 	}
 	return claimed, bonus
 }

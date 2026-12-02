@@ -63,7 +63,7 @@ func ServerStats(stats core.EventStats) []string {
 			total(core.PlayerActivity.GiftsSent),
 			total(func(a core.PlayerActivity) int64 { return a.CoalSent }),
 			total(func(a core.PlayerActivity) int64 { return a.DropsClaimed })),
-		fmt.Sprintf("### ❄️ Snowball war\n❄️ Snowballs thrown: **%d**\n🟡 Yellow snowballs thrown: **%d**",
+		fmt.Sprintf("### ❄️ Snowball Fight\n❄️ Snowballs thrown: **%d**\n🟡 Yellow snowballs thrown: **%d**",
 			total(func(a core.PlayerActivity) int64 { return a.SnowballsThrown }),
 			total(func(a core.PlayerActivity) int64 { return a.YellowThrown })),
 		fmt.Sprintf("### 👽 Grinch fights: %d\n🏆 Won: **%d**\n💀 Lost: **%d**",

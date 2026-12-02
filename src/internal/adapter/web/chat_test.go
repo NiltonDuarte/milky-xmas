@@ -11,6 +11,7 @@ import (
 	"github.com/NiltonDuarte/milky-xmas/src/internal/adapter/giftfixture"
 	"github.com/NiltonDuarte/milky-xmas/src/internal/adapter/web"
 	"github.com/NiltonDuarte/milky-xmas/src/internal/app"
+	"github.com/NiltonDuarte/milky-xmas/src/internal/core"
 )
 
 func TestChatPage(t *testing.T) {
@@ -65,16 +66,21 @@ func TestDailyClaimInChat(t *testing.T) {
 	first := time.Date(2026, 12, 1, 18, 0, 0, 0, time.UTC)
 	now := first
 	roll := 0
-	handler := web.NewHandler(app.NewService(&giftfixture.Store{}, func() time.Time { return now }, func(int) int { return roll }), nil)
+	handler := web.NewHandler(app.NewService(&giftfixture.Store{}, func() time.Time { return now }, func(n int) int {
+		if n == core.NeutralRolls && roll == 9 {
+			return core.NeutralRolls - 1 // The second neutral claim draws Coal.
+		}
+		return roll
+	}), nil)
 	for _, step := range []struct {
 		elapsed time.Duration
 		roll    int
 		reply   string
 	}{
-		{0, 0, "## 🎅🏻 Christmas won’t be Christmas without any presents.\n```\nYou collected 1 gifts 🎁.\nGift rarity · normal ·\n```\n🌑 +1 Coal."},
+		{0, 0, "## 🎅🏻 Christmas won’t be Christmas without any presents.\n```\nYou collected 1 gift 🎁.\nGift rarity · normal ·\n```\n⚖️ Neutral: one gift today (a 50% chance; otherwise Coal)."},
 		{30 * time.Minute, 3, "🎅 You already got the gift for today, the next gift 🎁 is in 23 hours 30 minutes."},
 		{24*time.Hour - time.Second, 6, "🎅 You already got the gift for today, the next gift 🎁 is in 1 minute."},
-		{24 * time.Hour, 9, "## 🎅🏻 Christmas won’t be Christmas without any presents.\n```\nYou collected 10 gifts 🎁.\nGift rarity · normal ·\n```\n🌑 +1 Coal."},
+		{24 * time.Hour, 9, "## 🌑 Coal in your stocking\n```\nYou got 1 Coal today.\n```\n⚖️ Neutral: a gift had a 50% chance. It grows as your aura moves toward the Nice or Naughty list."},
 	} {
 		now = first.Add(step.elapsed)
 		roll = step.roll

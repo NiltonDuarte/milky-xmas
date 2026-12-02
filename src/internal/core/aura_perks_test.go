@@ -12,15 +12,31 @@ func TestAuraListsAndPerks(t *testing.T) {
 			t.Errorf("List(%d) = %q, want %q", aura, got, want)
 		}
 	}
+	// The record holds 3 Rare gifts, one of them just claimed.
 	for _, tt := range []struct {
 		aura  Aura
+		roll  int
 		gifts int64
 		bonus DailyBonus
-	}{{25, 4, DailyBonus{Gifts: 1}}, {1, 3, DailyBonus{}}, {0, 3, DailyBonus{Coal: 1}}, {-25, 3, DailyBonus{YellowSnowballs: 1, Coal: 1}}} {
-		got, bonus := rules.AddDailyBonus(GiftRecord{Aura: tt.aura, Inventory: Inventory{Rare: 3}}, RareGift)
-		if bonus != tt.bonus || got.Inventory.Rare != tt.gifts || got.Inventory.YellowSnowballs != tt.bonus.YellowSnowballs || got.Inventory.Coal != tt.bonus.Coal {
-			t.Errorf("daily bonus at %d = %+v, %+v", tt.aura, got.Inventory, bonus)
+	}{
+		{aura: 25, roll: 999, gifts: 4, bonus: DailyBonus{Gifts: 1}},
+		{aura: 0, roll: 499, gifts: 3, bonus: DailyBonus{Neutral: true, GiftPercent: 50}},
+		{aura: 0, roll: 500, gifts: 2, bonus: DailyBonus{Neutral: true, GiftPercent: 50, CoalInstead: true, Coal: 1}},
+		{aura: -12, roll: 739, gifts: 3, bonus: DailyBonus{Neutral: true, GiftPercent: 74}},
+		{aura: 24, roll: 980, gifts: 2, bonus: DailyBonus{Neutral: true, GiftPercent: 98, CoalInstead: true, Coal: 1}},
+		{aura: -25, roll: 0, gifts: 3, bonus: DailyBonus{YellowSnowballs: 1, Coal: 1}},
+	} {
+		got, bonus := rules.AddDailyBonus(GiftRecord{Aura: tt.aura, Inventory: Inventory{Rare: 3}}, RareGift, tt.roll)
+		if bonus != tt.bonus || got.Inventory.Rare != tt.gifts ||
+			got.Inventory.YellowSnowballs != tt.bonus.YellowSnowballs || got.Inventory.Coal != tt.bonus.Coal {
+			t.Errorf("daily bonus at %d, roll %d = %+v, %+v", tt.aura, tt.roll, got.Inventory, bonus)
 		}
+	}
+	if rules.DailyAmountRoll(0, 9) != 0 || rules.DailyAmountRoll(-24, 9) != 0 || rules.DailyAmountRoll(25, 9) != 9 || rules.DailyAmountRoll(-25, 9) != 9 {
+		t.Error("only a neutral player claims a single gift")
+	}
+	if rules.WaterCounts(-25) || !rules.WaterCounts(-24) || !rules.WaterCounts(50) {
+		t.Error("watering counts everywhere but on the Naughty list")
 	}
 	if !rules.RainDoubles(-25, 24) || rules.RainDoubles(-25, 25) || rules.RainDoubles(0, 0) || rules.RainDoubles(50, 0) {
 		t.Error("only the Naughty list doubles, one time in four")

@@ -22,12 +22,12 @@ func TestAdventStatus(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if got := AdventStatus(now, step.day, false); got != step.want {
+		if got := AdventStatus(now, step.day, false, time.Time{}); got != step.want {
 			t.Errorf("day %d at %s = %s, want %s", step.day, step.when, got, step.want)
 		}
 	}
 	order := AdventOrder("player")
-	view := AdventView(time.Date(2026, 12, 4, 12, 0, 0, 0, time.UTC), 1, order)
+	view := AdventView(time.Date(2026, 12, 4, 12, 0, 0, 0, time.UTC), 1, order, time.Time{})
 	if view.Year != 2026 || view.Order != order || view.Doors[0] != DoorOpened ||
 		view.Doors[1] != DoorAvailable || view.Doors[3] != DoorAvailable || view.Doors[4] != DoorLocked {
 		t.Errorf("calendar = %+v", view)
@@ -55,14 +55,14 @@ func TestAdventTestWindow(t *testing.T) {
 		if tt.at.Month() == time.December {
 			day = 1
 		}
-		if got := AdventStatus(tt.at, day, false); got != tt.status {
+		if got := AdventStatus(tt.at, day, false, time.Time{}); got != tt.status {
 			t.Errorf("door %d at %s = %s, want %s", day, tt.at, got, tt.status)
 		}
 		if got := AdventYearKey(tt.at); got != tt.key {
 			t.Errorf("year key at %s = %d, want %d", tt.at, got, tt.key)
 		}
 	}
-	if got := AdventStatus(time.Date(2026, 11, 25, 0, 0, 0, 0, time.UTC), 7, true); got != DoorOpened {
+	if got := AdventStatus(time.Date(2026, 11, 25, 0, 0, 0, 0, time.UTC), 7, true, time.Time{}); got != DoorOpened {
 		t.Errorf("opened door in the window = %s", got)
 	}
 }
@@ -104,7 +104,7 @@ func TestAdventPictureFollowsTheOpenedDoors(t *testing.T) {
 		{"door 3 then the missed door 1", 1<<2 | 1<<0, 4},
 		{"door 24", 1 << 23, 25},
 	} {
-		if got := AdventView(now, tt.opened, AdventOrder("player")).Picture; got != tt.want {
+		if got := AdventView(now, tt.opened, AdventOrder("player"), time.Time{}).Picture; got != tt.want {
 			t.Errorf("%s: picture = %d, want %d", tt.name, got, tt.want)
 		}
 	}
@@ -121,11 +121,34 @@ func TestAdventDoorsFollowEasternStandardTime(t *testing.T) {
 		{time.Date(2026, 12, 25, 4, 59, 0, 0, time.UTC), 3, DoorAvailable}, // still December 24 in EST
 		{time.Date(2026, 12, 25, 5, 0, 0, 0, time.UTC), 3, DoorExpired},    // December 25 begins in EST
 	} {
-		if got := AdventStatus(tt.at, tt.day, false); got != tt.status {
+		if got := AdventStatus(tt.at, tt.day, false, time.Time{}); got != tt.status {
 			t.Errorf("door %d at %s = %s, want %s", tt.day, tt.at, got, tt.status)
 		}
 	}
 	if got := AdventYearKey(time.Date(2027, 1, 1, 4, 0, 0, 0, time.UTC)); got != 2026 {
 		t.Errorf("year key at 23:00 on December 31 in EST = %d, want 2026", got)
+	}
+}
+
+func TestAdventDoorsStayOpenUntilTheEventEnds(t *testing.T) {
+	end := time.Date(2027, 1, 5, 1, 0, 0, 0, time.UTC) // January 4 at 20:00 EST
+	for _, tt := range []struct {
+		at     time.Time
+		day    int
+		opened bool
+		status DoorStatus
+	}{
+		{time.Date(2026, 12, 26, 12, 0, 0, 0, time.UTC), 3, false, DoorAvailable}, // after December 24
+		{time.Date(2027, 1, 5, 0, 59, 0, 0, time.UTC), 24, false, DoorAvailable},  // just before the end
+		{time.Date(2027, 1, 5, 1, 0, 0, 0, time.UTC), 24, false, DoorExpired},     // the event ended
+		{time.Date(2027, 1, 5, 1, 0, 0, 0, time.UTC), 24, true, DoorOpened},       // still readable
+		{time.Date(2026, 12, 10, 4, 0, 0, 0, time.UTC), 10, false, DoorLocked},    // 23:00 EST on December 9
+	} {
+		if got := AdventStatus(tt.at, tt.day, tt.opened, end); got != tt.status {
+			t.Errorf("door %d at %s = %s, want %s", tt.day, tt.at, got, tt.status)
+		}
+	}
+	if year, key := AdventYear(time.Date(2027, 1, 3, 12, 0, 0, 0, time.UTC)), AdventYearKey(time.Date(2027, 1, 3, 12, 0, 0, 0, time.UTC)); year != 2026 || key != 2026 {
+		t.Errorf("in January the calendar is still 2026: year %d, key %d", year, key)
 	}
 }

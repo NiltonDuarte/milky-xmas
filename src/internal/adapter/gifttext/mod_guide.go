@@ -107,7 +107,7 @@ func modGifts(tuning core.Tuning) []string {
 	return []string{
 		fmt.Sprintf("## 🎁 Daily, open and send\n**`/daily claim`**: once every %s, 1 to %d gifts (each amount equally likely), all of one rarity: "+
 			"Normal %d%% · Rare %d%% · Epic %d%%.\n"+
-			"Nice list: +%d gift. Naughty list: +%d 🟡. Aura 0 or below: +%d %s Coal.",
+			"Nice list: +%d gift. Naughty list: +%d 🟡 and +%d %s Coal. Neutral (−24 to +24): only 1 gift, or the same Coal instead; the gift chance is 50%% at 0 plus 2%% per point of aura away from 0.",
 			interval(core.GiftCooldown), core.MaxDailyGifts, odds.Normal, odds.Rare, odds.Epic,
 			aura.Nice.DailyExtraGifts, aura.Naughty.DailyYellowSnowballs, aura.DailyCoal, CoalEmoji),
 		fmt.Sprintf("### 🎀 `/open gift <rarity>`\n"+
@@ -148,7 +148,7 @@ func modDrops(tuning core.Tuning) []string {
 func modAura(tuning core.Tuning) []string {
 	aura, tree, grinch := tuning.Aura, tuning.Tree, tuning.Grinch
 	limits := fmt.Sprintf("## 😇 Aura\nGoes from %d to +%d. `/naughty or-nice-list` shows only the player's own.\n"+
-		"**Up:** gifts sent (+%d/+%d/+%d), watering (+%d, only from an aura of 0 up)\n"+
+		"**Up:** gifts sent (+%d/+%d/+%d), watering (+%d, except on the Naughty list)\n"+
 		"**Down:** each Coal sent (-%d), each 🟡 thrown (-%d)",
 		core.AuraMin, core.AuraMax, core.NormalGiftPoints, core.RareGiftPoints, core.EpicGiftPoints, tree.WaterAura,
 		core.CoalPoints, core.YellowSnowballPoints)
@@ -168,8 +168,8 @@ func modAura(tuning core.Tuning) []string {
 			aura.NaughtyAt, aura.Naughty.DailyYellowSnowballs, aura.Naughty.RainDoublePercent,
 			span(min(tuning.Drops.GiftRain.ClaimCooldown, aura.Naughty.RainClaimCooldown)), aura.Naughty.MissHPLossPercent,
 			aura.Naughty.WaterLessPoints, coalReward(aura.Naughty.LossCoal)),
-		fmt.Sprintf("### 😐 In between\nA hit costs %d%% HP, normal damage, %s on a loss.\n"+
-			"-# Aura 0 or below: +%d Coal with the daily claim. A fight uses the aura a player had on entering it.",
+		fmt.Sprintf("### ⚖️ Neutral\nA hit costs %d%% HP, normal damage, %s on a loss.\n"+
+			"-# The daily claim gives 1 gift or %d Coal; the gift chance is 50%% at 0 plus 2%% per point away from 0. A fight uses the aura a player had on entering it.",
 			grinch.DefenseMissHPLoss, coalReward(grinch.LossCoal), aura.DailyCoal),
 	}
 }
@@ -247,7 +247,8 @@ func modWorld(tuning core.Tuning) []string {
 			tree.StartLevel, interval(tree.DecayInterval), tree.WaterPoints, interval(tree.WaterCooldown), core.TreeMaxLevel, core.TreeFullLevel,
 			tree.EventEnd.In(core.EventZone).Format("January 2, 2006 at 15:04")),
 		fmt.Sprintf("### 📅 Advent calendar\n%d doors, shuffled for each player. One unlocks each day from December 1 at 00:00 EST; "+
-			"missed ones stay open until the end of December 24 EST.", core.AdventDays),
+			"missed ones stay open until the event ends (%s EST). Opened doors can be read again any time.", core.AdventDays,
+			tree.EventEnd.In(core.EventZone).Format("January 2, 2006 at 15:04")),
 		"### ❄️ Snowballs\n`/throw snowball` moves one to the other player and posts in the channel. " +
 			"A normal one changes no aura; a 🟡 is a bad deed.",
 		fmt.Sprintf("### 💬 Quotes\nIn channels with quotes on: one after %d player messages, at most one every %s per channel. "+

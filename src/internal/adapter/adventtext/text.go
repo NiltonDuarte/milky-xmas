@@ -25,7 +25,7 @@ func Opening(day int, opening app.AdventOpening) string {
 	case core.DoorLocked:
 		return fmt.Sprintf("Door %d unlocks on December %d at 00:00 EST.", day, day)
 	case core.DoorExpired:
-		return "This Advent calendar closed at the end of December 24 EST."
+		return "This Advent calendar closed when the event ended."
 	case core.DoorOpened:
 		gift, ok := GiftFor(opening.Item)
 		if !ok {

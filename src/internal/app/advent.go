@@ -38,7 +38,7 @@ func (service Service) ViewAdvent(ctx context.Context, member Member) (core.Adve
 	if err != nil {
 		return core.AdventCalendar{}, err
 	}
-	return core.AdventView(now, opened, adventOrder("buttons", member, year)), nil
+	return core.AdventView(now, opened, adventOrder("buttons", member, year), service.tuning.Tree.EventEnd), nil
 }
 
 // OpenAdvent opens a door that is available, or shows again one that is already open.
@@ -53,7 +53,7 @@ func (service Service) OpenAdvent(ctx context.Context, member Member, day int) (
 		return AdventOpening{}, err
 	}
 	if opened&(1<<(day-1)) == 0 {
-		if status := core.AdventStatus(now, day, false); status != core.DoorAvailable {
+		if status := core.AdventStatus(now, day, false, service.tuning.Tree.EventEnd); status != core.DoorAvailable {
 			return AdventOpening{Status: status}, nil
 		}
 		if _, _, err := service.advent.OpenAdventDoor(ctx, member, year, day); err != nil {

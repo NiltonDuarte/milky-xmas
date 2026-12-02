@@ -55,7 +55,8 @@ func TestGiftTransferAuraAndSocksInteractions(t *testing.T) {
 	})}
 	alice := app.Member{ServerID: b.guildID, UserID: "400"}
 	bob := app.Member{ServerID: b.guildID, UserID: "500"}
-	if saved, err := store.Save(t.Context(), app.GiftUpdate{Member: alice, Next: core.GiftRecord{Inventory: core.Inventory{Coal: 2}}}); err != nil || !saved {
+	// The neutral daily claim below adds one Rare gift.
+	if saved, err := store.Save(t.Context(), app.GiftUpdate{Member: alice, Next: core.GiftRecord{Inventory: core.Inventory{Rare: 1, Coal: 3}}}); err != nil || !saved {
 		t.Fatalf("seed coal = %v, %v", saved, err)
 	}
 	if _, err := b.service.ClaimGift(t.Context(), alice); err != nil {

@@ -23,7 +23,7 @@ func TestAdventInChat(t *testing.T) {
 		{"/advent open 1", "**🎁 Door 1**"},
 		{"/advent calendar", "01 · opened"},
 		{"/advent open 25", "Choose an Advent door from 1 to 24."},
-		{"/daily claim", "You collected 5 gifts 🎁."},
+		{"/daily claim", "You collected 1 gift 🎁."},
 	} {
 		form := url.Values{"command": {step.command}}
 		request := httptest.NewRequest(http.MethodPost, "/chat", strings.NewReader(form.Encode()))

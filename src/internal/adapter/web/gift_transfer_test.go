@@ -20,7 +20,7 @@ func TestGiftTransferAndAuraInChat(t *testing.T) {
 	now := time.Date(2026, 12, 1, 18, 0, 0, 0, time.UTC)
 	seed := app.GiftUpdate{
 		Member: app.Member{ServerID: "local", UserID: "fixture"},
-		Next:   core.GiftRecord{Inventory: core.Inventory{Coal: 2}, Aura: 20},
+		Next:   core.GiftRecord{Inventory: core.Inventory{Coal: 2}, Aura: 25},
 	}
 	if saved, err := store.Save(t.Context(), seed); err != nil || !saved {
 		t.Fatalf("seed aura = %v, %v", saved, err)
@@ -39,15 +39,15 @@ func TestGiftTransferAndAuraInChat(t *testing.T) {
 		status  int
 		reply   string
 	}{
-		{"/naughty or-nice-list", http.StatusOK, gifttext.Aura(20)},
-		{"/daily claim", http.StatusOK, "## 🎅🏻 Christmas won’t be Christmas without any presents.\n```\nYou collected 2 gifts 🎁.\nGift rarity · epic ·\n```"},
+		{"/naughty or-nice-list", http.StatusOK, gifttext.Aura(25)},
+		{"/daily claim", http.StatusOK, "## 🎅🏻 Christmas won’t be Christmas without any presents.\n```\nYou collected 3 gifts 🎁.\nGift rarity · epic ·\n```\n😇 Nice list: 1 of them extra."},
 		{"/send gift friend normal 1", http.StatusBadRequest, "You don't have enough gifts of that rarity."},
 		{"/send gift fixture epic 1", http.StatusBadRequest, "Choose another player in this server."},
 		{"/send gift friend epic -1", http.StatusBadRequest, "Enter a positive whole number of items."},
 		{"/send gift friend epic 1.5", http.StatusBadRequest, "Enter a positive whole number of items."},
 		{"/send gift friend mystery 1", http.StatusBadRequest, "Choose normal, rare, epic, or coal."},
 		{"/send gift friend epic 2", http.StatusOK, "Sent 2 🎁 epic gifts to friend. Your 😇 good deeds are going up."},
-		{"/send gift friend epic 1", http.StatusBadRequest, "You don't have enough gifts of that rarity."},
+		{"/send gift friend epic 2", http.StatusBadRequest, "You don't have enough gifts of that rarity."},
 		{"/naughty or-nice-list", http.StatusOK, gifttext.Aura(50)},
 		{"/daily claim", http.StatusOK, "🎅 You already got the gift for today, the next gift 🎁 is in 24 hours."},
 		{"/send gift friend coal 3", http.StatusBadRequest, "You don't have enough Coal."},

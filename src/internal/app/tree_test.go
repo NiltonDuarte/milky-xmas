@@ -81,7 +81,7 @@ func TestTreeCannotBeWateredAfterTheEvent(t *testing.T) {
 func TestWateringIsAGoodDeed(t *testing.T) {
 	now := time.Date(2026, 12, 1, 12, 0, 0, 0, time.UTC)
 	players := &giftStoreFixture{records: make(map[Member]core.GiftRecord)}
-	service := Service{gifts: players}
+	service := Service{gifts: players, tuning: core.DefaultTuning()}
 	tree := service.RewardTree(NewTree(&MemoryTreeStore{}, func() time.Time { return now }))
 	alice := Member{ServerID: "s", UserID: "alice"}
 	if _, did, err := tree.Water(t.Context(), alice); err != nil || did.GoodDeeds != 1 || players.records[alice].Aura != 1 {

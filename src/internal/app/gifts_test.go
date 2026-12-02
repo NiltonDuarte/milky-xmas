@@ -49,6 +49,9 @@ func TestClaimGift(t *testing.T) {
 		if n == core.GiftRarityRolls {
 			return 70
 		}
+		if n == core.NeutralRolls {
+			return 0 // A neutral player draws a gift.
+		}
 		if n != 10 {
 			t.Fatalf("random bound = %d, want 10", n)
 		}
@@ -61,17 +64,17 @@ func TestClaimGift(t *testing.T) {
 		t.Fatalf("failed save returned %+v, %v", claim, err)
 	}
 	store.saveError = nil
-	coal := core.DailyBonus{Coal: 1} // Players at aura zero get Coal too.
+	neutral := core.DailyBonus{Neutral: true, GiftPercent: 50} // Players at aura zero are neutral: one gift.
 	for _, step := range []struct {
 		member  Member
 		elapsed time.Duration
 		roll    int
 		want    GiftClaim
 	}{
-		{alice, 0, 0, GiftClaim{Collected: true, Rarity: core.RareGift, Amount: 1, Total: 1, NextClaim: first.Add(24 * time.Hour), Bonus: coal}},
+		{alice, 0, 0, GiftClaim{Collected: true, Rarity: core.RareGift, Amount: 1, Total: 1, NextClaim: first.Add(24 * time.Hour), Bonus: neutral}},
 		{alice, time.Hour, 5, GiftClaim{Total: 1, NextClaim: first.Add(24 * time.Hour), Remaining: 23 * time.Hour}},
-		{bob, time.Hour, 2, GiftClaim{Collected: true, Rarity: core.RareGift, Amount: 3, Total: 3, NextClaim: first.Add(25 * time.Hour), Bonus: coal}},
-		{alice, 24 * time.Hour, 9, GiftClaim{Collected: true, Rarity: core.RareGift, Amount: 10, Total: 11, NextClaim: first.Add(48 * time.Hour), Bonus: coal}},
+		{bob, time.Hour, 2, GiftClaim{Collected: true, Rarity: core.RareGift, Amount: 1, Total: 1, NextClaim: first.Add(25 * time.Hour), Bonus: neutral}},
+		{alice, 24 * time.Hour, 9, GiftClaim{Collected: true, Rarity: core.RareGift, Amount: 1, Total: 2, NextClaim: first.Add(48 * time.Hour), Bonus: neutral}},
 	} {
 		now = first.Add(step.elapsed)
 		roll = step.roll

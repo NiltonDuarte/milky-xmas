@@ -77,12 +77,13 @@ func (service Service) ClaimGift(ctx context.Context, member Member) (GiftClaim,
 	now := service.now().UTC()
 	roll := service.random(core.MaxDailyGifts)
 	rarity := service.tuning.Gifts.DailyGiftRarity(service.random(core.GiftRarityRolls))
+	neutralRoll := service.random(core.NeutralRolls) // A neutral player's gift or Coal.
 	for ctx.Err() == nil {
 		record, err := service.gifts.Load(ctx, member)
 		if err != nil {
 			return GiftClaim{}, fmt.Errorf("load gift total: %w", err)
 		}
-		updated, next, collected, err := record.Collect(now, roll, rarity)
+		updated, next, collected, err := record.Collect(now, service.tuning.Aura.DailyAmountRoll(record.Aura, roll), rarity)
 		if err != nil {
 			return GiftClaim{}, err
 		}
@@ -90,7 +91,7 @@ func (service Service) ClaimGift(ctx context.Context, member Member) (GiftClaim,
 			return GiftClaim{Total: record.Inventory.GiftTotal(), NextClaim: next, Remaining: next.Sub(now)}, nil
 		}
 		var bonus core.DailyBonus
-		updated, bonus = service.tuning.Aura.AddDailyBonus(updated, rarity)
+		updated, bonus = service.tuning.Aura.AddDailyBonus(updated, rarity, neutralRoll)
 		saved, err := service.gifts.Save(ctx, GiftUpdate{Member: member, Previous: record, Next: updated, Reason: ReasonDaily})
 		if err != nil {
 			return GiftClaim{}, fmt.Errorf("save gift claim: %w", err)
@@ -99,7 +100,7 @@ func (service Service) ClaimGift(ctx context.Context, member Member) (GiftClaim,
 			return GiftClaim{
 				Collected: true,
 				Rarity:    rarity,
-				Amount:    int64(roll) + 1 + bonus.Gifts,
+				Amount:    dailyAmount(service.tuning.Aura.DailyAmountRoll(record.Aura, roll), bonus),
 				Bonus:     bonus,
 				Total:     updated.Inventory.GiftTotal(),
 				NextClaim: next,
@@ -107,4 +108,13 @@ func (service Service) ClaimGift(ctx context.Context, member Member) (GiftClaim,
 		}
 	}
 	return GiftClaim{}, ctx.Err()
+}
+
+// dailyAmount is how many gifts a claim added: the rolled amount and the Nice list's extra, or none
+// when a neutral claim turned into Coal.
+func dailyAmount(roll int, bonus core.DailyBonus) int64 {
+	if bonus.CoalInstead {
+		return 0
+	}
+	return int64(roll) + 1 + bonus.Gifts
 }

@@ -133,7 +133,7 @@ aura:
   naughty_at: -25       # aura a partir da qual (para baixo) está na Naughty list
   send_cooldown: 24h    # a aura só conta um envio por pessoa neste prazo, em cada direção (0s conta todos)
   daily_limit: 15       # quanto a aura sobe e quanto desce, no máximo, por dia (vira à meia-noite EST; 0 = sem limite)
-  daily_coal: 1         # Coal que o /daily claim dá a quem tem aura 0 ou menor
+  daily_coal: 1         # Coal que o /daily claim dá à Naughty list, e ao neutro que sortear Coal em vez do seu único presente (chance de presente: 50% no 0, +2% por ponto de aura longe do 0)
   nice:                 # além do bônus de raridade no Random Active Drop
     daily_extra_gifts: 1            # gifts a mais no /daily claim
     water_extra_points: 1           # % de água a mais por rega

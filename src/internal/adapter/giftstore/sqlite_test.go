@@ -7,6 +7,7 @@ import (
 
 	"github.com/NiltonDuarte/milky-xmas/src/internal/adapter/giftstore"
 	"github.com/NiltonDuarte/milky-xmas/src/internal/app"
+	"github.com/NiltonDuarte/milky-xmas/src/internal/core"
 )
 
 func TestPersistentClaims(t *testing.T) {
@@ -26,6 +27,10 @@ func TestPersistentClaims(t *testing.T) {
 	now := first
 	clock := func() time.Time { return now }
 	member := app.Member{ServerID: "one", UserID: "alice"}
+	// On the Nice list a claim adds the rolled amount and one extra gift; a neutral claim is one gift.
+	if saved, err := store.Save(t.Context(), app.GiftUpdate{Member: member, Next: core.GiftRecord{Aura: 25}}); err != nil || !saved {
+		t.Fatalf("seed aura = %v, %v", saved, err)
+	}
 	type result struct {
 		claim app.GiftClaim
 		err   error
@@ -39,7 +44,7 @@ func TestPersistentClaims(t *testing.T) {
 		for _, db := range []*giftstore.SQLite{store, other} {
 			go func() {
 				<-start
-				service := app.NewService(db, clock, func(int) int { return int(amount - 1) })
+				service := app.NewService(db, clock, func(int) int { return int(amount - 2) })
 				claim, err := service.ClaimGift(t.Context(), member)
 				results <- result{claim, err}
 			}()
@@ -78,13 +83,13 @@ func TestPersistentClaims(t *testing.T) {
 	}
 	for _, identity := range []app.Member{{ServerID: "two", UserID: "alice"}, {ServerID: "one", UserID: "bob"}} {
 		claim, err := service.ClaimGift(t.Context(), identity)
-		if err != nil || !claim.Collected || claim.Amount != 7 || claim.Total != 7 {
+		if err != nil || !claim.Collected || claim.Amount != 1 || claim.Total != 1 { // Neutral players get one gift.
 			t.Fatalf("claim for %+v = %+v, %v", identity, claim, err)
 		}
 	}
 	now = first.Add(48 * time.Hour)
 	claim, err := service.ClaimGift(t.Context(), member)
-	if err != nil || !claim.Collected || claim.Amount != 7 || claim.Total != total+7 {
+	if err != nil || !claim.Collected || claim.Amount != 8 || claim.Total != total+8 {
 		t.Fatalf("claim at stored boundary = %+v, %v", claim, err)
 	}
 }
