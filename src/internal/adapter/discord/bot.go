@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"log"
+	"net/http"
 	"net/url"
 	"strings"
 	"time"
@@ -40,6 +41,7 @@ func Run(ctx context.Context, token, guildID string, service app.Service, setup 
 	if err != nil {
 		return fmt.Errorf("create Discord session: %w", err)
 	}
+	session.Client.Transport = discordTransport()
 	session.Identify.Intents = discordgo.IntentGuilds | discordgo.IntentGuildMessages
 	b.avatars = newAvatarEmojis(session, guildID)
 	channels.avatars, b.drops.avatars = b.avatars, b.avatars
@@ -85,6 +87,18 @@ func Run(ctx context.Context, token, guildID string, service app.Service, setup 
 	}
 	<-ctx.Done()
 	return nil
+}
+
+// discordIdleTimeout is shorter than the time after which Discord's servers reset an idle
+// connection, measured from the production VM at between 45 and 70 seconds. Go keeps idle
+// connections for 90 seconds by default and retries only lookups on a reset connection, so an
+// acknowledgement sent over a stale connection fails and the player sees no response.
+const discordIdleTimeout = 30 * time.Second
+
+func discordTransport() *http.Transport {
+	transport := http.DefaultTransport.(*http.Transport).Clone()
+	transport.IdleConnTimeout = discordIdleTimeout
+	return transport
 }
 
 const inviteCheckInterval = 30 * time.Second

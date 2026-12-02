@@ -128,3 +128,13 @@ func TestInServerUsesOnlyTheConfiguredServer(t *testing.T) {
 		t.Error("the configured server was not recognized")
 	}
 }
+
+func TestDiscordConnectionsCloseBeforeDiscordResetsThem(t *testing.T) {
+	transport := discordTransport()
+	if transport.IdleConnTimeout <= 0 || transport.IdleConnTimeout >= 45*time.Second {
+		t.Errorf("idle timeout = %v, want under the 45 seconds a connection was seen to survive", transport.IdleConnTimeout)
+	}
+	if transport.Proxy == nil || transport.TLSHandshakeTimeout == 0 {
+		t.Error("lost the default transport settings")
+	}
+}
