@@ -25,7 +25,7 @@ const (
 	TreeWaterAura     = 1
 )
 
-// TreeEventEnd is when the event ends by default: January 5, 2027 at 01:00 UTC. The tree stops
+// TreeEventEnd is when the event ends by default: January 5, 2027 at 01:00 UTC (January 4 at 20:00 EST). The tree stops
 // decaying and cannot be watered from then on.
 var TreeEventEnd = time.Date(2027, time.January, 5, 1, 0, 0, 0, time.UTC)
 

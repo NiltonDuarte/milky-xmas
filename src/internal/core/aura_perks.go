@@ -23,7 +23,7 @@ type AuraRules struct {
 	// SendCooldown is how long a player's aura ignores further sends to the same player, in the same
 	// direction, after one counted. Zero counts every send.
 	SendCooldown time.Duration
-	// DailyLimit is how far the aura can move in each direction per UTC day. Zero has no limit.
+	// DailyLimit is how far the aura can move in each direction per EST day. Zero has no limit.
 	DailyLimit int
 	// DailyCoal is the Coal the daily claim adds for a player whose aura is zero or below.
 	DailyCoal int
@@ -75,7 +75,7 @@ func (rules AuraRules) LimitDaily(before, after GiftRecord, now time.Time) GiftR
 	if rules.DailyLimit <= 0 || after.Aura == before.Aura {
 		return after
 	}
-	if day := now.UTC().Format(time.DateOnly); after.AuraDay != day {
+	if day := now.In(EventZone).Format(time.DateOnly); after.AuraDay != day {
 		after.AuraDay, after.AuraRaised, after.AuraLowered = day, 0, 0
 	}
 	move := int(after.Aura - before.Aura)

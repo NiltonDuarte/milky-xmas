@@ -87,7 +87,8 @@ func TestAuraMovesAtMostTheDailyLimit(t *testing.T) {
 	move(-10, now, 5) // Each direction has its own limit.
 	move(-10, now, 0)
 	move(-10, now, 0)
-	tomorrow := now.Add(12 * time.Hour) // 00:00 UTC.
+	tomorrow := now.Add(17 * time.Hour) // 05:00 UTC, midnight EST.
+	move(10, now.Add(16*time.Hour), 0)  // 04:00 UTC is still the same EST day.
 	move(10, tomorrow, 10)
 	move(10, tomorrow, 15)
 	rules.DailyLimit = 0

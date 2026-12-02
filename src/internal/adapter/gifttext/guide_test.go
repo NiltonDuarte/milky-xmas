@@ -59,3 +59,19 @@ func TestGuideFollowsTuning(t *testing.T) {
 		t.Errorf("a turned off counterattack should not be mentioned:\n%s", text)
 	}
 }
+
+func TestGuideWordsTheEventClockInEST(t *testing.T) {
+	text := ""
+	for _, topic := range []string{"aura", "tree", "advent"} {
+		blocks, _ := Guide(topic, core.DefaultTuning())
+		text += strings.Join(blocks, "\n")
+	}
+	for _, want := range []string{"a day (EST)", "until January 4, 2027 at 20:00 EST", "00:00 EST", "December 24 EST"} {
+		if !strings.Contains(text, want) {
+			t.Errorf("the guide does not say %q:\n%s", want, text)
+		}
+	}
+	if strings.Contains(text, "UTC") {
+		t.Errorf("the guide still names UTC:\n%s", text)
+	}
+}

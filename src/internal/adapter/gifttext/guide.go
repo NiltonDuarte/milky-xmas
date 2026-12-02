@@ -111,7 +111,7 @@ func guideAura(tuning core.Tuning) []string {
 		rules += fmt.Sprintf("-# Sends to the same player count once every %s in each direction.\n", interval(aura.SendCooldown))
 	}
 	if aura.DailyLimit > 0 {
-		rules += fmt.Sprintf("-# It moves at most %d points up and %d down a day (UTC).\n", aura.DailyLimit, aura.DailyLimit)
+		rules += fmt.Sprintf("-# It moves at most %d points up and %d down a day (EST).\n", aura.DailyLimit, aura.DailyLimit)
 	}
 	rules += "-# Watering counts for your aura only from 0 up."
 	return []string{
@@ -198,7 +198,7 @@ func guideTree(tuning core.Tuning) []string {
 	return []string{
 		water,
 		"💧 An extra watering from a Rare gift lets you skip the wait once.",
-		fmt.Sprintf("-# The tree can be watered until %s UTC.", tree.EventEnd.UTC().Format("January 2, 2006 at 15:04")),
+		fmt.Sprintf("-# The tree can be watered until %s EST.", tree.EventEnd.In(core.EventZone).Format("January 2, 2006 at 15:04")),
 	}
 }
 

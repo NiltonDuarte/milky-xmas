@@ -119,7 +119,7 @@ tree:
   water_aura: 1           # pontos de good deeds na aura de quem rega (0 não dá nada)
   decay_interval: 1h      # a árvore perde 1% de água a cada intervalo, mesmo que seja regada
   water_cooldown: 1h      # espera de cada jogador entre regas
-  event_end: 2027-01-05T01:00:00Z   # data e hora UTC do fim do evento: a árvore para de secar e de ser regada
+  event_end: 2027-01-05T01:00:00Z   # data e hora do fim do evento (a hora com Z é UTC; o jogo mostra em EST): a árvore para de secar e de ser regada
 
 # Frases e poemas de Natal nos canais com quotes ligado (/setup channel).
 quotes:
@@ -132,7 +132,7 @@ aura:
   nice_at: 25           # aura a partir da qual a pessoa está na Nice list
   naughty_at: -25       # aura a partir da qual (para baixo) está na Naughty list
   send_cooldown: 24h    # a aura só conta um envio por pessoa neste prazo, em cada direção (0s conta todos)
-  daily_limit: 15       # quanto a aura sobe e quanto desce, no máximo, por dia (vira às 00:00 UTC; 0 = sem limite)
+  daily_limit: 15       # quanto a aura sobe e quanto desce, no máximo, por dia (vira à meia-noite EST; 0 = sem limite)
   daily_coal: 1         # Coal que o /daily claim dá a quem tem aura 0 ou menor
   nice:                 # além do bônus de raridade no Random Active Drop
     daily_extra_gifts: 1            # gifts a mais no /daily claim
