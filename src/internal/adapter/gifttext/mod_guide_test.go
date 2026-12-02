@@ -58,10 +58,16 @@ func TestModGuideFollowsTuning(t *testing.T) {
 	}
 }
 
-func TestModGuideListsTheKnownIssues(t *testing.T) {
-	issues, ok := ModGuide("issues", core.DefaultTuning())
-	text := strings.Join(issues, "\n")
-	if !ok || !strings.Contains(text, "Discord phone app") || !strings.Contains(text, "limitation of Discord") {
-		t.Fatalf("known issues = %q, %v", text, ok)
+func TestBothGuidesShowTheUpdatesAndKnownIssues(t *testing.T) {
+	player, ok := Guide(UpdatesTopic, core.DefaultTuning())
+	moderator, modOK := ModGuide(UpdatesTopic, core.DefaultTuning())
+	text := strings.Join(player, "\n")
+	if !ok || !modOK || text != strings.Join(moderator, "\n") {
+		t.Fatalf("the guides differ: %q, %v / %q, %v", text, ok, moderator, modOK)
+	}
+	for _, want := range []string{"Updates & Known issues", "December 2", "Discord phone app", "Discord limitation"} {
+		if !strings.Contains(text, want) {
+			t.Errorf("updates do not say %q:\n%s", want, text)
+		}
 	}
 }

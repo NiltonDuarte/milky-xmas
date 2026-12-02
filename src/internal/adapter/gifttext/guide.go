@@ -24,6 +24,7 @@ var GuideTopics = []StatsChoice{
 	{Value: "tree", Label: "Christmas tree", Emoji: "🌲"},
 	{Value: "advent", Label: "Advent calendar", Emoji: "📅"},
 	{Value: "more", Label: "Stats and more", Emoji: "📊"},
+	{Value: UpdatesTopic, Label: "Updates & Known issues", Emoji: "📰"},
 }
 
 // Guide explains one topic of the event with the numbers in use. It reports false for an unknown
@@ -48,6 +49,8 @@ func Guide(topic string, tuning core.Tuning) ([]string, bool) {
 		return guideAdvent(tuning), true
 	case "more":
 		return guideMore(), true
+	case UpdatesTopic:
+		return updatesAndIssues(), true
 	}
 	return nil, false
 }
