@@ -92,7 +92,7 @@ In the local chat, give yourself Snowballs first (they come from the Grinch figh
 
 ## Advent calendar
 
-Use `/advent calendar` to see your calendar: the calendar picture and 24 numbered buttons. Each player sees the buttons in their own order, and behind each door each player finds a different toy. Click a number to get its surprise, with a picture, in a private message. A door can be opened from midnight UTC on its December date until December 24 ends UTC; a missed door can be opened later in that time. An opened door turns green and can be clicked again to read its surprise. Doors that are not available are disabled.
+Use `/advent calendar` to see your calendar: the calendar picture and 24 numbered buttons. Each player sees the buttons in their own order, and behind each door each player finds a different toy. Click a number to get its surprise, with a picture, in a private message. A door can be opened from midnight EST (UTC-5) on its December date until December 24 ends in EST; a missed door can be opened later in that time. An opened door turns green and can be clicked again to read its surprise. Doors that are not available are disabled.
 
 The pictures are `src/internal/adapter/discord/advent/day_01.jpg` to `day_25.jpg`. `day_01.jpg` has no ticks and `day_N+1.jpg` has days 1 to N ticked. The picture follows the highest door the player opened, so it changes when they click a new door. Replace the files and rebuild the bot.
 

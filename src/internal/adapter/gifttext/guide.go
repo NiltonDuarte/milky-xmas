@@ -205,7 +205,7 @@ func guideTree(tuning core.Tuning) []string {
 func guideAdvent() []string {
 	return []string{
 		fmt.Sprintf("## 📅 Advent calendar\n**`/advent calendar`** shows your %d doors, in an order that is only yours.", core.AdventDays),
-		"A door unlocks each day from December 1, at 00:00 UTC. Missed days can still be opened until the end of December 24 UTC.",
+		"A door unlocks each day from December 1, at 00:00 EST. Missed days can still be opened until the end of December 24 EST.",
 	}
 }
 

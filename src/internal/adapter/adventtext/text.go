@@ -23,9 +23,9 @@ func Opening(day int, opening app.AdventOpening) string {
 	case core.DoorInvalid:
 		return "Choose an Advent door from 1 to 24."
 	case core.DoorLocked:
-		return fmt.Sprintf("Door %d unlocks on December %d at 00:00 UTC.", day, day)
+		return fmt.Sprintf("Door %d unlocks on December %d at 00:00 EST.", day, day)
 	case core.DoorExpired:
-		return "This Advent calendar closed at the end of December 24 UTC."
+		return "This Advent calendar closed at the end of December 24 EST."
 	case core.DoorOpened:
 		gift, ok := GiftFor(opening.Item)
 		if !ok {
@@ -39,5 +39,5 @@ func Opening(day int, opening app.AdventOpening) string {
 
 // Header is the line above the Advent buttons.
 func Header(calendar core.AdventCalendar) string {
-	return fmt.Sprintf("🎄 Advent %d · December 1–24 UTC", calendar.Year)
+	return fmt.Sprintf("🎄 Advent %d · December 1–24 EST", calendar.Year)
 }

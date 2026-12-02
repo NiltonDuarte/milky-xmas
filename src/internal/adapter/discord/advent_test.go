@@ -127,7 +127,7 @@ func TestAdventViewAndButtons(t *testing.T) {
 	}
 
 	view()
-	if len(edits) != 1 || edits[0].text != "🎄 Advent 2026 · December 1–24 UTC" {
+	if len(edits) != 1 || edits[0].text != "🎄 Advent 2026 · December 1–24 EST" {
 		t.Fatalf("view = %+v", edits)
 	}
 	rows, order, styles, disabled := state(edits[0])

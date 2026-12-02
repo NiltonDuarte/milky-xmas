@@ -11,11 +11,11 @@ func TestAdventStatus(t *testing.T) {
 		day  int
 		want DoorStatus
 	}{
-		{"2026-11-30T23:59:59Z", 1, DoorLocked},
-		{"2026-12-01T00:00:00Z", 1, DoorAvailable},
+		{"2026-12-01T04:59:59Z", 1, DoorLocked},
+		{"2026-12-01T05:00:00Z", 1, DoorAvailable},
 		{"2026-12-04T01:00:00+02:00", 4, DoorLocked},
-		{"2026-12-24T23:59:59.999999999Z", 1, DoorAvailable},
-		{"2026-12-25T00:00:00Z", 24, DoorExpired},
+		{"2026-12-25T04:59:59.999999999Z", 1, DoorAvailable},
+		{"2026-12-25T05:00:00Z", 24, DoorExpired},
 		{"2027-12-01T00:00:00Z", 25, DoorInvalid},
 	} {
 		now, err := time.Parse(time.RFC3339Nano, step.when)
@@ -27,7 +27,7 @@ func TestAdventStatus(t *testing.T) {
 		}
 	}
 	order := AdventOrder("player")
-	view := AdventView(time.Date(2026, 12, 4, 0, 0, 0, 0, time.UTC), 1, order)
+	view := AdventView(time.Date(2026, 12, 4, 12, 0, 0, 0, time.UTC), 1, order)
 	if view.Year != 2026 || view.Order != order || view.Doors[0] != DoorOpened ||
 		view.Doors[1] != DoorAvailable || view.Doors[3] != DoorAvailable || view.Doors[4] != DoorLocked {
 		t.Errorf("calendar = %+v", view)
@@ -45,7 +45,8 @@ func TestAdventTestWindow(t *testing.T) {
 		{time.Date(2026, 11, 24, 0, 0, 0, 0, time.UTC), true, DoorAvailable, 1},
 		{time.Date(2026, 11, 29, 23, 59, 0, 0, time.UTC), true, DoorAvailable, 1},
 		{time.Date(2026, 11, 30, 0, 0, 0, 0, time.UTC), false, DoorLocked, 2026},
-		{time.Date(2026, 12, 1, 0, 0, 0, 0, time.UTC), false, DoorAvailable, 2026},
+		{time.Date(2026, 12, 1, 4, 59, 0, 0, time.UTC), false, DoorLocked, 2026},
+		{time.Date(2026, 12, 1, 5, 0, 0, 0, time.UTC), false, DoorAvailable, 2026},
 	} {
 		if got := AdventTestWindow(tt.at); got != tt.window {
 			t.Errorf("window at %s = %v, want %v", tt.at, got, tt.window)
@@ -106,5 +107,25 @@ func TestAdventPictureFollowsTheOpenedDoors(t *testing.T) {
 		if got := AdventView(now, tt.opened, AdventOrder("player")).Picture; got != tt.want {
 			t.Errorf("%s: picture = %d, want %d", tt.name, got, tt.want)
 		}
+	}
+}
+
+func TestAdventDoorsFollowEasternStandardTime(t *testing.T) {
+	for _, tt := range []struct {
+		at     time.Time
+		day    int
+		status DoorStatus
+	}{
+		{time.Date(2026, 12, 4, 4, 59, 0, 0, time.UTC), 4, DoorLocked},     // 23:59 on December 3 in EST
+		{time.Date(2026, 12, 4, 5, 0, 0, 0, time.UTC), 4, DoorAvailable},   // midnight on December 4 in EST
+		{time.Date(2026, 12, 25, 4, 59, 0, 0, time.UTC), 3, DoorAvailable}, // still December 24 in EST
+		{time.Date(2026, 12, 25, 5, 0, 0, 0, time.UTC), 3, DoorExpired},    // December 25 begins in EST
+	} {
+		if got := AdventStatus(tt.at, tt.day, false); got != tt.status {
+			t.Errorf("door %d at %s = %s, want %s", tt.day, tt.at, got, tt.status)
+		}
+	}
+	if got := AdventYearKey(time.Date(2027, 1, 1, 4, 0, 0, 0, time.UTC)); got != 2026 {
+		t.Errorf("year key at 23:00 on December 31 in EST = %d, want 2026", got)
 	}
 }

@@ -246,8 +246,8 @@ func modWorld(tuning core.Tuning) []string {
 			"and is refused at %d%%. It is alive from %d%%. It stops on %s UTC.",
 			tree.StartLevel, interval(tree.DecayInterval), tree.WaterPoints, interval(tree.WaterCooldown), core.TreeMaxLevel, core.TreeFullLevel,
 			tree.EventEnd.UTC().Format("January 2, 2006 at 15:04")),
-		fmt.Sprintf("### 📅 Advent calendar\n%d doors, shuffled for each player. One unlocks each day from December 1 at 00:00 UTC; "+
-			"missed ones stay open until the end of December 24 UTC.", core.AdventDays),
+		fmt.Sprintf("### 📅 Advent calendar\n%d doors, shuffled for each player. One unlocks each day from December 1 at 00:00 EST; "+
+			"missed ones stay open until the end of December 24 EST.", core.AdventDays),
 		"### ❄️ Snowballs\n`/throw snowball` moves one to the other player and posts in the channel. " +
 			"A normal one changes no aura; a 🟡 is a bad deed.",
 		fmt.Sprintf("### 💬 Quotes\nIn channels with quotes on: one after %d player messages, at most one every %s per channel. "+

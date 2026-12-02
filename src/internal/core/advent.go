@@ -10,6 +10,10 @@ import (
 
 const AdventDays = 24
 
+// AdventZone is the clock of the Advent calendar: Eastern Standard Time, UTC-5 all year. A door
+// opens at midnight there, and the last day ends at midnight there.
+var AdventZone = time.FixedZone("EST", -5*60*60)
+
 // AdventPictures is the number of calendar pictures: the closed calendar and one for each door.
 const AdventPictures = 25
 
@@ -67,7 +71,7 @@ func AdventYearKey(now time.Time) int {
 	if AdventTestWindow(now) {
 		return 1
 	}
-	return now.UTC().Year()
+	return now.In(AdventZone).Year()
 }
 
 func AdventStatus(now time.Time, day int, opened bool) DoorStatus {
@@ -80,7 +84,7 @@ func AdventStatus(now time.Time, day int, opened bool) DoorStatus {
 	if AdventTestWindow(now) {
 		return DoorAvailable
 	}
-	date := now.UTC()
+	date := now.In(AdventZone)
 	if date.Month() < time.December || day > date.Day() {
 		return DoorLocked
 	}
@@ -97,7 +101,7 @@ func AdventPicture(opened uint32) int {
 }
 
 func AdventView(now time.Time, opened uint32, order [AdventDays]int) AdventCalendar {
-	calendar := AdventCalendar{Year: now.UTC().Year(), Order: order, Picture: AdventPicture(opened)}
+	calendar := AdventCalendar{Year: now.In(AdventZone).Year(), Order: order, Picture: AdventPicture(opened)}
 	for i := range calendar.Doors {
 		calendar.Doors[i] = AdventStatus(now, i+1, opened&(1<<i) != 0)
 	}
