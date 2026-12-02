@@ -3,6 +3,7 @@ package core
 import "math"
 
 type GrinchReward struct {
+	NormalGifts     int64 // Normal gifts from a 🎁 pick in the final attack.
 	Snowballs       int64
 	Coal            int64
 	YellowSnowballs int64
@@ -27,6 +28,7 @@ func (inventory Inventory) AddGrinchReward(reward GrinchReward) Inventory {
 	if reward.UsedShield {
 		inventory.Shields = 0
 	}
+	inventory.Normal += min(reward.NormalGifts, math.MaxInt64-inventory.Normal)
 	inventory.Snowballs += min(reward.Snowballs, math.MaxInt64-inventory.Snowballs)
 	inventory.Coal += min(reward.Coal, math.MaxInt64-inventory.Coal)
 	inventory.YellowSnowballs += min(reward.YellowSnowballs, math.MaxInt64-inventory.YellowSnowballs)

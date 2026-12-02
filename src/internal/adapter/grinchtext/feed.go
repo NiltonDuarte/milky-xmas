@@ -149,7 +149,7 @@ func BossLines(feed []core.GrinchEvent, mention func(string) string, limit int) 
 			lines = append(lines, "👽 “Back already?!”", line)
 		case core.EventGift:
 			lines = append(lines, fmt.Sprintf("🎁 “%s”", pick(linesGift, event.Roll)),
-				fmt.Sprintf("↳ %s took back %s", mention(event.Member), count(event.Amount, "gift point")))
+				fmt.Sprintf("↳ %s took back %s", mention(event.Member), core.NormalGiftCount(event.Amount)))
 		case core.EventSnowball:
 			lines = append(lines, fmt.Sprintf("❄️ “%s”", pick(linesSnowball, event.Roll)),
 				fmt.Sprintf("↳ %s took back %s", mention(event.Member), count(event.Amount, "Snowball")))

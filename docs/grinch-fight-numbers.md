@@ -67,7 +67,7 @@ O anúncio tem um botão **Start**. O primeiro clique começa a contagem regress
 ### Fase 4: Ataque final (⚔️ / 🎁 / ❄️)
 - Uma linha de 5 botões: 4 casas que são ⚔️ ou 🎁 (sorteadas a cada clique, sempre com pelo menos um de cada) e um botão ❄️, que começa no fim da linha e muda de lugar a cada clique.
 - **⚔️:** tira `5 ÷ acertos necessários` % de HP do boss (**0,34** com 1 jogador, **0,21** com 3) e dá **2 pontos** ao jogador (`hit_score`). Os pontos ficam guardados por jogador para uso futuro e **não aparecem no ranking de dano**, que mostra só o dano causado. **Só o ataque final dá pontos**: snowball, defesa e ataque não dão.
-- **🎁:** não tira HP. Dá **1 a 5 pontos de presente** (sorteio uniforme, `gift_points.min` e `max`) ao jogador.
+- **🎁:** não tira HP. Põe **1 presente Normal** no estoque do jogador (sorteio uniforme entre `gift_points.min` e `max`, hoje 1 e 1).
 - **❄️:** não tira HP. Dá **1 Snowball** no inventário do jogador na hora (`snowballs_reward`).
 - Quando o boss chega a 0%, é a **vitória**.
 
@@ -144,7 +144,7 @@ Arquivo: [`tuning.yaml`](../tuning.yaml), apontado por `MILKY_TUNING_CONFIG` (Di
 | HP do boss ao fim do ataque | `grinch.attack.boss_hp_after` | `5` |
 | Dano do ⚔️ final, só com `grinch.hits` zerado | `grinch.final_attack.hit_damage` | `0.84` |
 | Pontos do ⚔️ final (guardados) | `grinch.final_attack.hit_score` | `2` |
-| Pontos de presente do 🎁 | `grinch.final_attack.gift_points.min` e `max` | `1` e `5` |
+| Presentes Normais do 🎁 | `grinch.final_attack.gift_points.min` e `max` | `1` e `1` |
 | Snowballs do ❄️ final | `grinch.final_attack.snowballs_reward` | `1` |
 | Coal por inscrito na fuga ou derrota | `grinch.loss_rewards.coal` | `1` |
 | Yellow Snowballs por membro do grupo | `grinch.loss_rewards.yellow_snowballs_per_group_member` | `1` |

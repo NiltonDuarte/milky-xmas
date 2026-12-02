@@ -44,7 +44,7 @@ func TestGrinchFeedRecordsWhatPlayersTakeBack(t *testing.T) {
 	rules := testRules
 	fight := Grinch{ID: "f", Phase: GrinchFinalAttack, StartedAt: now, TimedAt: now, HP: 500, FinalRound: 1, FinalBoard: 0b0001,
 		Joined: map[string]bool{"alice": true}, Accepted: map[string]bool{}, DamageDealt: map[string]GrinchDamage{}}
-	move := GrinchMove{Phase: GrinchFinalAttack, Member: "alice", At: now, FinalRound: 1, FinalBoard: 0b0001, GiftPoints: 3, Roll: 11}
+	move := GrinchMove{Phase: GrinchFinalAttack, Member: "alice", At: now, FinalRound: 1, FinalBoard: 0b0001, GiftPoints: 1, Roll: 11}
 
 	move.RequestID, move.Slot = "gift", 0
 	fight.Move(rules, move)
@@ -54,7 +54,7 @@ func TestGrinchFeedRecordsWhatPlayersTakeBack(t *testing.T) {
 	fight.Move(rules, move)
 
 	wantBoss := []GrinchEvent{
-		{Kind: EventGift, Member: "alice", Amount: 3, Roll: 11},
+		{Kind: EventGift, Member: "alice", Amount: 1, Roll: 11},
 		{Kind: EventSnowball, Member: "alice", Amount: int(rules.FinalSnowballReward), Roll: 11},
 	}
 	if !slices.Equal(fight.BossFeed, wantBoss) {

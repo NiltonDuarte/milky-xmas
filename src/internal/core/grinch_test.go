@@ -262,20 +262,20 @@ func TestGrinchFinalGiftRow(t *testing.T) {
 		Joined: map[string]bool{"alice": true}, Accepted: map[string]bool{}, DamageDealt: map[string]GrinchDamage{},
 	}
 	move := GrinchMove{Phase: GrinchFinalAttack, Member: "alice", At: now, FinalRound: 1,
-		RequestID: "gift", Slot: 0, GiftPoints: 5, FinalBoard: 2}
+		RequestID: "gift", Slot: 0, GiftPoints: 1, FinalBoard: 2}
 	fight.Move(testRules, move)
-	if fight.HP != 500 || fight.Gifts["alice"] != 5 || fight.FinalBoard != 2 || fight.FinalRound != 2 {
+	if fight.HP != 500 || fight.Gifts["alice"] != 1 || fight.FinalBoard != 2 || fight.FinalRound != 2 {
 		t.Fatalf("gift state = %+v", fight)
 	}
 	fight.Move(testRules, move)
 	move.RequestID = "stale"
 	fight.Move(testRules, move)
-	if fight.HP != 500 || fight.Gifts["alice"] != 5 {
+	if fight.HP != 500 || fight.Gifts["alice"] != 1 {
 		t.Fatalf("duplicate or stale click changed score: %+v", fight)
 	}
 	move.RequestID, move.FinalRound = "attack", 2
 	fight.Move(testRules, move)
-	if fight.HP != 400 || fight.Leaderboard(testRules)[0].Points != 1 || fight.GiftLeaderboard()[0].Points != 5 {
+	if fight.HP != 400 || fight.Leaderboard(testRules)[0].Points != 1 || fight.GiftLeaderboard()[0].Points != 1 {
 		t.Fatalf("attack state = %+v", fight)
 	}
 }

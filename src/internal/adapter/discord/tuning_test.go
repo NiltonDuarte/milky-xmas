@@ -25,7 +25,7 @@ func TestGrinchMessagesQuoteTheDefaultNumbers(t *testing.T) {
 		{"snowballs", core.Grinch{ID: "f", Phase: core.GrinchSnowballs, StartedAt: start, HP: 9000},
 			"Escapes <t:" + strconv.FormatInt(start.Add(2*time.Minute).Unix(), 10) + ":R>\nThrow snowballs to bring the Grinch down to **75 HP** before time runs out, or he wins. Then the 3-minute timer starts."},
 		{"final", core.Grinch{ID: "f", Phase: core.GrinchFinalAttack, StartedAt: start, TimedAt: start, HP: 500},
-			"⚔️ Attack for 0.34 damage, pick 🎁 for 1–5 gift points, or pick ❄️ for 1 Snowball."},
+			"⚔️ Attack for 0.34 damage, pick 🎁 for 1 Normal gift, or pick ❄️ for 1 Snowball."},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
 			if content, _ := grinchMessage(rules, tt.state); !strings.Contains(content, tt.want) {
@@ -72,7 +72,7 @@ func TestGrinchMessagesQuoteTunedNumbers(t *testing.T) {
 		t.Errorf("snowballs = %q", snowballs)
 	}
 	final, _ := grinchMessage(rules, core.Grinch{ID: "f", Phase: core.GrinchFinalAttack, StartedAt: start, TimedAt: start, HP: 500})
-	if !strings.Contains(final, "⚔️ Attack for 1.5 damage, pick 🎁 for 2–4 gift points, or pick ❄️ for 2 Snowballs.") {
+	if !strings.Contains(final, "⚔️ Attack for 1.5 damage, pick 🎁 for 2–4 Normal gifts, or pick ❄️ for 2 Snowballs.") {
 		t.Errorf("final = %q", final)
 	}
 }

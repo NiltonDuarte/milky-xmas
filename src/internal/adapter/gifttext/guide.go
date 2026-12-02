@@ -157,7 +157,7 @@ func guideGrinch(tuning core.Tuning) []string {
 		"**1. Snowballs**: press ☃️ and bring him down to %s HP within %s\n"+
 		"**2. Defense**: press a 🎄 to hide. A ❄️ hits you\n"+
 		"**3. Attack**: press ☃️, or 🧊 to hit harder\n"+
-		"**4. Final**: ⚔️ attacks, 🎁 gives gift points, ❄️ gives a Snowball\n"+
+		"**4. Final**: ⚔️ attacks, 🎁 puts a Normal gift in your stocking, ❄️ gives a Snowball\n"+
 		"-# After phase 1 he escapes if he is still standing after %s.",
 		core.FormatHundredths(grinch.SnowballsBossHP), span(grinch.SnowballsDuration), span(grinch.FightDuration))
 	health := fmt.Sprintf("### ❤️ Your HP\nYou start with 100%%. A ❄️ in the defense costs %d%% HP.", grinch.DefenseMissHPLoss)

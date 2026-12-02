@@ -18,6 +18,14 @@ func (rules GrinchRules) SnowballEarned() string {
 	return fmt.Sprintf("❄️ You earned %d Snowballs!", rules.FinalSnowballReward)
 }
 
+// NormalGiftCount words a number of Normal gifts: "1 Normal gift", "2 Normal gifts".
+func NormalGiftCount(n int) string {
+	if n == 1 {
+		return "1 Normal gift"
+	}
+	return fmt.Sprintf("%d Normal gifts", n)
+}
+
 // SnowflakeHit is the reply for a missed defense that cost the given share of maximum HP.
 func SnowflakeHit(percent int) string {
 	return fmt.Sprintf("Snowflake! You lost %d%% of your maximum HP.", percent)
@@ -74,31 +82,34 @@ type Grinch struct {
 	StartedAt time.Time
 	// CountdownAt is when the first player pressed Start. Registration closes RegistrationDuration
 	// later. It is zero while nobody has pressed Start.
-	CountdownAt    time.Time
-	TimedAt        time.Time
-	EndedAt        time.Time
-	HP             int
-	Board          uint8
-	FinalBoard     uint8
-	FinalRound     int
-	SnowballLeft   int // How many places left of the row's end the Snowball button sits.
-	Gifts          map[string]int
-	Snowballs      map[string]int // Snowballs each player collected with the final ❄️ button.
-	PlayerFeed     []GrinchEvent  // The latest attacks, for the players' text area.
-	BossFeed       []GrinchEvent  // The latest Grinch lines and what he did, for the boss' text area.
-	Defenses       int
-	DefenseRound   int
-	DefensePlayers int
-	Joined         map[string]bool
-	PlayerDamage   map[string]int
-	DamageDealt    map[string]GrinchDamage
-	Accepted       map[string]bool
-	Perks          map[string]GrinchPerks // Players on a list, as they entered the fight.
-	LastMove       map[string]time.Time   // Each player's last accepted action, for the cooldown.
-	DownAt         time.Time              // When the last player standing fell, if one may still get up.
-	Fallen         []string               // Players out of HP, in the order they fell.
-	Blocked        map[string]int         // Hits each player's shields stopped.
-	Dirty          bool
+	CountdownAt  time.Time
+	TimedAt      time.Time
+	EndedAt      time.Time
+	HP           int
+	Board        uint8
+	FinalBoard   uint8
+	FinalRound   int
+	SnowballLeft int // How many places left of the row's end the Snowball button sits.
+	Gifts        map[string]int
+	// GiftsInStocking says that a 🎁 pick in this fight put Normal gifts in the stocking. Fights
+	// from before kept only points in Gifts.
+	GiftsInStocking bool
+	Snowballs       map[string]int // Snowballs each player collected with the final ❄️ button.
+	PlayerFeed      []GrinchEvent  // The latest attacks, for the players' text area.
+	BossFeed        []GrinchEvent  // The latest Grinch lines and what he did, for the boss' text area.
+	Defenses        int
+	DefenseRound    int
+	DefensePlayers  int
+	Joined          map[string]bool
+	PlayerDamage    map[string]int
+	DamageDealt     map[string]GrinchDamage
+	Accepted        map[string]bool
+	Perks           map[string]GrinchPerks // Players on a list, as they entered the fight.
+	LastMove        map[string]time.Time   // Each player's last accepted action, for the cooldown.
+	DownAt          time.Time              // When the last player standing fell, if one may still get up.
+	Fallen          []string               // Players out of HP, in the order they fell.
+	Blocked         map[string]int         // Hits each player's shields stopped.
+	Dirty           bool
 }
 
 func (g Grinch) Health(rules GrinchRules) float64 {
@@ -538,14 +549,14 @@ func (g *Grinch) move(rules GrinchRules, move GrinchMove) string {
 			reply = rules.SnowballEarned()
 		} else if g.FinalGift(move.Slot) {
 			if move.GiftPoints < rules.GiftPointsMin || move.GiftPoints > rules.GiftPointsMax {
-				return "Could not award gift points."
+				return "Could not award the gift."
 			}
 			if g.Gifts == nil {
 				g.Gifts = make(map[string]int)
 			}
 			g.Gifts[move.Member] += move.GiftPoints
 			g.bossEvent(GrinchEvent{Kind: EventGift, Member: move.Member, Amount: move.GiftPoints, Roll: move.Roll})
-			reply = fmt.Sprintf("🎁 You earned %d gift points!", move.GiftPoints)
+			reply = fmt.Sprintf("🎁 You got %s for your stocking!", NormalGiftCount(move.GiftPoints))
 		} else {
 			applied := min(g.HP, perks.boosted(g.FinalDamage(rules)))
 			g.HP -= applied

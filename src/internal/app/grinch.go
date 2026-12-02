@@ -97,7 +97,7 @@ func (e *GrinchEncounter) Spawn(ctx context.Context, activity time.Time, manual 
 		if (g.Dirty && g.MessageID != "") || !g.CanSpawn(e.rules, now, activity, roll, manual) {
 			return false
 		}
-		*g = core.Grinch{ID: fmt.Sprint(now.UnixNano()), Phase: core.GrinchPending, StartedAt: now, HP: core.GrinchBossHP}
+		*g = core.Grinch{ID: fmt.Sprint(now.UnixNano()), Phase: core.GrinchPending, StartedAt: now, HP: core.GrinchBossHP, GiftsInStocking: true}
 		return true
 	})
 	if err != nil || !reserved {
@@ -178,7 +178,7 @@ func (e *GrinchEncounter) Play(ctx context.Context, id, message string, move cor
 		if move.FinalBoard != 0 && move.FinalBoard == g.FinalBoard {
 			move.FinalBoard = g.FinalBoard%14 + 1 // The row always looks different after a pick.
 		}
-		count, blocked, snowball := len(g.Accepted), g.Blocked[move.Member], g.SnowballSlot()
+		count, blocked, snowball, gifts := len(g.Accepted), g.Blocked[move.Member], g.SnowballSlot(), g.Gifts[move.Member]
 		reply = g.Move(e.rules, move)
 		accepted := len(g.Accepted) != count
 		if accepted && g.Blocked[move.Member] > blocked {
@@ -186,6 +186,9 @@ func (e *GrinchEncounter) Play(ctx context.Context, id, message string, move cor
 		}
 		if accepted && move.Revive != "" {
 			return true, map[string]core.GrinchReward{move.Member: {SpentGift: move.Revive}}
+		}
+		if won := g.Gifts[move.Member] - gifts; accepted && won > 0 {
+			return true, map[string]core.GrinchReward{move.Member: {NormalGifts: int64(won)}}
 		}
 		if accepted && move.Phase == core.GrinchFinalAttack && move.Slot == snowball {
 			return true, map[string]core.GrinchReward{move.Member: {Snowballs: e.rules.FinalSnowballReward}}

@@ -197,8 +197,8 @@ func TestGrinchFightWithChangedTuning(t *testing.T) {
 		t.Fatalf("final attack started at %+v", fight)
 	}
 
-	// The final board starts as 🎁⚔️⚔️⚔️, so slot 0 awards gift points and slots 1-3 hit.
-	if reply := move(GrinchFinalAttack, 0, "b", at); reply != "🎁 You earned 2 gift points!" || fight.Gifts["b"] != 2 {
+	// The final board starts as 🎁⚔️⚔️⚔️, so slot 0 awards Normal gifts and slots 1-3 hit.
+	if reply := move(GrinchFinalAttack, 0, "b", at); reply != "🎁 You got 2 Normal gifts for your stocking!" || fight.Gifts["b"] != 2 {
 		t.Errorf("gift reply = %q, %+v", reply, fight.Gifts)
 	}
 	if reply := move(GrinchFinalAttack, 1, "b", at); reply != "Final attack hit for 5 HP." {

@@ -61,6 +61,7 @@ func TestLocalGrinch(t *testing.T) {
 	}
 	send("/grinch hit 1", "5.00/100% HP\nfinal")
 	pick("🎁", "5.00/100% HP\nfinal")
+	send("/look in-your-stocking", "### 🎁 Gifts\n```\nNormal   1\n") // The 🎁 pick put a Normal gift in the stocking.
 	pick("❄️", "5.00/100% HP\nfinal")
 	pick("❄️", "5.00/100% HP\nfinal")
 	send("/look in-your-stocking", "❄️ Normal   2\n")
@@ -69,7 +70,7 @@ func TestLocalGrinch(t *testing.T) {
 	for range 4 {
 		pick("⚔️", "HP\nfinal")
 	}
-	pick("⚔️", "Damage leaderboard\n1. fixture — 100.00 dmg\n\nGift leaderboard\n1. fixture — 2\n\nSnowball leaderboard\n1. fixture — 2")
+	pick("⚔️", "Damage leaderboard\n1. fixture — 100.00 dmg\n\nGift leaderboard\n1. fixture — 1\n\nSnowball leaderboard\n1. fixture — 2")
 	send("/grinch view", "👽 Grinch · 0.00/100% HP")
 	send("/look in-your-stocking", "❄️ Normal   2\n")
 	send("/look in-your-stocking", "Coal\n```\n0\n")

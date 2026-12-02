@@ -536,7 +536,7 @@ func grinchMessage(rules core.GrinchRules, state core.Grinch) (string, []discord
 			rows = append(rows, discordgo.ActionsRow{Components: columns})
 		}
 	case core.GrinchFinalAttack:
-		content += fmt.Sprintf("\n⚔️ Attack for %s damage, pick 🎁 for %s gift points, or pick ❄️ for %s.",
+		content += fmt.Sprintf("\n⚔️ Attack for %s damage, pick 🎁 for %s, or pick ❄️ for %s.",
 			core.FormatHundredths(state.FinalDamage(rules)), giftPointRange(rules), snowballReward(rules))
 		if state.FinalRound == 0 {
 			rows = []discordgo.MessageComponent{discordgo.ActionsRow{Components: []discordgo.MessageComponent{button(0, "⚔️", "Attack"), button(core.GrinchSnowballSlot, "❄️", "Snowball")}}}
@@ -638,9 +638,9 @@ func timerName(d time.Duration) string {
 
 func giftPointRange(rules core.GrinchRules) string {
 	if rules.GiftPointsMin == rules.GiftPointsMax {
-		return strconv.Itoa(rules.GiftPointsMin)
+		return core.NormalGiftCount(rules.GiftPointsMin)
 	}
-	return fmt.Sprintf("%d–%d", rules.GiftPointsMin, rules.GiftPointsMax)
+	return fmt.Sprintf("%d–%d Normal gifts", rules.GiftPointsMin, rules.GiftPointsMax)
 }
 
 func snowballReward(rules core.GrinchRules) string {
