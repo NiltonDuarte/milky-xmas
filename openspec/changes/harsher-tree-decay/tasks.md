@@ -17,4 +17,4 @@
 - [ ] 3.2 Local chat: `/water` and `/guide tree` with the default tuning, and a tree at 110% read a few hours later with a short `decay_interval`.
 - [ ] 3.3 Discord test server: the `/water` box, the guide topics, and the updates topic.
 - [ ] 3.4 Get a reviewer pass on the diff and resolve blocking findings.
-- [ ] 3.5 Developer approval before deploying to production, between Grinch fights.
+- [x] 3.5 Developer approval before deploying to production, between Grinch fights.

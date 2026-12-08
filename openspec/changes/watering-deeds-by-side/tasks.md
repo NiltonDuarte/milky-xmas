@@ -19,4 +19,4 @@
 - [ ] 3.2 Local chat: water at +10, 0, and −10 (set with gifts and Coal), and check the reply, `/naughty or-nice-list`, and `/stats bad` and `/stats good`.
 - [ ] 3.3 Discord test server: the public watering box with each deed line, and the guide topics.
 - [ ] 3.4 Get a reviewer pass on the diff and resolve blocking findings.
-- [ ] 3.5 Developer approval before deploying to production, between Grinch fights.
+- [x] 3.5 Developer approval before deploying to production, between Grinch fights.
