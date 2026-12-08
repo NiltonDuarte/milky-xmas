@@ -152,7 +152,7 @@ func guideSnowballs(tuning core.Tuning) []string {
 			"🟡 **Yellow snowball**: a bad deed",
 		fmt.Sprintf("### 🧺 Where to get them\n"+
 			"❄️ `/open gift` (Normal or Rare) and the final phase of the Grinch fight\n"+
-			"🟡 Losing to the Grinch, and the daily claim of the Naughty list\n"+
+			"🟡 `/open gift` (Normal), losing to the Grinch, and the daily claim of the Naughty list\n"+
 			"-# When the Grinch wins or escapes, everyone who joined the fight gets %d 🟡 for each player in it.", tuning.Grinch.LossYellowPerGroupMember),
 	}
 }
