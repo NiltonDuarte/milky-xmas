@@ -98,7 +98,6 @@ func wait(d time.Duration) string {
 	return strings.Join(parts, " ")
 }
 
-// every writes an interval for "every ...": "hour" for one hour, "30 minutes" for half of one.
 // treeLoss words how much water the tree loses every period.
 func treeLoss(rules core.TreeRules, period string) string {
 	if rules.DecayPercent == 0 {
@@ -107,6 +106,7 @@ func treeLoss(rules core.TreeRules, period string) string {
 	return fmt.Sprintf("loses %d%% of its water every %s (at least 1%%)", rules.DecayPercent, period)
 }
 
+// every writes an interval for "every ...": "hour" for one hour, "30 minutes" for half of one.
 func every(d time.Duration) string {
 	switch text := wait(d); text {
 	case "1 hour":
