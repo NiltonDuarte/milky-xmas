@@ -46,13 +46,13 @@ func TestGiftTransferAndAuraInChat(t *testing.T) {
 		{"/send gift friend epic -1", http.StatusBadRequest, "Enter a positive whole number of items."},
 		{"/send gift friend epic 1.5", http.StatusBadRequest, "Enter a positive whole number of items."},
 		{"/send gift friend mystery 1", http.StatusBadRequest, "Choose normal, rare, epic, or coal."},
-		{"/send gift friend epic 2", http.StatusOK, "Sent 2 🎁 epic gifts to friend. Your 😇 good deeds are going up."},
+		{"/send gift friend epic 2", http.StatusOK, "Sent 2 🎁 epic gifts to friend. Your 😇 good deeds are going up.\nfriend❕  A secret someone sent you 2 🎁 epic gifts."},
 		{"/send gift friend epic 2", http.StatusBadRequest, "You don't have enough gifts of that rarity."},
 		{"/naughty or-nice-list", http.StatusOK, gifttext.Aura(50)},
 		{"/daily claim", http.StatusOK, "🎅 You already got the gift for today, the next gift 🎁 is in 24 hours."},
 		{"/send gift friend coal 3", http.StatusBadRequest, "You don't have enough Coal."},
 		{"/naughty or-nice-list", http.StatusOK, gifttext.Aura(50)},
-		{"/send gift friend coal 2", http.StatusOK, "Sent 2 🌑 Coal to friend. Your 😈 bad deeds are increasing. Beware!"},
+		{"/send gift friend coal 2", http.StatusOK, "Sent 2 🌑 Coal to friend. Your 😈 bad deeds are increasing. Beware!\nfriend❕  A secret someone sent you 2 🌑 Coal."},
 		{"/naughty or-nice-list", http.StatusOK, gifttext.Aura(40)},
 	} {
 		form := url.Values{"command": {step.command}}

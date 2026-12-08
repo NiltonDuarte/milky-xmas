@@ -4,6 +4,7 @@ import (
 	"context"
 	_ "embed"
 	"strings"
+	"time"
 
 	"github.com/NiltonDuarte/milky-xmas/src/internal/adapter/gifttext"
 	"github.com/NiltonDuarte/milky-xmas/src/internal/app"
@@ -60,6 +61,7 @@ func (b bot) handleSendGift(session *discordgo.Session, interaction *discordgo.I
 	if sub == nil {
 		return
 	}
+	var notice *discordgo.MessageSend
 	respondPrivately(session, interaction, func(ctx context.Context, member app.Member) string {
 		recipient, name, item, quantity := giftOptions(member.ServerID, sub.Options, data.Resolved, "quantity")
 		aura, err := b.service.SendItem(ctx, member, recipient, item, quantity)
@@ -70,8 +72,38 @@ func (b bot) handleSendGift(session *discordgo.Session, interaction *discordgo.I
 			logInteractionError(interaction.ID, "send gift", err)
 			return "Could not send your gifts. Try again."
 		}
+		id := recipient.Member.UserID
+		notice = &discordgo.MessageSend{
+			Content:         gifttext.GiftNotice(item, quantity, "<@"+id+">"),
+			AllowedMentions: &discordgo.MessageAllowedMentions{Parse: []discordgo.AllowedMentionType{}, Users: []string{id}},
+		}
 		return gifttext.Transfer(item, quantity, name, aura)
 	})
+	if notice != nil {
+		b.postGiftNotice(session, interaction, notice)
+	}
+}
+
+// postGiftNotice tells the recipient in the server's gift notice channel, without naming the
+// sender. The items have already moved, so a failure is only logged.
+func (b bot) postGiftNotice(session *discordgo.Session, interaction *discordgo.Interaction, notice *discordgo.MessageSend) {
+	if b.setup == nil {
+		return
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	settings, err := b.setup.Settings(ctx, interaction.GuildID)
+	if err != nil {
+		logInteractionError(interaction.ID, "load the gift notice channel", err)
+		return
+	}
+	channel := settings.GiftNoticeChannel()
+	if channel == "" {
+		return
+	}
+	if _, err := session.ChannelMessageSendComplex(channel, notice, discordgo.WithContext(ctx)); err != nil {
+		logInteractionError(interaction.ID, "post the gift notice", err)
+	}
 }
 
 func (b bot) handleAura(session *discordgo.Session, interaction *discordgo.Interaction, options []*discordgo.ApplicationCommandInteractionDataOption) {

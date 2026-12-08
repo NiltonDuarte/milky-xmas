@@ -25,6 +25,8 @@ type ChannelSettings struct {
 	Boss       bool
 	Introduced bool
 	Quotes     bool
+	// GiftNotices marks the one channel where received gifts are announced.
+	GiftNotices bool
 }
 
 // ChannelChoice is what a moderator selects for a channel.
@@ -33,12 +35,27 @@ type ChannelChoice struct {
 	Boss     bool
 	// Quotes is nil when the moderator did not say, which keeps the current choice.
 	Quotes *bool
+	// GiftNotices is nil when the moderator did not say. Turning it on takes it from any other channel.
+	GiftNotices *bool
 }
 
 type GuildSettings struct {
 	Welcomed bool
 	Channels map[string]ChannelSettings
 }
+
+// GiftNoticeChannel is the channel where received gifts are announced, or empty when none is.
+func (settings GuildSettings) GiftNoticeChannel() string {
+	for id, channel := range settings.Channels {
+		if channel.GiftNotices {
+			return id
+		}
+	}
+	return ""
+}
+
+// unused reports whether nothing about the channel is worth keeping.
+func (channel ChannelSettings) unused() bool { return channel == ChannelSettings{} }
 
 type GuildSettingsStore interface {
 	LoadGuildSettings(context.Context, string) (GuildSettings, error)
@@ -103,7 +120,22 @@ func (setup *GuildSetup) Configure(ctx context.Context, guild, channel string, c
 	if choice.Quotes != nil {
 		selection.Quotes = *choice.Quotes
 	}
-	if !selection.Commands && !selection.Boss && !selection.Quotes && !selection.Introduced {
+	if choice.GiftNotices != nil {
+		selection.GiftNotices = *choice.GiftNotices
+		if selection.GiftNotices {
+			for id, other := range settings.Channels {
+				if id == channel || !other.GiftNotices {
+					continue
+				}
+				if other.GiftNotices = false; other.unused() {
+					delete(settings.Channels, id)
+				} else {
+					settings.Channels[id] = other
+				}
+			}
+		}
+	}
+	if selection.unused() {
 		delete(settings.Channels, channel)
 	} else {
 		settings.Channels[channel] = selection

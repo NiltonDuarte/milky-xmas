@@ -187,4 +187,17 @@ func TestSetupChannels(t *testing.T) {
 	// Leaving quotes out keeps the choice.
 	invoke("402", "setup", mod, set("402", true, false), "commands on · boss off.", true)
 	invoke("402", "setup", mod, view, "Quotes · <#402>", true)
+
+	gifts := func(channel string) []*discordgo.ApplicationCommandInteractionDataOption {
+		options := set(channel, false, false)
+		options[0].Options = append(options[0].Options,
+			&discordgo.ApplicationCommandInteractionDataOption{Name: "gifts", Type: discordgo.ApplicationCommandOptionBoolean, Value: true})
+		return options
+	}
+	invoke("402", "setup", mod, gifts("400"), "commands off · boss off · gifts on.", true)
+	invoke("402", "setup", mod, view, "Gift notices · <#400>", true)
+	// Only one channel holds the notices, and leaving the option out keeps the choice.
+	invoke("402", "setup", mod, gifts("401"), "gifts on.", true)
+	invoke("402", "setup", mod, set("401", true, false), "commands on · boss off.", true)
+	invoke("402", "setup", mod, view, "Gift notices · <#401>", true)
 }

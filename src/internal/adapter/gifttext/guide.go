@@ -74,7 +74,7 @@ func guideGifts(tuning core.Tuning) []string {
 			"**`/look in-your-stocking`**: your gifts, Snowballs, Coal, shield and extra watering.",
 			core.MaxDailyGifts, interval(core.GiftCooldown), odds.Normal, odds.Rare, odds.Epic),
 		fmt.Sprintf("### 📬 `/send gift`\n"+
-			"Send gifts or Coal to another player.\n"+
+			"Send gifts or Coal to another player. They are told in public, but not who sent it.\n"+
 			"Good deeds for each gift: Normal +%d · Rare +%d · Epic +%d\n"+
 			"Bad deeds for each %s Coal: +%d",
 			core.NormalGiftPoints, core.RareGiftPoints, core.EpicGiftPoints, CoalEmoji, core.CoalPoints),

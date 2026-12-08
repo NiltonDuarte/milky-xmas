@@ -22,13 +22,14 @@ func setupCommand() *discordgo.ApplicationCommand {
 		Options: []*discordgo.ApplicationCommandOption{
 			{Type: discordgo.ApplicationCommandOptionSubCommand, Name: "view", Description: "View the configured channels"},
 			{
-				Type: discordgo.ApplicationCommandOptionSubCommand, Name: "channel", Description: "Set a channel's command, boss and quote choices",
+				Type: discordgo.ApplicationCommandOptionSubCommand, Name: "channel", Description: "Set what happens in a channel",
 				Options: []*discordgo.ApplicationCommandOption{
 					{Type: discordgo.ApplicationCommandOptionChannel, Name: "channel", Description: "Discord text channel", Required: true,
 						ChannelTypes: []discordgo.ChannelType{discordgo.ChannelTypeGuildText}},
 					{Type: discordgo.ApplicationCommandOptionBoolean, Name: "commands", Description: "Allow bot commands here", Required: true},
 					{Type: discordgo.ApplicationCommandOptionBoolean, Name: "boss", Description: "Allow Grinch encounters here", Required: true},
 					{Type: discordgo.ApplicationCommandOptionBoolean, Name: "quotes", Description: "Post Christmas quotes here when people chat"},
+					{Type: discordgo.ApplicationCommandOptionBoolean, Name: "gifts", Description: "Announce received gifts here (one channel only)"},
 				},
 			},
 		},
@@ -150,6 +151,9 @@ func (b bot) handleSetup(session *discordgo.Session, interaction *discordgo.Inte
 		if choice.Quotes != nil {
 			reply += " · quotes " + setupToggle(*choice.Quotes)
 		}
+		if choice.GiftNotices != nil {
+			reply += " · gifts " + setupToggle(*choice.GiftNotices)
+		}
 		reply += "."
 		// A failed Discord post may exhaust the reply context. Refresh the saved choices independently.
 		refreshCtx, cancel := context.WithTimeout(b.grinches.ctx, 2*time.Second)
@@ -185,13 +189,17 @@ func setupOptions(options []*discordgo.ApplicationCommandInteractionDataOption) 
 			if quotes, ok := option.Value.(bool); ok {
 				choice.Quotes = &quotes
 			}
+		case option.Name == "gifts" && option.Type == discordgo.ApplicationCommandOptionBoolean:
+			if gifts, ok := option.Value.(bool); ok {
+				choice.GiftNotices = &gifts
+			}
 		}
 	}
 	return channel, choice, channel != "" && commandsSet && bossSet
 }
 
 func channelChoices(settings app.GuildSettings) string {
-	var commands, bosses, quotes []string
+	var commands, bosses, quotes, gifts []string
 	for id, channel := range settings.Channels {
 		if channel.Commands {
 			commands = append(commands, "<#"+id+">")
@@ -202,12 +210,15 @@ func channelChoices(settings app.GuildSettings) string {
 		if channel.Quotes {
 			quotes = append(quotes, "<#"+id+">")
 		}
+		if channel.GiftNotices {
+			gifts = append(gifts, "<#"+id+">")
+		}
 	}
 	var lines, counts []string
 	for _, group := range []struct {
 		name     string
 		channels []string
-	}{{"Commands", commands}, {"Grinch", bosses}, {"Quotes", quotes}} {
+	}{{"Commands", commands}, {"Grinch", bosses}, {"Quotes", quotes}, {"Gift notices", gifts}} {
 		slices.Sort(group.channels)
 		list := strings.Join(group.channels, ", ")
 		if list == "" {

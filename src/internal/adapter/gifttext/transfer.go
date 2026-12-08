@@ -56,6 +56,15 @@ func Transfer(item string, quantity int64, recipient string, aura app.AuraEffect
 	return sent + " " + effect
 }
 
+// GiftNotice tells the recipient what arrived, never who sent it. It takes the recipient's mention
+// or name, which the adapter formats.
+func GiftNotice(item string, quantity int64, recipient string) string {
+	if item == app.CoalItem {
+		return fmt.Sprintf("%s❕  A secret someone sent you %d %s Coal.", recipient, quantity, CoalEmoji)
+	}
+	return fmt.Sprintf("%s❕  A secret someone sent you %d 🎁 %s gift%s.", recipient, quantity, item, plural(quantity))
+}
+
 func TransferRejection(err error) string {
 	switch {
 	case errors.Is(err, app.ErrInvalidRecipient):

@@ -106,6 +106,10 @@ When the bot joins a server, it asks moderators to configure it in the system ch
 
 Select a general channel with commands on and boss off. Select an event channel with boss on. The Christmas introduction, with its elf army button, is turned off for now (`introductionEnabled` in `app/guild_setup.go`); when on, the bot posts it the first time a channel is enabled for the boss. Check that `/help me-milky` works in the general channel and is refused in an unselected channel. Restart the bot and check that `/setup view` still shows the same choices.
 
+## Gift notices
+
+Choose one channel with `/setup channel` and `gifts: True`. After each `/send gift`, the bot tags the recipient there and says what arrived, without naming the sender. Turning it on in another channel moves it. The local chat shows the notice below the confirmation.
+
 ## Christmas quotes
 
 Turn them on with `/setup channel` and `quotes: True` (the other two choices are set as usual; leaving `quotes` out keeps the current one). In those channels the bot posts a Christmas quote or poem after 3 player messages, at most one every 3 hours (the time of the last quote is saved, so a restart keeps the interval); both numbers are in the `quotes` section of `tuning.yaml`. A quiet channel gets nothing, and no quote repeats until all were shown. The texts are in `core/quotes.go` and must stay in the public domain. In the local chat, send `/message hi` until a quote appears.

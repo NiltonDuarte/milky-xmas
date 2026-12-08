@@ -76,6 +76,7 @@ func modSetup() []string {
 		"• **commands**: commands work there, and gift drops can appear\n" +
 			"• **boss**: the Grinch can appear there\n" +
 			"• **quotes** (optional): Christmas quotes are posted there; leaving it out keeps the choice\n" +
+			"• **gifts** (optional): received gifts are announced there; only one channel holds it\n" +
 			"-# Only `/setup` works in a channel with commands off. To use `/grinch summon`, the channel needs commands **and** boss.",
 		"### 🔑 What the bot needs\n" +
 			"• View Channel and Send Messages\n" +
@@ -120,7 +121,7 @@ func modGifts(tuning core.Tuning) []string {
 		fmt.Sprintf("### 📬 `/send gift <player> <item> <n>`\n"+
 			"Normal, Rare, Epic or Coal from your own stocking, to another player (not a bot).\n"+
 			"Aura for each one: Normal +%d · Rare +%d · Epic +%d · Coal -%d\n"+
-			"-# The aura limits are in the Aura topic. The items move even when the aura does not.",
+			"-# The aura limits are in the Aura topic. The items move even when the aura does not. The recipient is tagged in the gift notice channel, without your name.",
 			core.NormalGiftPoints, core.RareGiftPoints, core.EpicGiftPoints, core.CoalPoints),
 		"**`/look in-your-stocking`**: gifts, Snowballs, Coal, shield and extra watering.",
 	}

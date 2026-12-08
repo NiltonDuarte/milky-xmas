@@ -32,7 +32,7 @@ func replyGiftTransfer(w http.ResponseWriter, r *http.Request, service app.Servi
 		return
 	}
 	w.Header().Set("Content-Type", "text/plain; charset=utf-8")
-	io.WriteString(w, gifttext.Transfer(item, quantity, args[1], aura))
+	io.WriteString(w, gifttext.Transfer(item, quantity, args[1], aura)+"\n"+gifttext.GiftNotice(item, quantity, args[1]))
 }
 
 func replyAura(w http.ResponseWriter, r *http.Request, service app.Service, args []string) {
