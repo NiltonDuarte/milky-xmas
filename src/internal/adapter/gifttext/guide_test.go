@@ -123,3 +123,33 @@ func TestWateringDeedTexts(t *testing.T) {
 		t.Errorf("aura topic without a middle zone = %q", text)
 	}
 }
+
+func TestWateringTextsFollowTheTuning(t *testing.T) {
+	tuning := core.DefaultTuning()
+	tuning.Tree.WaterAura = 2
+	if tree := strings.Join(guideTree(tuning), "\n"); !strings.Contains(tree, "moves your aura 2 points further") {
+		t.Errorf("tree topic with water_aura 2 = %q", tree)
+	}
+	tuning.Tree.WaterAura = 0
+	for name, text := range map[string]string{
+		"aura topic": strings.Join(guideAura(tuning), "\n"),
+		"mod guide":  strings.Join(modAura(tuning), "\n"),
+		"tree topic": strings.Join(guideTree(tuning), "\n"),
+	} {
+		if strings.Contains(text, "watering at") || strings.Contains(text, "watering the tree at") ||
+			strings.Contains(text, "does not move your aura") || strings.Contains(text, "moves your aura") {
+			t.Errorf("%s with water_aura 0 still describes watering deeds:\n%s", name, text)
+		}
+	}
+
+	// The /water reply and the guide word the loss interval the same way.
+	tuning = core.DefaultTuning()
+	tuning.Tree.DecayInterval = 20 * time.Second
+	reply := treeText(core.Tree{Level: 50}, tuning.Tree, tuning.Tree.EventEnd.Add(-time.Hour))
+	guide := strings.Join(guideTree(tuning), "\n")
+	for name, text := range map[string]string{"reply": reply, "guide": guide} {
+		if !strings.Contains(text, "loses 3% of its water every 20 seconds") {
+			t.Errorf("%s = %q, want every 20 seconds", name, text)
+		}
+	}
+}

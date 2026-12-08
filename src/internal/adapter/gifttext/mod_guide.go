@@ -147,13 +147,18 @@ func modDrops(tuning core.Tuning) []string {
 
 func modAura(tuning core.Tuning) []string {
 	aura, tree, grinch := tuning.Aura, tuning.Tree, tuning.Grinch
-	waterGood, waterBad := waterSides(aura)
+	up, down, middle := "", "", ""
+	if tree.WaterAura > 0 { // Without it watering moves no aura, so the guide leaves it out.
+		waterGood, waterBad := waterSides(aura)
+		up = fmt.Sprintf(", watering at +%d or more (+%d)", waterGood, tree.WaterAura)
+		down = fmt.Sprintf(", watering at %d or less (-%d)", waterBad, tree.WaterAura)
+		middle = "\n-# " + waterMiddle(aura)
+	}
 	limits := fmt.Sprintf("## 😇 Aura\nGoes from %d to +%d. `/naughty or-nice-list` shows only the player's own.\n"+
-		"**Up:** gifts sent (+%d/+%d/+%d), watering at +%d or more (+%d)\n"+
-		"**Down:** each Coal sent (-%d), each 🟡 thrown (-%d), watering at %d or less (-%d)\n"+
-		"-# %s",
-		core.AuraMin, core.AuraMax, core.NormalGiftPoints, core.RareGiftPoints, core.EpicGiftPoints, waterGood, tree.WaterAura,
-		core.CoalPoints, core.YellowSnowballPoints, waterBad, tree.WaterAura, waterMiddle(aura))
+		"**Up:** gifts sent (+%d/+%d/+%d)%s\n"+
+		"**Down:** each Coal sent (-%d), each 🟡 thrown (-%d)%s%s",
+		core.AuraMin, core.AuraMax, core.NormalGiftPoints, core.RareGiftPoints, core.EpicGiftPoints, up,
+		core.CoalPoints, core.YellowSnowballPoints, down, middle)
 	if aura.SendCooldown > 0 {
 		limits += fmt.Sprintf("\n• Sends to the same player count once every %s in each direction", interval(aura.SendCooldown))
 	}

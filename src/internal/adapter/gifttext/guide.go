@@ -203,7 +203,8 @@ func guideTree(tuning core.Tuning) []string {
 		core.TreeFullLevel, core.TreeMaxLevel, treeLoss(tree, interval(tree.DecayInterval)), tree.WaterPoints, interval(tree.WaterCooldown))
 	if tree.WaterAura > 0 {
 		good, bad := waterSides(tuning.Aura)
-		water += fmt.Sprintf(" It also moves your aura %d point further toward your side, at +%d or more and %d or less.", tree.WaterAura, good, bad)
+		water += fmt.Sprintf(" It also moves your aura %d point%s further toward your side, at +%d or more and %d or less.",
+			tree.WaterAura, plural(int64(tree.WaterAura)), good, bad)
 	}
 	return []string{
 		water,
