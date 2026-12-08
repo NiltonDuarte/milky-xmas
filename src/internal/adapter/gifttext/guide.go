@@ -139,7 +139,7 @@ func guideAura(tuning core.Tuning) []string {
 			aura.Naughty.WaterLessPoints, coalReward(aura.Naughty.LossCoal)),
 		fmt.Sprintf("### ⚖️ Neutral (%d to +%d)\n"+
 			"• `/daily claim` gives 1 gift or %d %s Coal\n"+
-			"• The gift chance is 50%% at 0. It grows toward the Nice list and shrinks toward the Naughty list, where Coal gets likelier\n"+
+			"• The gift chance is 50%% at 0. It grows toward the Nice list and shrinks toward the Naughty list, where Coal is more likely\n"+
 			"• A hit in the fight costs %d%% HP",
 			aura.NaughtyAt+1, aura.NiceAt-1, aura.DailyCoal, CoalEmoji, tuning.Grinch.DefenseMissHPLoss),
 	}
