@@ -43,11 +43,11 @@ func TestStatsCountWhatPlayersDid(t *testing.T) {
 		t.Fatal(err)
 	}
 	want := core.PlayerActivity{RareGiftsSent: 2, CoalSent: 12, SnowballsThrown: 1, YellowThrown: 1}
-	if got := stats.Players["alice"]; got != want || got.BadPoints() != 65 || got.GoodPoints(stats.WaterPoints) != 20 {
+	if got := stats.Players["alice"]; got != want || got.BadPoints(stats.WaterPoints) != 65 || got.GoodPoints(stats.WaterPoints) != 20 {
 		t.Errorf("alice = %+v", got)
 	}
-	if got := stats.Players["bob"]; got != (core.PlayerActivity{Waterings: 1}) {
-		t.Errorf("bob = %+v; receiving must not count", got)
+	if got := stats.Players["bob"]; got != (core.PlayerActivity{Waterings: 1, NeutralWaterings: 1}) {
+		t.Errorf("bob = %+v; receiving must not count, and watering at 0 is no deed", got)
 	}
 	if stats.Fights != (core.FightTotals{Won: 1}) || stats.TreeLevel != 12 {
 		t.Errorf("fights = %+v, tree = %d", stats.Fights, stats.TreeLevel)

@@ -63,6 +63,7 @@ func (service Service) Stats(ctx context.Context, server string, tree *Tree) (co
 	for user, waterings := range current.Waters {
 		activity := stats.Players[user]
 		activity.Waterings = int64(waterings)
+		activity.BadWaterings, activity.NeutralWaterings = int64(current.BadWaters[user]), int64(current.NeutralWaters[user])
 		stats.Players[user] = activity
 	}
 	for _, phase := range results {

@@ -273,7 +273,7 @@ func replyWater(w http.ResponseWriter, r *http.Request, tree *app.Tree) {
 	member := app.Member{ServerID: fixtureServerID, UserID: fixtureUserID}
 	mention := func(userID string) string { return userID }
 	updated, watering, err := tree.Water(r.Context(), member)
-	if err == nil || errors.Is(err, app.ErrGoodDeedNotSaved) {
+	if err == nil || errors.Is(err, app.ErrDeedNotSaved) {
 		io.WriteString(w, gifttext.Watered(member.UserID, watering, updated, tree.Rules(), tree.Now(), mention))
 		return
 	}

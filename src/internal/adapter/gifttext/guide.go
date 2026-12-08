@@ -108,8 +108,8 @@ func guideDrops(tuning core.Tuning) []string {
 func guideAura(tuning core.Tuning) []string {
 	aura, rain := tuning.Aura, tuning.Drops.GiftRain
 	rules := fmt.Sprintf("## 😇 Aura 😈\nYour aura goes from %d (bad deeds) to +%d (good deeds). See it with **`/naughty or-nice-list`**.\n", core.AuraMin, core.AuraMax) +
-		"**Up:** sending gifts, watering the tree\n" +
-		"**Down:** sending Coal, throwing a 🟡 yellow snowball\n"
+		"**Up:** sending gifts" + waterUp(tuning) + "\n" +
+		"**Down:** sending Coal, throwing a 🟡 yellow snowball" + waterDown(tuning) + "\n"
 	if aura.SendCooldown > 0 {
 		rules += fmt.Sprintf("-# Sends to the same player count once every %s in each direction.\n", interval(aura.SendCooldown))
 	}
@@ -117,7 +117,7 @@ func guideAura(tuning core.Tuning) []string {
 		rules += fmt.Sprintf("-# It moves at most %d points up and %d down a day (EST).\n", aura.DailyLimit, aura.DailyLimit)
 	}
 	if tuning.Tree.WaterAura > 0 {
-		rules += fmt.Sprintf("-# Watering the tree gives +%d aura unless you are on the Naughty list.", tuning.Tree.WaterAura)
+		rules += "-# " + waterMiddle(tuning.Aura)
 	}
 	return []string{
 		rules,
@@ -202,7 +202,8 @@ func guideTree(tuning core.Tuning) []string {
 		"**`/water`**: adds %d%% of water, once every %s.",
 		core.TreeFullLevel, core.TreeMaxLevel, treeLoss(tree, interval(tree.DecayInterval)), tree.WaterPoints, interval(tree.WaterCooldown))
 	if tree.WaterAura > 0 {
-		water += fmt.Sprintf(" Unless you are on the Naughty list, it also gives +%d aura.", tree.WaterAura)
+		good, bad := waterSides(tuning.Aura)
+		water += fmt.Sprintf(" It also moves your aura %d point further toward your side, at +%d or more and %d or less.", tree.WaterAura, good, bad)
 	}
 	return []string{
 		water,
@@ -254,4 +255,33 @@ func span(d time.Duration) string {
 		unit += "s"
 	}
 	return fmt.Sprintf("%d %s", count, unit)
+}
+
+// waterSides is the aura from which a watering is a good deed, and the one from which it is a bad deed.
+func waterSides(aura core.AuraRules) (good, bad int) {
+	return aura.WaterNeutral + 1, -aura.WaterNeutral - 1
+}
+
+func waterUp(tuning core.Tuning) string {
+	if tuning.Tree.WaterAura == 0 {
+		return ""
+	}
+	good, _ := waterSides(tuning.Aura)
+	return fmt.Sprintf(", watering the tree at +%d or more", good)
+}
+
+func waterDown(tuning core.Tuning) string {
+	if tuning.Tree.WaterAura == 0 {
+		return ""
+	}
+	_, bad := waterSides(tuning.Aura)
+	return fmt.Sprintf(", watering the tree at %d or less", bad)
+}
+
+// waterMiddle says where watering is no deed.
+func waterMiddle(aura core.AuraRules) string {
+	if aura.WaterNeutral == 0 {
+		return "At 0, watering does not move your aura."
+	}
+	return fmt.Sprintf("From -%d to +%d, watering does not move your aura.", aura.WaterNeutral, aura.WaterNeutral)
 }

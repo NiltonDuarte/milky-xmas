@@ -6,6 +6,7 @@ What changed in the Milky Xmas bot, newest first. Times are EST unless noted.
 
 ### Changed
 
+- **🌟 The spirit grows stronger.** The Christmas spirit has gathered around the tree, and it now feels the heart of whoever waters it. Kind souls feel their kindness bloom with every drop, mischievous ones feel their mischief grow sharper, and those still finding their way just get cold, wet hands.
 - **❄️ The Big Freeze.** A cold front has settled over the Milky Way Galaxy. Frost bites the needles, heavy snow weighs on the branches, and the Grinch has been seen sneaking out at night with a bucket. The fuller the tree, the faster it dries. Keep watering together!
 
 ## December 2, 2026, second update (live)

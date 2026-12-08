@@ -6,6 +6,7 @@ import (
 	"time"
 	"unicode/utf8"
 
+	"github.com/NiltonDuarte/milky-xmas/src/internal/app"
 	"github.com/NiltonDuarte/milky-xmas/src/internal/core"
 )
 
@@ -91,5 +92,34 @@ func TestTreeTextsDescribeTheLoss(t *testing.T) {
 	tuning.Tree.DecayPercent = 0
 	if text := strings.Join(guideTree(tuning), "\n"); !strings.Contains(text, "loses 1% every hour.") {
 		t.Errorf("guide with the old rule = %q, want a fixed 1%%", text)
+	}
+}
+
+func TestWateringDeedTexts(t *testing.T) {
+	tuning := core.DefaultTuning()
+	now := tuning.Tree.EventEnd.Add(-time.Hour)
+	mention := func(user string) string { return user }
+	for deeds, want := range map[int]string{1: "\n😇 Good deeds +1\n", -1: "\n😈 Bad deeds +1\n", 0: ""} {
+		got := Watered("alice", app.Watering{Added: 2, Deeds: deeds}, core.Tree{Level: 12}, tuning.Tree, now, mention)
+		if want == "" && strings.Contains(got, "deeds") || want != "" && !strings.Contains(got, want) {
+			t.Errorf("watering with deeds %d = %q, want %q", deeds, got, want)
+		}
+	}
+	for name, text := range map[string]string{
+		"aura topic": strings.Join(guideAura(tuning), "\n"),
+		"mod guide":  strings.Join(modAura(tuning), "\n"),
+	} {
+		for _, want := range []string{"+4 or more", "-4 or less", "From -3 to +3, watering does not move your aura."} {
+			if !strings.Contains(text, want) {
+				t.Errorf("%s does not say %q:\n%s", name, want, text)
+			}
+		}
+	}
+	if tree := strings.Join(guideTree(tuning), "\n"); !strings.Contains(tree, "moves your aura 1 point further toward your side, at +4 or more and -4 or less") {
+		t.Errorf("tree topic = %q", tree)
+	}
+	tuning.Aura.WaterNeutral = 0
+	if text := strings.Join(guideAura(tuning), "\n"); !strings.Contains(text, "+1 or more") || !strings.Contains(text, "At 0, watering does not move your aura.") {
+		t.Errorf("aura topic without a middle zone = %q", text)
 	}
 }

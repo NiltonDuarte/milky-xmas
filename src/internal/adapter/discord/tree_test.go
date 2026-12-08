@@ -134,7 +134,7 @@ func TestWaterInteraction(t *testing.T) {
 	now := time.Date(2026, 12, 1, 12, 0, 0, 0, time.UTC)
 	b := waterBot(now, core.TreeStartLevel)
 	got := water(t, b, "alice", http.StatusOK)
-	want := "💧 <@alice> watered the tree! +2%\n😇 Good deeds +1\n## 🎄 The Christmas tree\n🟦⬜⬜⬜⬜⬜⬜⬜⬜⬜  **12%** 💧\n🥀 The tree is withered."
+	want := "💧 <@alice> watered the tree! +2%\n## 🎄 The Christmas tree\n🟦⬜⬜⬜⬜⬜⬜⬜⬜⬜  **12%** 💧\n🥀 The tree is withered."
 	if !slices.Equal(got.calls, []string{"ack", "channel", "delete"}) || !strings.HasPrefix(got.channel, want) ||
 		strings.Contains(got.channel, "Top waterers") || got.image != "tree1.jpg" {
 		t.Errorf("watering = %+v", got)

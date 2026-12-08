@@ -38,8 +38,8 @@ func TestListPerksReachDailyWaterAndRain(t *testing.T) {
 		t.Fatalf("naughty water = %d, %+v, %v", got.Level, watering, err)
 	}
 
-	// Watering is a good deed only from zero up, so the naughty player stays on the list.
-	if store.records[nice].Aura != 26 || store.records[naughty].Aura != -25 {
+	// Watering pushes each player further toward their side.
+	if store.records[nice].Aura != 26 || store.records[naughty].Aura != -26 {
 		t.Fatalf("auras after watering = %d, %d", store.records[nice].Aura, store.records[naughty].Aura)
 	}
 

@@ -223,6 +223,7 @@ type document struct {
 		SendCooldown duration `yaml:"send_cooldown"`
 		DailyLimit   whole    `yaml:"daily_limit"`
 		DailyCoal    whole    `yaml:"daily_coal"`
+		WaterNeutral whole    `yaml:"water_neutral"`
 		Nice         struct {
 			DailyExtraGifts        whole `yaml:"daily_extra_gifts"`
 			WaterExtraPoints       whole `yaml:"water_extra_points"`
@@ -292,6 +293,7 @@ func defaultsDocument() document {
 	doc.Quotes.EveryMessages, doc.Quotes.MinInterval = whole(d.Quotes.EveryMessages), duration(d.Quotes.MinInterval)
 	aura := d.Aura
 	doc.Aura.NiceAt, doc.Aura.NaughtyAt, doc.Aura.SendCooldown = whole(aura.NiceAt), whole(aura.NaughtyAt), duration(aura.SendCooldown)
+	doc.Aura.WaterNeutral = whole(aura.WaterNeutral)
 	doc.Aura.Nice.DailyExtraGifts, doc.Aura.Nice.WaterExtraPoints = whole(aura.Nice.DailyExtraGifts), whole(aura.Nice.WaterExtraPoints)
 	doc.Aura.Nice.MissHPLossPercent, doc.Aura.Nice.BossDamageBonusPercent = whole(aura.Nice.MissHPLossPercent), whole(aura.Nice.BossDamageBonusPercent)
 	doc.Aura.Naughty.DailyYellowSnowballs, doc.Aura.Naughty.RainDoublePercent = whole(aura.Naughty.DailyYellowSnowballs), whole(aura.Naughty.RainDoublePercent)
@@ -372,7 +374,7 @@ func (doc document) tuning() (core.Tuning, error) {
 	a := doc.Aura
 	t.Aura = core.AuraRules{
 		NiceAt: int(a.NiceAt), NaughtyAt: int(a.NaughtyAt), SendCooldown: time.Duration(a.SendCooldown),
-		DailyLimit: int(a.DailyLimit), DailyCoal: int(a.DailyCoal),
+		DailyLimit: int(a.DailyLimit), DailyCoal: int(a.DailyCoal), WaterNeutral: int(a.WaterNeutral),
 		Nice: core.NicePerks{
 			DailyExtraGifts: int(a.Nice.DailyExtraGifts), WaterExtraPoints: int(a.Nice.WaterExtraPoints),
 			MissHPLossPercent: int(a.Nice.MissHPLossPercent), BossDamageBonusPercent: int(a.Nice.BossDamageBonusPercent),

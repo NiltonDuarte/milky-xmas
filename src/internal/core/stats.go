@@ -10,6 +10,8 @@ type PlayerActivity struct {
 	NormalGiftsSent, RareGiftsSent, EpicGiftsSent int64
 	CoalSent, SnowballsThrown, YellowThrown       int64
 	DropsClaimed, Waterings                       int64
+	// BadWaterings and NeutralWaterings are the waterings that were a bad deed or no deed.
+	BadWaterings, NeutralWaterings int64
 }
 
 // GiftsSent counts the gifts of every rarity the player sent.
@@ -20,13 +22,14 @@ func (activity PlayerActivity) GiftsSent() int64 {
 // GoodPoints adds up every good deed. Unlike the aura, bad deeds do not lower it and it has no
 // limit. waterPoints is what one watering is worth.
 func (activity PlayerActivity) GoodPoints(waterPoints int) int64 {
+	good := activity.Waterings - activity.BadWaterings - activity.NeutralWaterings
 	return activity.NormalGiftsSent*NormalGiftPoints + activity.RareGiftsSent*RareGiftPoints +
-		activity.EpicGiftsSent*EpicGiftPoints + activity.Waterings*int64(waterPoints)
+		activity.EpicGiftsSent*EpicGiftPoints + good*int64(waterPoints)
 }
 
 // BadPoints adds up every bad deed, in the same way as GoodPoints.
-func (activity PlayerActivity) BadPoints() int64 {
-	return activity.CoalSent*CoalPoints + activity.YellowThrown*YellowSnowballPoints
+func (activity PlayerActivity) BadPoints(waterPoints int) int64 {
+	return activity.CoalSent*CoalPoints + activity.YellowThrown*YellowSnowballPoints + activity.BadWaterings*int64(waterPoints)
 }
 
 // FightTotals counts the Grinch fights that were fought to an end.
@@ -39,7 +42,7 @@ type EventStats struct {
 	Players     map[string]PlayerActivity
 	Fights      FightTotals
 	TreeLevel   int
-	WaterPoints int // The good deed points of one watering.
+	WaterPoints int // The deed points of one watering.
 }
 
 // Total adds up value over every player.

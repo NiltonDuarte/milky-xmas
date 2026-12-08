@@ -28,8 +28,11 @@ type AuraRules struct {
 	// DailyCoal is the Coal the daily claim adds for a player on the Naughty list, and for a neutral
 	// player who draws Coal.
 	DailyCoal int
-	Nice      NicePerks
-	Naughty   NaughtyPerks
+	// WaterNeutral is the middle of the scale where watering is no deed: from -WaterNeutral to
+	// +WaterNeutral.
+	WaterNeutral int
+	Nice         NicePerks
+	Naughty      NaughtyPerks
 }
 
 // NicePerks is what the Nice list gets, besides the boosted Random Active Drop.
@@ -53,7 +56,7 @@ type NaughtyPerks struct {
 // DefaultAuraRules returns the numbers used without a tuning file.
 func DefaultAuraRules() AuraRules {
 	return AuraRules{
-		NiceAt: 25, NaughtyAt: -25, SendCooldown: 24 * time.Hour, DailyLimit: 15, DailyCoal: 1,
+		NiceAt: 25, NaughtyAt: -25, SendCooldown: 24 * time.Hour, DailyLimit: 15, DailyCoal: 1, WaterNeutral: 3,
 		Nice:    NicePerks{DailyExtraGifts: 1, WaterExtraPoints: 1, MissHPLossPercent: 34, BossDamageBonusPercent: 20},
 		Naughty: NaughtyPerks{WaterLessPoints: 1, MissHPLossPercent: 10, DailyYellowSnowballs: 1, RainDoublePercent: 25, RainClaimCooldown: 30 * time.Second},
 	}
@@ -91,9 +94,27 @@ func (rules AuraRules) LimitDaily(before, after GiftRecord, now time.Time) GiftR
 	return after
 }
 
-// WaterCounts reports whether watering is a good deed for the player's aura: everywhere but on the
-// Naughty list, so that watering does not pull anyone out of it.
-func (rules AuraRules) WaterCounts(aura Aura) bool { return int(aura) > rules.NaughtyAt }
+// WaterDeed is what a watering is for the waterer's aura.
+type WaterDeed int
+
+const (
+	GoodWatering    WaterDeed = iota // Moves the aura toward good deeds.
+	NeutralWatering                  // Moves nothing.
+	BadWatering                      // Moves the aura toward bad deeds.
+)
+
+// WaterDeed says what a watering is for a player with the aura: it pushes them further toward their
+// side, and does nothing in the middle of the scale.
+func (rules AuraRules) WaterDeed(aura Aura) WaterDeed {
+	switch {
+	case int(aura) > rules.WaterNeutral:
+		return GoodWatering
+	case int(aura) < -rules.WaterNeutral:
+		return BadWatering
+	default:
+		return NeutralWatering
+	}
+}
 
 // NeutralRolls is the range of a neutral player's daily roll, in tenths of a percent.
 const NeutralRolls = 1000

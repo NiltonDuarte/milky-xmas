@@ -82,6 +82,7 @@ func TestParseRejectsBadFiles(t *testing.T) {
 		{"tree decay interval as a bare number", "tree:\n  decay_interval: 60\n", []string{"duration", "unit"}},
 		{"tree event end that is not a date", "tree:\n  event_end: someday\n", []string{"someday", "date and time"}},
 		{"tree water points out of range", "tree:\n  water_points: 0\n", []string{"tree.water_points"}},
+		{"water neutral above the range", "aura:\n  water_neutral: 50\n", []string{"aura.water_neutral", "between 0 and 49"}},
 		{"tree decay percent above the range", "tree:\n  decay_percent: 101\n", []string{"tree.decay_percent", "between 0 and 100"}},
 		{"tree decay percent below the range", "tree:\n  decay_percent: -1\n", []string{"tree.decay_percent", "between 0 and 100"}},
 		{"several problems", "drops:\n  lifetime: 0s\ngrinch:\n  fight_duration: 0s\n", []string{"drops.lifetime", "grinch.fight_duration"}},
@@ -178,6 +179,18 @@ func TestParseTreeDecayPercent(t *testing.T) {
 		got, err := Parse([]byte(fmt.Sprintf("tree:\n  decay_percent: %d\n", value)))
 		if err != nil || got.Tree.DecayPercent != value {
 			t.Errorf("decay_percent %d = %d, %v", value, got.Tree.DecayPercent, err)
+		}
+	}
+}
+
+func TestParseWaterNeutral(t *testing.T) {
+	if got, err := Parse([]byte("tree:\n  water_points: 2\n")); err != nil || got.Aura.WaterNeutral != 3 {
+		t.Errorf("missing water_neutral = %d, %v, want the default 3", got.Aura.WaterNeutral, err)
+	}
+	for _, value := range []int{0, 49} {
+		got, err := Parse([]byte(fmt.Sprintf("aura:\n  water_neutral: %d\n", value)))
+		if err != nil || got.Aura.WaterNeutral != value {
+			t.Errorf("water_neutral %d = %d, %v", value, got.Aura.WaterNeutral, err)
 		}
 	}
 }

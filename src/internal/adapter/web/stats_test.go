@@ -22,11 +22,13 @@ func TestStatsInChat(t *testing.T) {
 		handler.ServeHTTP(recorder, request)
 		return recorder.Code, recorder.Body.String()
 	}
+	post("/daily claim")
+	post("/send gift friend normal 1") // 5 good deeds, so the watering is one more.
 	post("/water")
 	for command, want := range map[string]string{
 		"/stats":          "Waterings: **1**",
 		"/stats plants":   "🥇 fixture — **1**",
-		"/stats good":     "🥇 fixture — **1**",
+		"/stats good":     "🥇 fixture — **6**",
 		"/stats bad":      "Nobody yet.",
 		"/stats gifters":  "Coal sent",
 		"/stats throwers": "Yellow snowballs",

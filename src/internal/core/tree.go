@@ -91,6 +91,10 @@ type Tree struct {
 	Since     time.Time
 	Waterings map[string]time.Time // Each player's last watering, kept for the cooldown.
 	Waters    map[string]int       // Each player's total waterings.
+	// BadWaters and NeutralWaters count the waterings in Waters that were a bad deed or no deed.
+	// The rest are good deeds, as were all waterings before these counts existed.
+	BadWaters     map[string]int `json:",omitempty"`
+	NeutralWaters map[string]int `json:",omitempty"`
 }
 
 // At returns the tree as it stands at now, after any decay.
@@ -118,8 +122,14 @@ func (t Tree) At(rules TreeRules, now time.Time) Tree {
 	return t
 }
 
-// Water adds a watering by the member and returns the next tree. It does not change the receiver's maps.
+// Water adds a watering by the member that is a good deed. See WaterAs.
 func (t Tree) Water(rules TreeRules, now time.Time, member string) (Tree, error) {
+	return t.WaterAs(rules, now, member, GoodWatering)
+}
+
+// WaterAs adds a watering by the member, counted as deed, and returns the next tree. It does not
+// change the receiver's maps.
+func (t Tree) WaterAs(rules TreeRules, now time.Time, member string, deed WaterDeed) (Tree, error) {
 	next := t.At(rules, now)
 	if rules.EventOver(now) {
 		return next, ErrTreeEventOver
@@ -137,14 +147,25 @@ func (t Tree) Water(rules TreeRules, now time.Time, member string) (Tree, error)
 		}
 	}
 	waterings[member] = now
-	waters := make(map[string]int, len(t.Waters)+1)
-	for other, count := range t.Waters {
-		waters[other] = count
-	}
-	waters[member]++
 	next.Level = min(TreeMaxLevel, next.Level+rules.WaterPoints)
-	next.Waterings, next.Waters = waterings, waters
+	next.Waterings, next.Waters = waterings, countOne(t.Waters, member)
+	switch deed {
+	case BadWatering:
+		next.BadWaters = countOne(t.BadWaters, member)
+	case NeutralWatering:
+		next.NeutralWaters = countOne(t.NeutralWaters, member)
+	}
 	return next, nil
+}
+
+// countOne returns a copy of counts with one more for member.
+func countOne(counts map[string]int, member string) map[string]int {
+	next := make(map[string]int, len(counts)+1)
+	for other, count := range counts {
+		next[other] = count
+	}
+	next[member]++
+	return next
 }
 
 // TreeStage groups the water level: 0 for 0-25%, 1 for 26-50%, 2 for 51-75%, 3 for 76-99%, 4 from 100%.

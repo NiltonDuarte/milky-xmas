@@ -78,26 +78,63 @@ func TestTreeCannotBeWateredAfterTheEvent(t *testing.T) {
 	}
 }
 
-func TestWateringIsAGoodDeed(t *testing.T) {
+func TestWateringFollowsThePlayersSide(t *testing.T) {
 	now := time.Date(2026, 12, 1, 12, 0, 0, 0, time.UTC)
 	players := &giftStoreFixture{records: make(map[Member]core.GiftRecord)}
 	service := Service{gifts: players, tuning: core.DefaultTuning()}
 	tree := service.RewardTree(NewTree(&MemoryTreeStore{}, func() time.Time { return now }))
 	alice := Member{ServerID: "s", UserID: "alice"}
-	if _, did, err := tree.Water(t.Context(), alice); err != nil || did.GoodDeeds != 1 || players.records[alice].Aura != 1 {
-		t.Fatalf("water = %d, %v, aura %d", did.GoodDeeds, err, players.records[alice].Aura)
+	for _, tt := range []struct {
+		name               string
+		aura, deeds, after core.Aura
+		addedWater         int
+	}{
+		{"good side", 4, 1, 5, 2},
+		{"bad side", -4, -1, -5, 2},
+		{"top of the middle", 3, 0, 3, 2},
+		{"bottom of the middle", -3, 0, -3, 2},
+		{"zero", 0, 0, 0, 2},
+		{"Naughty list waters less and sinks", -30, -1, -31, 1},
+		{"Nice list waters more and rises", 30, 1, 31, 3},
+		{"bottom of the scale", core.AuraMin, 0, core.AuraMin, 1},
+		{"top of the scale", core.AuraMax, 0, core.AuraMax, 3},
+	} {
+		now = now.Add(time.Hour)
+		players.records[alice] = core.GiftRecord{Aura: tt.aura}
+		_, did, err := tree.Water(t.Context(), alice)
+		if err != nil || did.Deeds != int(tt.deeds) || did.Added != tt.addedWater || players.records[alice].Aura != tt.after {
+			t.Errorf("%s: water at %d = %+v, %v, aura %d; want deeds %d, +%d%%, aura %d",
+				tt.name, tt.aura, did, err, players.records[alice].Aura, tt.deeds, tt.addedWater, tt.after)
+		}
 	}
-	if _, did, err := tree.Water(t.Context(), alice); !errors.Is(err, core.ErrTreeCooldown) || did.GoodDeeds != 0 || players.records[alice].Aura != 1 {
-		t.Fatalf("refused water = %d, %v, aura %d", did.GoodDeeds, err, players.records[alice].Aura)
+
+	// The daily limit stops the bad deed too.
+	now = now.Add(time.Hour)
+	day := now.In(core.EventZone).Format(time.DateOnly)
+	players.records[alice] = core.GiftRecord{Aura: -10, AuraDay: day, AuraLowered: 15}
+	if _, did, err := tree.Water(t.Context(), alice); err != nil || did.Deeds != 0 || players.records[alice].Aura != -10 {
+		t.Errorf("water at the daily limit = %+v, %v, aura %d", did, err, players.records[alice].Aura)
+	}
+
+	// A refused watering moves nothing.
+	if _, did, err := tree.Water(t.Context(), alice); !errors.Is(err, core.ErrTreeCooldown) || did.Deeds != 0 || players.records[alice].Aura != -10 {
+		t.Errorf("refused water = %+v, %v", did, err)
+	}
+
+	// Without the aura the watering still counts, as no deed.
+	now = now.Add(time.Hour)
+	players.records[alice], players.saveError = core.GiftRecord{Aura: -10}, errors.New("disk full")
+	if got, did, err := tree.Water(t.Context(), alice); !errors.Is(err, ErrDeedNotSaved) || did.Deeds != 0 || got.Waters["alice"] != 11 {
+		t.Errorf("water with a failing aura save = %+v, %+v, %v", got.Waters, did, err)
 	}
 	now = now.Add(time.Hour)
-	players.records[alice] = core.GiftRecord{Aura: core.AuraMax}
-	if _, did, err := tree.Water(t.Context(), alice); err != nil || did.GoodDeeds != 0 || players.records[alice].Aura != core.AuraMax {
-		t.Fatalf("water at the top of the scale = %d, %v", did.GoodDeeds, err)
+	players.saveError, players.loadError = nil, errors.New("disk gone")
+	got, did, err := tree.Water(t.Context(), alice)
+	if !errors.Is(err, ErrDeedNotSaved) || did.Deeds != 0 || got.Waters["alice"] != 12 || got.NeutralWaters["alice"] != 4 {
+		t.Errorf("water with a failing aura load = %+v, %+v, %v", got, did, err)
 	}
-	now = now.Add(time.Hour)
-	players.records[alice], players.saveError = core.GiftRecord{Aura: 20}, errors.New("disk full")
-	if got, did, err := tree.Water(t.Context(), alice); !errors.Is(err, ErrGoodDeedNotSaved) || did.GoodDeeds != 0 || got.Waters["alice"] != 3 {
-		t.Fatalf("water with a failing aura save = %+v, %d, %v", got, did.GoodDeeds, err)
+	// The leaderboards count the side, even where the aura could not move: -4, -30, -50, and twice -10.
+	if got.BadWaters["alice"] != 5 {
+		t.Errorf("bad waterings = %d, want 5", got.BadWaters["alice"])
 	}
 }

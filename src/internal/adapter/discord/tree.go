@@ -61,8 +61,8 @@ func (b bot) handleWater(session *discordgo.Session, interaction *discordgo.Inte
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	tree, watering, err := b.tree.Water(ctx, member)
 	cancel()
-	if errors.Is(err, app.ErrGoodDeedNotSaved) {
-		logInteractionError(interaction.ID, "count the watering as a good deed", err)
+	if errors.Is(err, app.ErrDeedNotSaved) {
+		logInteractionError(interaction.ID, "save the watering's deed", err)
 		err = nil
 	}
 	mention := func(userID string) string { return "<@" + userID + ">" }

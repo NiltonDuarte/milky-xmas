@@ -103,7 +103,7 @@ func Leaderboard(board string, stats core.EventStats, mention func(string) strin
 	}
 	switch board {
 	case "bad":
-		return []string{list("## 😈 Bad eggs\n-# Total bad deeds", "🟥", core.PlayerActivity.BadPoints)}, true
+		return []string{list("## 😈 Bad eggs\n-# Total bad deeds", "🟥", func(a core.PlayerActivity) int64 { return a.BadPoints(stats.WaterPoints) })}, true
 	case "good":
 		return []string{list("## 😇 Good eggs\n-# Total good deeds", "🟩", func(a core.PlayerActivity) int64 { return a.GoodPoints(stats.WaterPoints) })}, true
 	case "throwers":

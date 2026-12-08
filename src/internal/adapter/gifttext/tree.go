@@ -33,7 +33,7 @@ func treeText(tree core.Tree, rules core.TreeRules, now time.Time) string {
 	return text.String()
 }
 
-// WateredBlocks is the message after a successful watering. The good deeds are left out when the
+// WateredBlocks is the message after a successful watering. The deeds are left out when the
 // player's aura did not move.
 func WateredBlocks(member string, watering app.Watering, tree core.Tree, rules core.TreeRules, now time.Time, mention func(string) string) []string {
 	first := fmt.Sprintf("💧 %s watered the tree! +%d%%", mention(member), watering.Added)
@@ -46,8 +46,11 @@ func WateredBlocks(member string, watering app.Watering, tree core.Tree, rules c
 	if watering.Extra {
 		first += "\n🎁 Extra watering used."
 	}
-	if watering.GoodDeeds > 0 {
-		first += fmt.Sprintf("\n😇 Good deeds +%d", watering.GoodDeeds)
+	switch {
+	case watering.Deeds > 0:
+		first += fmt.Sprintf("\n😇 Good deeds +%d", watering.Deeds)
+	case watering.Deeds < 0:
+		first += fmt.Sprintf("\n😈 Bad deeds +%d", -watering.Deeds)
 	}
 	return []string{first, treeText(tree, rules, now)}
 }

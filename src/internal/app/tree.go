@@ -18,21 +18,21 @@ type TreeStore interface {
 	SaveTree(context.Context, string, int64, core.Tree) (bool, error)
 }
 
-// ErrGoodDeedNotSaved reports that a watering counted but the player's aura did not change.
-var ErrGoodDeedNotSaved = errors.New("the watering counted but the good deed was not saved")
+// ErrDeedNotSaved reports that a watering counted but the player's aura did not change.
+var ErrDeedNotSaved = errors.New("the watering counted but its deed was not saved")
 
 // Tree owns the shared Christmas tree use cases.
 type Tree struct {
 	store TreeStore
 	now   func() time.Time
 	rules core.TreeRules
-	// players, when set, holds the aura a watering improves.
+	// players, when set, holds the aura a watering moves.
 	players GiftStore
 	aura    core.AuraRules
 }
 
-// RewardTree returns a tree use case whose waterings count as good deeds on the players this
-// service stores.
+// RewardTree returns a tree use case whose waterings move the aura of the players this service
+// stores.
 func (service Service) RewardTree(tree *Tree) *Tree {
 	copied := *tree
 	copied.players = service.gifts
@@ -66,27 +66,32 @@ func (tree *Tree) View(ctx context.Context, server string) (core.Tree, error) {
 
 // Watering is what one watering did.
 type Watering struct {
-	Added      int // Percent of water added, including ListChange.
-	ListChange int // What the player's list added to or took off the usual water.
-	GoodDeeds  int
+	Added      int  // Percent of water added, including ListChange.
+	ListChange int  // What the player's list added to or took off the usual water.
+	Deeds      int  // How far the aura moved: up for good deeds, down for bad deeds.
 	Extra      bool // A kept extra watering skipped the wait.
 }
 
 // Water adds the member's watering and returns the tree with what the watering did.
-// On a refusal it returns the current tree with the error. With ErrGoodDeedNotSaved the watering
+// On a refusal it returns the current tree with the error. With ErrDeedNotSaved the watering
 // still counted.
 func (tree *Tree) Water(ctx context.Context, member Member) (core.Tree, Watering, error) {
 	if member.ServerID == "" || member.UserID == "" {
 		return core.Tree{}, Watering{}, ErrInvalidRecipient
 	}
-	rules := tree.rules
+	rules, deed := tree.rules, core.GoodWatering // Without players there is no aura to judge.
+	var auraErr error
 	if tree.players != nil {
-		// Without the aura the watering still counts, and the failure shows up in the reward below.
+		// The aura at this moment sets both the water and the deed. Without it the watering still
+		// counts, as no deed, and the failure is reported.
 		if record, err := tree.players.Load(ctx, member); err == nil {
 			rules.WaterPoints = tree.aura.WaterPoints(record.Aura, rules.WaterPoints)
+			deed = tree.aura.WaterDeed(record.Aura)
+		} else {
+			deed, auraErr = core.NeutralWatering, fmt.Errorf("load aura: %w", err)
 		}
 	}
-	next, err := tree.save(ctx, member, rules, false)
+	next, err := tree.save(ctx, member, rules, false, deed)
 	extra := false
 	if errors.Is(err, core.ErrTreeCooldown) {
 		// The extra watering is taken first, so it cannot be used twice, and given back if the
@@ -96,7 +101,7 @@ func (tree *Tree) Water(ctx context.Context, member Member) (core.Tree, Watering
 			return next, Watering{}, takeErr
 		}
 		if took {
-			if next, err = tree.save(ctx, member, rules, true); err != nil {
+			if next, err = tree.save(ctx, member, rules, true, deed); err != nil {
 				if _, back := tree.setExtraWatering(ctx, member, 0, 1); back != nil {
 					err = errors.Join(err, back)
 				}
@@ -108,9 +113,12 @@ func (tree *Tree) Water(ctx context.Context, member Member) (core.Tree, Watering
 		return next, Watering{}, err
 	}
 	watering := Watering{Added: rules.WaterPoints, ListChange: rules.WaterPoints - tree.rules.WaterPoints, Extra: extra}
-	watering.GoodDeeds, err = tree.reward(ctx, member)
+	if auraErr != nil {
+		return next, watering, fmt.Errorf("%w: %w", ErrDeedNotSaved, auraErr)
+	}
+	watering.Deeds, err = tree.reward(ctx, member, deed)
 	if err != nil {
-		return next, watering, fmt.Errorf("%w: %w", ErrGoodDeedNotSaved, err)
+		return next, watering, fmt.Errorf("%w: %w", ErrDeedNotSaved, err)
 	}
 	return next, watering, nil
 }
@@ -142,8 +150,8 @@ func (tree *Tree) setExtraWatering(ctx context.Context, member Member, from, to 
 	return false, ctx.Err()
 }
 
-// save counts the watering on the tree. skipWait forgets the member's last watering.
-func (tree *Tree) save(ctx context.Context, member Member, rules core.TreeRules, skipWait bool) (core.Tree, error) {
+// save counts the watering on the tree as deed. skipWait forgets the member's last watering.
+func (tree *Tree) save(ctx context.Context, member Member, rules core.TreeRules, skipWait bool, deed core.WaterDeed) (core.Tree, error) {
 	now := tree.now().UTC()
 	for ctx.Err() == nil {
 		stored, revision, err := tree.store.LoadTree(ctx, member.ServerID)
@@ -154,7 +162,7 @@ func (tree *Tree) save(ctx context.Context, member Member, rules core.TreeRules,
 			stored.Waterings = maps.Clone(stored.Waterings)
 			delete(stored.Waterings, member.UserID)
 		}
-		next, err := stored.Water(rules, now, member.UserID)
+		next, err := stored.WaterAs(rules, now, member.UserID, deed)
 		if err != nil {
 			return next, err
 		}
@@ -169,21 +177,22 @@ func (tree *Tree) save(ctx context.Context, member Member, rules core.TreeRules,
 	return core.Tree{}, ctx.Err()
 }
 
-// reward moves the member's aura toward good deeds and returns how far it moved.
-func (tree *Tree) reward(ctx context.Context, member Member) (int, error) {
-	if tree.players == nil || tree.rules.WaterAura == 0 {
+// reward moves the member's aura by the watering's deed and returns how far it moved.
+func (tree *Tree) reward(ctx context.Context, member Member, deed core.WaterDeed) (int, error) {
+	points := tree.rules.WaterAura
+	switch {
+	case tree.players == nil || points == 0 || deed == core.NeutralWatering:
 		return 0, nil
+	case deed == core.BadWatering:
+		points = -points
 	}
 	for ctx.Err() == nil {
 		record, err := tree.players.Load(ctx, member)
 		if err != nil {
 			return 0, fmt.Errorf("load aura: %w", err)
 		}
-		if !tree.aura.WaterCounts(record.Aura) {
-			return 0, nil
-		}
 		updated := record
-		updated.Aura = record.Aura.Move(1, tree.rules.WaterAura)
+		updated.Aura = record.Aura.Move(1, points)
 		updated = tree.aura.LimitDaily(record, updated, tree.now())
 		if updated.Aura == record.Aura {
 			return 0, nil

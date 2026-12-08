@@ -12,10 +12,11 @@ import (
 type giftStoreFixture struct {
 	records   map[Member]core.GiftRecord
 	saveError error
+	loadError error
 }
 
 func (store *giftStoreFixture) Load(_ context.Context, member Member) (core.GiftRecord, error) {
-	return store.records[member], nil
+	return store.records[member], store.loadError
 }
 
 func (store *giftStoreFixture) Save(_ context.Context, update GiftUpdate) (bool, error) {

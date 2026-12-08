@@ -35,8 +35,16 @@ func TestAuraListsAndPerks(t *testing.T) {
 	if rules.DailyAmountRoll(0, 9) != 0 || rules.DailyAmountRoll(-24, 9) != 0 || rules.DailyAmountRoll(25, 9) != 9 || rules.DailyAmountRoll(-25, 9) != 9 {
 		t.Error("only a neutral player claims a single gift")
 	}
-	if rules.WaterCounts(-25) || !rules.WaterCounts(-24) || !rules.WaterCounts(50) {
-		t.Error("watering counts everywhere but on the Naughty list")
+	for aura, want := range map[Aura]WaterDeed{50: GoodWatering, 4: GoodWatering, 3: NeutralWatering, 0: NeutralWatering,
+		-3: NeutralWatering, -4: BadWatering, -50: BadWatering} {
+		if got := rules.WaterDeed(aura); got != want {
+			t.Errorf("watering at %d = deed %d, want %d", aura, got, want)
+		}
+	}
+	noMiddle := rules
+	noMiddle.WaterNeutral = 0
+	if noMiddle.WaterDeed(1) != GoodWatering || noMiddle.WaterDeed(0) != NeutralWatering || noMiddle.WaterDeed(-1) != BadWatering {
+		t.Error("without a middle zone, only 0 is no deed")
 	}
 	if !rules.RainDoubles(-25, 24) || rules.RainDoubles(-25, 25) || rules.RainDoubles(0, 0) || rules.RainDoubles(50, 0) {
 		t.Error("only the Naughty list doubles, one time in four")

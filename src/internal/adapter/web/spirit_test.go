@@ -22,8 +22,10 @@ func TestSpiritInChat(t *testing.T) {
 		handler.ServeHTTP(recorder, request)
 		return recorder.Code, recorder.Body.String()
 	}
-	post("/water") // One good deed.
-	if code, body := post("/spirit"); code != http.StatusOK || !strings.Contains(body, "Good deeds: **1**") ||
+	post("/daily claim")
+	post("/send gift friend normal 1") // A normal gift is 5 good deeds, enough for watering to count.
+	post("/water")                     // One more good deed.
+	if code, body := post("/spirit"); code != http.StatusOK || !strings.Contains(body, "Good deeds: **6**") ||
 		!strings.Contains(body, "The good deeds win!") {
 		t.Fatalf("/spirit = %d %q", code, body)
 	}

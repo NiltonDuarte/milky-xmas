@@ -416,6 +416,9 @@ func (tuning Tuning) Validate() error {
 	atLeastZero("aura.send_cooldown", aura.SendCooldown)
 	percent("aura.daily_limit", aura.DailyLimit)
 	atLeast("aura.daily_coal", aura.DailyCoal, 0)
+	if aura.WaterNeutral < 0 || aura.WaterNeutral > int(AuraMax)-1 {
+		bad("aura.water_neutral", "must be between 0 and %d, got %d", AuraMax-1, aura.WaterNeutral)
+	}
 	atLeast("aura.nice.daily_extra_gifts", aura.Nice.DailyExtraGifts, 0)
 	atLeast("aura.nice.water_extra_points", aura.Nice.WaterExtraPoints, 0)
 	percent("aura.nice.miss_hp_loss_percent", aura.Nice.MissHPLossPercent)
