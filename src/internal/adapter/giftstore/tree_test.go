@@ -81,7 +81,7 @@ func TestTreeDecayClockAndReserveSurviveAReload(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for after, want := range map[time.Duration]int{59 * time.Minute: 108, time.Hour: 107} {
+	for after, want := range map[time.Duration]int{59 * time.Minute: 108, time.Hour: 105} {
 		if level := got.At(rules, now.Add(after)).Level; level != want {
 			t.Errorf("level %s after the last loss = %d, want %d", after, level, want)
 		}

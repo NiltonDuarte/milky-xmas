@@ -88,6 +88,7 @@ func TestLocalChatAppliesTunedTree(t *testing.T) {
 	tuning := core.DefaultTuning()
 	tuning.Tree.StartLevel, tuning.Tree.WaterPoints = 20, 5
 	tuning.Tree.DecayInterval, tuning.Tree.WaterCooldown = 30*time.Minute, 0
+	tuning.Tree.DecayPercent = 0
 	send := tunedChat(t, tuning)
 
 	if got := send("/water"); !strings.Contains(got, "+5%") || !strings.Contains(got, "**25%**") ||

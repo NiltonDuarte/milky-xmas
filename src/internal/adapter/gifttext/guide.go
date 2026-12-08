@@ -198,9 +198,9 @@ func guideGrinch(tuning core.Tuning) []string {
 
 func guideTree(tuning core.Tuning) []string {
 	tree := tuning.Tree
-	water := fmt.Sprintf("## 🌲 Christmas tree\nOne tree for the whole server. It is alive from %d%% water, holds up to %d%%, and loses 1%% every %s.\n"+
+	water := fmt.Sprintf("## 🌲 Christmas tree\nOne tree for the whole server. It is alive from %d%% water, holds up to %d%%, and %s.\n"+
 		"**`/water`**: adds %d%% of water, once every %s.",
-		core.TreeFullLevel, core.TreeMaxLevel, interval(tree.DecayInterval), tree.WaterPoints, interval(tree.WaterCooldown))
+		core.TreeFullLevel, core.TreeMaxLevel, treeLoss(tree, interval(tree.DecayInterval)), tree.WaterPoints, interval(tree.WaterCooldown))
 	if tree.WaterAura > 0 {
 		water += fmt.Sprintf(" Unless you are on the Naughty list, it also gives +%d aura.", tree.WaterAura)
 	}

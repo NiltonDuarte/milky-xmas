@@ -23,6 +23,7 @@ const (
 	TreeDecayInterval = time.Hour
 	TreeWaterCooldown = time.Hour
 	TreeWaterAura     = 1
+	TreeDecayPercent  = 3
 )
 
 // TreeEventEnd is when the event ends by default: January 5, 2027 at 01:00 UTC (January 4 at 20:00 EST). The tree stops
@@ -35,8 +36,11 @@ type TreeRules struct {
 	StartLevel int
 	// WaterPoints is the percent of water a watering adds.
 	WaterPoints int
-	// DecayInterval is how long the tree takes to lose one point of water.
+	// DecayInterval is how often the tree loses water.
 	DecayInterval time.Duration
+	// DecayPercent is the share of its water, in percent and rounded down, that the tree loses every
+	// DecayInterval. It loses at least one point, so zero is a fixed loss of one point.
+	DecayPercent int
 	// WaterCooldown is how long a player waits between waterings.
 	WaterCooldown time.Duration
 	// WaterAura is how far a watering moves the player's aura toward good deeds. Zero gives nothing.
@@ -49,8 +53,18 @@ type TreeRules struct {
 func DefaultTreeRules() TreeRules {
 	return TreeRules{
 		StartLevel: TreeStartLevel, WaterPoints: TreeWaterPoints,
-		DecayInterval: TreeDecayInterval, WaterCooldown: TreeWaterCooldown, WaterAura: TreeWaterAura, EventEnd: TreeEventEnd,
+		DecayInterval: TreeDecayInterval, DecayPercent: TreeDecayPercent,
+		WaterCooldown: TreeWaterCooldown, WaterAura: TreeWaterAura, EventEnd: TreeEventEnd,
 	}
+}
+
+// Loss is the water a tree at level loses in one DecayInterval: DecayPercent of it, rounded down,
+// and at least one point. A dry tree loses nothing.
+func (rules TreeRules) Loss(level int) int {
+	if level <= 0 {
+		return 0
+	}
+	return max(1, level*rules.DecayPercent/100)
 }
 
 // EventOver reports whether the event has ended.
@@ -69,7 +83,7 @@ func (e TreeCooldownError) Error() string { return ErrTreeCooldown.Error() }
 func (e TreeCooldownError) Unwrap() error { return ErrTreeCooldown }
 
 // Tree is the server's Christmas tree. The zero value is a tree that has not been touched yet.
-// Its water level falls by one point every DecayInterval, which a watering does not delay, and each
+// Its water level falls by rules.Loss every DecayInterval, which a watering does not delay, and each
 // watering adds WaterPoints.
 type Tree struct {
 	Level int
@@ -89,7 +103,13 @@ func (t Tree) At(rules TreeRules, now time.Time) Tree {
 		return t
 	}
 	if intervals := int(now.Sub(t.Since) / rules.DecayInterval); intervals > 0 {
-		t.Level = max(0, t.Level-intervals)
+		// Each loss depends on the level left by the one before.
+		for range intervals {
+			if t.Level -= rules.Loss(t.Level); t.Level <= 0 {
+				break
+			}
+		}
+		t.Level = max(0, t.Level)
 		t.Since = t.Since.Add(time.Duration(intervals) * rules.DecayInterval)
 		if t.Level == 0 {
 			t.Since = now // A dry tree does not owe water for the time it spent dry.

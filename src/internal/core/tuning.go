@@ -396,6 +396,9 @@ func (tuning Tuning) Validate() error {
 		bad("tree.water_aura", "must be between 0 and %d, got %d", AuraMax, tree.WaterAura)
 	}
 	positive("tree.decay_interval", tree.DecayInterval)
+	if tree.DecayPercent < 0 || tree.DecayPercent > 100 {
+		bad("tree.decay_percent", "must be between 0 and 100, got %d", tree.DecayPercent)
+	}
 	atLeastZero("tree.water_cooldown", tree.WaterCooldown)
 	if tree.EventEnd.IsZero() {
 		bad("tree.event_end", "must be a date and time")

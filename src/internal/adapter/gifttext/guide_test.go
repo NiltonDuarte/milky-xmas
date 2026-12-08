@@ -75,3 +75,21 @@ func TestGuideWordsTheEventClockInEST(t *testing.T) {
 		t.Errorf("the guide still names UTC:\n%s", text)
 	}
 }
+
+func TestTreeTextsDescribeTheLoss(t *testing.T) {
+	tuning := core.DefaultTuning()
+	want := "loses 3% of its water every hour (at least 1%)"
+	for name, text := range map[string]string{
+		"guide":     strings.Join(guideTree(tuning), "\n"),
+		"mod guide": strings.Join(modWorld(tuning), "\n"),
+		"water":     treeText(core.Tree{Level: 50}, tuning.Tree, tuning.Tree.EventEnd.Add(-time.Hour)),
+	} {
+		if !strings.Contains(text, want) {
+			t.Errorf("%s = %q, want %q", name, text, want)
+		}
+	}
+	tuning.Tree.DecayPercent = 0
+	if text := strings.Join(guideTree(tuning), "\n"); !strings.Contains(text, "loses 1% every hour.") {
+		t.Errorf("guide with the old rule = %q, want a fixed 1%%", text)
+	}
+}

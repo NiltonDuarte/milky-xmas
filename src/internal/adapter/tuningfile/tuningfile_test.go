@@ -1,6 +1,7 @@
 package tuningfile
 
 import (
+	"fmt"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -81,6 +82,8 @@ func TestParseRejectsBadFiles(t *testing.T) {
 		{"tree decay interval as a bare number", "tree:\n  decay_interval: 60\n", []string{"duration", "unit"}},
 		{"tree event end that is not a date", "tree:\n  event_end: someday\n", []string{"someday", "date and time"}},
 		{"tree water points out of range", "tree:\n  water_points: 0\n", []string{"tree.water_points"}},
+		{"tree decay percent above the range", "tree:\n  decay_percent: 101\n", []string{"tree.decay_percent", "between 0 and 100"}},
+		{"tree decay percent below the range", "tree:\n  decay_percent: -1\n", []string{"tree.decay_percent", "between 0 and 100"}},
 		{"several problems", "drops:\n  lifetime: 0s\ngrinch:\n  fight_duration: 0s\n", []string{"drops.lifetime", "grinch.fight_duration"}},
 		{"unknown key and bad range together", "bogus: 1\ndrops:\n  lifetime: 0s\n", []string{"bogus", "drops.lifetime"}},
 		{"not a mapping", "- one\n- two\n", []string{"cannot unmarshal"}},
@@ -138,7 +141,7 @@ func TestParseTreeNumbers(t *testing.T) {
 			t.Fatalf("%s: %v", name, err)
 		}
 		want := core.TreeRules{
-			StartLevel: 30, WaterPoints: 4, WaterAura: 2, DecayInterval: 30 * time.Minute, WaterCooldown: 0,
+			StartLevel: 30, WaterPoints: 4, WaterAura: 2, DecayInterval: 30 * time.Minute, DecayPercent: core.TreeDecayPercent, WaterCooldown: 0,
 			EventEnd: time.Date(2026, 12, 25, 21, 30, 0, 0, time.UTC),
 		}
 		if !reflect.DeepEqual(got.Tree, want) {
@@ -167,5 +170,14 @@ func TestParseSnowballsDuration(t *testing.T) {
 	}
 	if _, err := Parse([]byte("grinch:\n  snowballs:\n    duration: 0s\n")); err == nil || !strings.Contains(err.Error(), "grinch.snowballs.duration") {
 		t.Fatalf("zero duration error = %v", err)
+	}
+}
+
+func TestParseTreeDecayPercent(t *testing.T) {
+	for _, value := range []int{0, 7, 100} {
+		got, err := Parse([]byte(fmt.Sprintf("tree:\n  decay_percent: %d\n", value)))
+		if err != nil || got.Tree.DecayPercent != value {
+			t.Errorf("decay_percent %d = %d, %v", value, got.Tree.DecayPercent, err)
+		}
 	}
 }

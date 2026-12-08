@@ -28,7 +28,7 @@ func treeText(tree core.Tree, rules core.TreeRules, now time.Time) string {
 	if rules.EventOver(now) {
 		text.WriteString("\n🎁 The event has ended. This is the tree's final state.")
 	} else {
-		fmt.Fprintf(&text, "\nIt needs 100%% water to stay alive and loses 1%% every %s. Use /water to help.", every(rules.DecayInterval))
+		fmt.Fprintf(&text, "\nIt needs 100%% water to stay alive and %s. Use /water to help.", treeLoss(rules, every(rules.DecayInterval)))
 	}
 	return text.String()
 }
@@ -96,6 +96,14 @@ func wait(d time.Duration) string {
 }
 
 // every writes an interval for "every ...": "hour" for one hour, "30 minutes" for half of one.
+// treeLoss words how much water the tree loses every period.
+func treeLoss(rules core.TreeRules, period string) string {
+	if rules.DecayPercent == 0 {
+		return fmt.Sprintf("loses 1%% every %s", period)
+	}
+	return fmt.Sprintf("loses %d%% of its water every %s (at least 1%%)", rules.DecayPercent, period)
+}
+
 func every(d time.Duration) string {
 	switch text := wait(d); text {
 	case "1 hour":

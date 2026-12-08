@@ -209,6 +209,7 @@ type document struct {
 		WaterPoints   whole     `yaml:"water_points"`
 		WaterAura     whole     `yaml:"water_aura"`
 		DecayInterval duration  `yaml:"decay_interval"`
+		DecayPercent  whole     `yaml:"decay_percent"`
 		WaterCooldown duration  `yaml:"water_cooldown"`
 		EventEnd      timestamp `yaml:"event_end"`
 	} `yaml:"tree"`
@@ -287,7 +288,7 @@ func defaultsDocument() document {
 	doc.Tree.StartLevel, doc.Tree.WaterPoints = whole(tree.StartLevel), whole(tree.WaterPoints)
 	doc.Tree.DecayInterval, doc.Tree.WaterCooldown = duration(tree.DecayInterval), duration(tree.WaterCooldown)
 	doc.Tree.EventEnd = timestamp(tree.EventEnd)
-	doc.Tree.WaterAura = whole(tree.WaterAura)
+	doc.Tree.WaterAura, doc.Tree.DecayPercent = whole(tree.WaterAura), whole(tree.DecayPercent)
 	doc.Quotes.EveryMessages, doc.Quotes.MinInterval = whole(d.Quotes.EveryMessages), duration(d.Quotes.MinInterval)
 	aura := d.Aura
 	doc.Aura.NiceAt, doc.Aura.NaughtyAt, doc.Aura.SendCooldown = whole(aura.NiceAt), whole(aura.NaughtyAt), duration(aura.SendCooldown)
@@ -365,7 +366,7 @@ func (doc document) tuning() (core.Tuning, error) {
 	t.Tree = core.TreeRules{
 		StartLevel: int(doc.Tree.StartLevel), WaterPoints: int(doc.Tree.WaterPoints),
 		DecayInterval: time.Duration(doc.Tree.DecayInterval), WaterCooldown: time.Duration(doc.Tree.WaterCooldown),
-		EventEnd: time.Time(doc.Tree.EventEnd), WaterAura: int(doc.Tree.WaterAura),
+		EventEnd: time.Time(doc.Tree.EventEnd), WaterAura: int(doc.Tree.WaterAura), DecayPercent: int(doc.Tree.DecayPercent),
 	}
 	t.Quotes = core.QuoteRules{EveryMessages: int(doc.Quotes.EveryMessages), MinInterval: time.Duration(doc.Quotes.MinInterval)}
 	a := doc.Aura
