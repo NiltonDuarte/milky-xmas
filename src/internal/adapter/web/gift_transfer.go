@@ -74,15 +74,20 @@ func replyGiveGift(w http.ResponseWriter, r *http.Request, service app.Service, 
 }
 
 func replyOpenGift(w http.ResponseWriter, r *http.Request, service app.Service, args []string) {
-	if len(args) != 2 || args[0] != "gift" {
-		http.Error(w, "Use /open gift <rarity>.", http.StatusBadRequest)
+	if (len(args) != 2 && len(args) != 3) || args[0] != "gift" {
+		http.Error(w, "Use /open gift <rarity> [quantity].", http.StatusBadRequest)
 		return
 	}
 	member := app.Member{ServerID: fixtureServerID, UserID: fixtureUserID}
 	rarity := core.GiftRarity(args[1])
-	opened, err := service.OpenGift(r.Context(), member, rarity)
+	quantity := int64(1)
+	if len(args) == 3 {
+		// A quantity that is not a whole number parses as 0, which is refused.
+		quantity, _ = strconv.ParseInt(args[2], 10, 64)
+	}
+	opened, err := service.OpenGift(r.Context(), member, rarity, quantity)
 	if err != nil {
-		if reply := gifttext.OpenRejection(err); reply != "" {
+		if reply := gifttext.OpenRejection(err, quantity); reply != "" {
 			http.Error(w, reply, http.StatusBadRequest)
 			return
 		}

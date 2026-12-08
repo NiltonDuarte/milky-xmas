@@ -14,6 +14,7 @@ What changed in the Milky Xmas bot, newest first. Times are EST unless noted.
 
 ### Added
 
+- **Open several gifts at once.** `/open gift` takes an optional `quantity` from 1 to 50 and adds up what was found. Asking for more gifts than you have opens none.
 - **Gift notices.** `/send gift` posts a public message that tags the recipient and says how many gifts or Coal arrived, never who sent them. Moderators choose the channel with `/setup channel` and `gifts: True`; until then nothing is posted.
 
 ## December 2, 2026, second update (live)

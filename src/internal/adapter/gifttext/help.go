@@ -22,7 +22,7 @@ func Help(access HelpAccess) string {
 		"/daily claim                    Claim your daily gifts",
 		"/look in-your-stocking          See your gifts and items",
 		"/send gift <player> <item> <n>  Send gifts or Coal",
-		"/open gift <rarity>             Open a gift for a surprise",
+		"/open gift <rarity> <n>         Open gifts for surprises",
 		"/naughty or-nice-list           See your Bad and Good deeds",
 		"/throw snowball <player> <type> Throw a snowball",
 		"/advent calendar                See your Advent doors",

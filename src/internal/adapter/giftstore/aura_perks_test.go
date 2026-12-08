@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"path/filepath"
+	"slices"
 	"testing"
 	"time"
 
@@ -149,7 +150,7 @@ func TestOpenedShieldAndExtraWateringAreUsedOnce(t *testing.T) {
 	}
 	open := func(rarity core.GiftRarity, want core.Surprise) {
 		t.Helper()
-		if got, err := service.OpenGift(t.Context(), alice, rarity); err != nil || got.Surprise != want {
+		if got, err := service.OpenGift(t.Context(), alice, rarity, 1); err != nil || !slices.Equal(got.Surprises, []core.Surprise{want}) {
 			t.Fatalf("open %s = %+v, %v", rarity, got, err)
 		}
 	}

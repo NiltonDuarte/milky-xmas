@@ -1,6 +1,9 @@
 package core
 
-import "math"
+import (
+	"errors"
+	"math"
+)
 
 // Surprise is what comes out of an opened gift.
 type Surprise string
@@ -21,6 +24,11 @@ const (
 	SurpriseSnowballCount = 3 // Snowballs in a rare gift.
 	SurpriseGiftCount     = 2 // Normal gifts in an epic gift.
 )
+
+// MaxOpenedGifts is how many gifts one command opens at most.
+const MaxOpenedGifts = 50
+
+var ErrOpenQuantity = errors.New("open from 1 to 50 gifts")
 
 // surprises are what each rarity can hold, each with the same chance.
 var surprises = map[GiftRarity][]Surprise{
@@ -68,4 +76,27 @@ func OpenGift(record GiftRecord, rarity GiftRarity, roll int) (GiftRecord, Surpr
 		items.Normal += min(SurpriseGiftCount, items.remainingGiftCapacity())
 	}
 	return record, surprise, nil
+}
+
+// OpenGifts opens one gift of the rarity for each roll, one after the other. The record is returned
+// unchanged when it does not hold that many.
+func OpenGifts(record GiftRecord, rarity GiftRarity, rolls []int) (GiftRecord, []Surprise, error) {
+	balance := record.Inventory.balance(rarity)
+	switch {
+	case len(rolls) < 1 || len(rolls) > MaxOpenedGifts:
+		return record, nil, ErrOpenQuantity
+	case balance == nil:
+		return record, nil, ErrGiftRarity
+	case *balance < int64(len(rolls)):
+		return record, nil, ErrInsufficientGift
+	}
+	next, found := record, make([]Surprise, 0, len(rolls))
+	for _, roll := range rolls {
+		opened, surprise, err := OpenGift(next, rarity, roll)
+		if err != nil {
+			return record, nil, err
+		}
+		next, found = opened, append(found, surprise)
+	}
+	return next, found, nil
 }

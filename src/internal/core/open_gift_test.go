@@ -2,6 +2,7 @@ package core
 
 import (
 	"errors"
+	"slices"
 	"testing"
 	"time"
 )
@@ -49,5 +50,28 @@ func TestGrinchShieldBlocksOneHit(t *testing.T) {
 	reply := fight.Move(rules, GrinchMove{Phase: GrinchSnowballs, Member: "alice", RequestID: "1", At: now, CounterRoll: 99, Shield: true})
 	if fight.PlayerDamage["alice"] != 0 || fight.Blocked["alice"] != 1 || reply != "Snowball hit for 1.67 HP. Your shield blocked the Grinch's counterattack." {
 		t.Fatalf("shielded counterattack = %q, damage %d, blocked %d", reply, fight.PlayerDamage["alice"], fight.Blocked["alice"])
+	}
+}
+
+func TestOpenGiftsOpensAllOrNone(t *testing.T) {
+	start := GiftRecord{Inventory: Inventory{Normal: 3, Epic: 2}, Aura: 5}
+	got, found, err := OpenGifts(start, NormalGift, []int{0, 1, 2})
+	want := Inventory{Epic: 2, Snowballs: 1, Coal: 1, YellowSnowballs: 1}
+	if err != nil || got.Inventory != want || got.Aura != 5 || !slices.Equal(found, []Surprise{SurpriseSnowball, SurpriseCoal, SurpriseYellow}) {
+		t.Fatalf("three normal gifts = %q, %+v, %v", found, got, err)
+	}
+	// Only one shield is kept, so the second epic shield becomes gifts.
+	got, found, err = OpenGifts(start, EpicGift, []int{0, 0})
+	if err != nil || got.Inventory != (Inventory{Normal: 5, Shields: 1}) || !slices.Equal(found, []Surprise{SurpriseShield, SurpriseGifts}) {
+		t.Fatalf("two epic gifts = %q, %+v, %v", found, got, err)
+	}
+	for _, tt := range []struct {
+		count int
+		want  error
+	}{{4, ErrInsufficientGift}, {0, ErrOpenQuantity}, {MaxOpenedGifts + 1, ErrOpenQuantity}} {
+		got, _, err := OpenGifts(start, NormalGift, make([]int, tt.count))
+		if !errors.Is(err, tt.want) || got != start {
+			t.Errorf("open %d = %+v, %v", tt.count, got, err)
+		}
 	}
 }

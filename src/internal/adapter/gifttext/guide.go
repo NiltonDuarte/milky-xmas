@@ -79,12 +79,12 @@ func guideGifts(tuning core.Tuning) []string {
 			"Bad deeds for each %s Coal: +%d",
 			core.NormalGiftPoints, core.RareGiftPoints, core.EpicGiftPoints, CoalEmoji, core.CoalPoints),
 		fmt.Sprintf("### 🎀 `/open gift`\n"+
-			"Spend one gift for a surprise.\n"+
+			"Spend gifts for surprises, one each. Set `quantity` to open up to %d at once.\n"+
 			"**Normal**: 1 Snowball, 1 Coal, 1 🟡 Yellow Snowball or a Christmas quote\n"+
 			"**Rare**: %d Snowballs or an extra watering\n"+
 			"**Epic**: a Grinch shield or %d normal gifts\n"+
 			"-# You can keep one shield and one extra watering at a time.",
-			core.SurpriseSnowballCount, core.SurpriseGiftCount),
+			core.MaxOpenedGifts, core.SurpriseSnowballCount, core.SurpriseGiftCount),
 		"-# Keep some gifts: they can bring you or a friend back in a Grinch fight.",
 	}
 }

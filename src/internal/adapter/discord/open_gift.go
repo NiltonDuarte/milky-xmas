@@ -10,11 +10,12 @@ import (
 )
 
 func openCommand() *discordgo.ApplicationCommand {
+	minQuantity := float64(1)
 	return &discordgo.ApplicationCommand{
 		Type: discordgo.ChatApplicationCommand, Name: gifttext.OpenCommand, Description: "Open a gift",
 		Options: []*discordgo.ApplicationCommandOption{
 			{
-				Type: discordgo.ApplicationCommandOptionSubCommand, Name: "gift", Description: "Open one of your gifts for a surprise",
+				Type: discordgo.ApplicationCommandOptionSubCommand, Name: "gift", Description: "Open your gifts for surprises",
 				Options: []*discordgo.ApplicationCommandOption{
 					{
 						Type: discordgo.ApplicationCommandOptionString, Name: "rarity", Description: "Gift rarity", Required: true,
@@ -24,6 +25,8 @@ func openCommand() *discordgo.ApplicationCommand {
 							{Name: "Epic", Value: string(core.EpicGift)},
 						},
 					},
+					{Type: discordgo.ApplicationCommandOptionInteger, Name: "quantity", Description: "How many to open (1 if left out)",
+						MinValue: &minQuantity, MaxValue: core.MaxOpenedGifts},
 				},
 			},
 		},
@@ -37,16 +40,26 @@ func (b bot) handleOpenGift(session *discordgo.Session, interaction *discordgo.I
 		return
 	}
 	var rarity core.GiftRarity
+	quantity := int64(1)
 	for _, option := range sub.Options {
-		if option != nil && option.Name == "rarity" && option.Type == discordgo.ApplicationCommandOptionString {
+		switch {
+		case option == nil:
+		case option.Name == "rarity" && option.Type == discordgo.ApplicationCommandOptionString:
 			value, _ := option.Value.(string)
 			rarity = core.GiftRarity(value)
+		case option.Name == "quantity" && option.Type == discordgo.ApplicationCommandOptionInteger:
+			// DiscordGo decodes numeric options as float64. Anything else is refused as 0.
+			value, ok := option.Value.(float64)
+			quantity = 0
+			if ok && value >= 1 && value <= core.MaxOpenedGifts && value == float64(int64(value)) {
+				quantity = int64(value)
+			}
 		}
 	}
 	respondPrivately(session, interaction, func(ctx context.Context, member app.Member) string {
-		opened, err := b.service.OpenGift(ctx, member, rarity)
+		opened, err := b.service.OpenGift(ctx, member, rarity, quantity)
 		if err != nil {
-			if reply := gifttext.OpenRejection(err); reply != "" {
+			if reply := gifttext.OpenRejection(err, quantity); reply != "" {
 				return reply
 			}
 			logInteractionError(interaction.ID, "open a gift", err)

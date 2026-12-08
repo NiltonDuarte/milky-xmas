@@ -176,7 +176,7 @@ Anyone can run `/stats` to open a private panel. It shows two drop-downs and, be
 
 ## Open a gift
 
-`/open gift <rarity>` spends one of your gifts for a surprise only you see. A normal gift holds a Snowball, a Coal, a Yellow Snowball, or a Christmas quote; a rare one three Snowballs or an extra watering; an epic one a shield or two normal gifts. The shield blocks the Grinch's next hit by itself, and the extra watering lets one `/water` skip the wait. You keep at most one of each, shown in `/look in-your-stocking`. Opening does not change the aura.
+`/open gift <rarity>` spends one of your gifts for a surprise only you see; the optional `quantity` opens up to 50 at once and adds up what was found. A normal gift holds a Snowball, a Coal, a Yellow Snowball, or a Christmas quote; a rare one three Snowballs or an extra watering; an epic one a shield or two normal gifts. The shield blocks the Grinch's next hit by itself, and the extra watering lets one `/water` skip the wait. You keep at most one of each, shown in `/look in-your-stocking`. Opening does not change the aura.
 
 ## Player avatars
 

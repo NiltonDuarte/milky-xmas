@@ -111,13 +111,13 @@ func modGifts(tuning core.Tuning) []string {
 			"Nice list: +%d gift. Naughty list: +%d 🟡 and +%d %s Coal. Neutral (−24 to +24): only 1 gift, or the same Coal instead; the gift chance is 50%% at 0, higher toward the Nice list (+2%% a point) and lower toward the Naughty list (down to 10%%).",
 			interval(core.GiftCooldown), core.MaxDailyGifts, odds.Normal, odds.Rare, odds.Epic,
 			aura.Nice.DailyExtraGifts, aura.Naughty.DailyYellowSnowballs, aura.DailyCoal, CoalEmoji),
-		fmt.Sprintf("### 🎀 `/open gift <rarity>`\n"+
-			"Takes 1 gift. Each surprise of the rarity is equally likely, and the aura does not change.\n"+
+		fmt.Sprintf("### 🎀 `/open gift <rarity> <quantity>`\n"+
+			"Takes 1 gift, or up to %d with `quantity` (all or none). Each surprise of the rarity is equally likely, and the aura does not change.\n"+
 			"**Normal**: 1 Snowball, 1 Coal, 1 🟡 or a quote\n"+
 			"**Rare**: %d Snowballs or an extra watering\n"+
 			"**Epic**: a shield or %d normal gifts\n"+
 			"-# Only one shield and one extra watering are kept: with one already, the other surprise comes.",
-			core.SurpriseSnowballCount, core.SurpriseGiftCount),
+			core.MaxOpenedGifts, core.SurpriseSnowballCount, core.SurpriseGiftCount),
 		fmt.Sprintf("### 📬 `/send gift <player> <item> <n>`\n"+
 			"Normal, Rare, Epic or Coal from your own stocking, to another player (not a bot).\n"+
 			"Aura for each one: Normal +%d · Rare +%d · Epic +%d · Coal -%d\n"+
