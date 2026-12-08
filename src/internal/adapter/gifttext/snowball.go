@@ -8,8 +8,20 @@ import (
 	"github.com/NiltonDuarte/milky-xmas/src/internal/core"
 )
 
-func SnowballThrown(recipient string, kind core.SnowballType) string {
-	return fmt.Sprintf("You have thrown a %s %s at %s. 🥶", SnowballEmoji(kind), snowballName(kind), recipient)
+// SnowballThrown confirms a throw. A yellow snowball is a bad deed, so it also says what it did to
+// the thrower's aura.
+func SnowballThrown(recipient string, kind core.SnowballType, aura app.AuraEffect) string {
+	thrown := fmt.Sprintf("You have thrown a %s %s at %s. 🥶", SnowballEmoji(kind), snowballName(kind), recipient)
+	if kind != core.YellowSnowball {
+		return thrown
+	}
+	switch aura {
+	case app.AuraRepeated:
+		return thrown + " Your aura did not change: it already counted a bad deed on them in the last 24 hours."
+	case app.AuraLimited:
+		return thrown + " Your aura did not change: it already moved as much as it can today."
+	}
+	return thrown + " Your 😈 bad deeds are increasing. Beware!"
 }
 
 // SnowballReceived takes the recipient's mention or name, which the adapter formats.

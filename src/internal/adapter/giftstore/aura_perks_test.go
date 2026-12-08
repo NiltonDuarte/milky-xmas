@@ -138,7 +138,7 @@ func TestOpenedShieldAndExtraWateringAreUsedOnce(t *testing.T) {
 	now := time.Date(2026, 12, 1, 12, 0, 0, 0, time.UTC)
 	roll := 1 // Rare: the extra watering.
 	service := app.NewService(store, func() time.Time { return now }, func(n int) int {
-		if n == 6 {
+		if n == 4 {
 			return roll
 		}
 		return 0

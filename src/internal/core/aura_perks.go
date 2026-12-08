@@ -119,14 +119,14 @@ func (rules AuraRules) WaterDeed(aura Aura) WaterDeed {
 // NeutralRolls is the range of a neutral player's daily roll, in tenths of a percent.
 const NeutralRolls = 1000
 
-// NeutralGiftPercent is the chance that a neutral player's daily claim is a gift rather than Coal:
-// 50% at 0, and 2 points more for each point of aura away from 0, toward either list.
+// NeutralGiftPercent is the chance that a neutral player's daily claim is a gift rather than Coal.
+// It is 50% at 0. Each point of good aura adds 2 points. Toward bad it loses 5 points for every 3,
+// down to 10%, so that Coal for bad deeds gets likelier on the way to the Naughty list.
 func (rules AuraRules) NeutralGiftPercent(aura Aura) int {
-	distance := int(aura)
-	if distance < 0 {
-		distance = -distance
+	if aura < 0 {
+		return max(10, 50+int(aura)*5/3)
 	}
-	return min(100, 50+2*distance)
+	return min(100, 50+2*int(aura))
 }
 
 // DailyAmountRoll is the roll for the number of daily gifts: a neutral player gets one gift.

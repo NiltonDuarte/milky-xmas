@@ -108,12 +108,12 @@ func modGifts(tuning core.Tuning) []string {
 	return []string{
 		fmt.Sprintf("## 🎁 Daily, open and send\n**`/daily claim`**: once every %s, 1 to %d gifts (each amount equally likely), all of one rarity: "+
 			"Normal %d%% · Rare %d%% · Epic %d%%.\n"+
-			"Nice list: +%d gift. Naughty list: +%d 🟡 and +%d %s Coal. Neutral (−24 to +24): only 1 gift, or the same Coal instead; the gift chance is 50%% at 0 plus 2%% per point of aura away from 0.",
+			"Nice list: +%d gift. Naughty list: +%d 🟡 and +%d %s Coal. Neutral (−24 to +24): only 1 gift, or the same Coal instead; the gift chance is 50%% at 0, higher toward the Nice list (+2%% a point) and lower toward the Naughty list (down to 10%%).",
 			interval(core.GiftCooldown), core.MaxDailyGifts, odds.Normal, odds.Rare, odds.Epic,
 			aura.Nice.DailyExtraGifts, aura.Naughty.DailyYellowSnowballs, aura.DailyCoal, CoalEmoji),
 		fmt.Sprintf("### 🎀 `/open gift <rarity>`\n"+
 			"Takes 1 gift. Each surprise of the rarity is equally likely, and the aura does not change.\n"+
-			"**Normal**: 1 Snowball, 1 Coal or a quote\n"+
+			"**Normal**: 1 Snowball, 1 Coal, 1 🟡 or a quote\n"+
 			"**Rare**: %d Snowballs or an extra watering\n"+
 			"**Epic**: a shield or %d normal gifts\n"+
 			"-# Only one shield and one extra watering are kept: with one already, the other surprise comes.",
@@ -177,7 +177,7 @@ func modAura(tuning core.Tuning) []string {
 			span(min(tuning.Drops.GiftRain.ClaimCooldown, aura.Naughty.RainClaimCooldown)), aura.Naughty.MissHPLossPercent,
 			aura.Naughty.WaterLessPoints, coalReward(aura.Naughty.LossCoal)),
 		fmt.Sprintf("### ⚖️ Neutral\nA hit costs %d%% HP, normal damage, %s on a loss.\n"+
-			"-# The daily claim gives 1 gift or %d Coal; the gift chance is 50%% at 0 plus 2%% per point away from 0. A fight uses the aura a player had on entering it.",
+			"-# The daily claim gives 1 gift or %d Coal; the gift chance is 50%% at 0, +2%% a point toward Nice, down to 10%% toward Naughty. A fight uses the aura a player had on entering it.",
 			grinch.DefenseMissHPLoss, coalReward(grinch.LossCoal), aura.DailyCoal),
 	}
 }

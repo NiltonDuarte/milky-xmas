@@ -20,21 +20,21 @@ func TestThrowSnowball(t *testing.T) {
 	for _, target := range []Recipient{
 		{Member: alice}, {Member: bob, IsBot: true}, {Member: Member{ServerID: "another", UserID: "bob"}},
 	} {
-		if _, err := service.ThrowSnowball(t.Context(), alice, target, core.NormalSnowball); !errors.Is(err, ErrInvalidRecipient) {
+		if _, _, err := service.ThrowSnowball(t.Context(), alice, target, core.NormalSnowball); !errors.Is(err, ErrInvalidRecipient) {
 			t.Errorf("invalid recipient %+v = %v", target, err)
 		}
 	}
 	failed := errors.New("disk unavailable")
 	store.saveError = failed
 	bobStart := store.records[bob]
-	if _, err := service.ThrowSnowball(t.Context(), alice, Recipient{Member: bob}, core.NormalSnowball); !errors.Is(err, failed) ||
+	if _, _, err := service.ThrowSnowball(t.Context(), alice, Recipient{Member: bob}, core.NormalSnowball); !errors.Is(err, failed) ||
 		store.records[bob] != bobStart || store.records[alice] != aliceStart {
 		t.Fatalf("failed throw changed inventory: %+v, %v", store.records, err)
 	}
 	store.saveError = nil
 	// Each throw takes one snowball from the sender and gives it to the recipient.
 	for count := int64(1); count <= 2; count++ {
-		got, err := service.ThrowSnowball(t.Context(), alice, Recipient{Member: bob}, core.NormalSnowball)
+		got, _, err := service.ThrowSnowball(t.Context(), alice, Recipient{Member: bob}, core.NormalSnowball)
 		wantBob, wantAlice := bobStart, aliceStart
 		wantBob.Inventory.Snowballs = count
 		wantAlice.Inventory.Snowballs = 2 - count
@@ -44,7 +44,7 @@ func TestThrowSnowball(t *testing.T) {
 	}
 	// With none left, the throw is refused and nothing moves.
 	bobNow, aliceNow := store.records[bob], store.records[alice]
-	if _, err := service.ThrowSnowball(t.Context(), alice, Recipient{Member: bob}, core.NormalSnowball); !errors.Is(err, core.ErrInsufficientSnowball) ||
+	if _, _, err := service.ThrowSnowball(t.Context(), alice, Recipient{Member: bob}, core.NormalSnowball); !errors.Is(err, core.ErrInsufficientSnowball) ||
 		store.records[bob] != bobNow || store.records[alice] != aliceNow {
 		t.Fatalf("throw without snowballs = %+v, %v", store.records, err)
 	}
@@ -52,7 +52,7 @@ func TestThrowSnowball(t *testing.T) {
 	aliceNow.Inventory.Snowballs = 1
 	bobNow.Inventory.Snowballs = math.MaxInt64
 	store.records[alice], store.records[bob] = aliceNow, bobNow
-	if _, err := service.ThrowSnowball(t.Context(), alice, Recipient{Member: bob}, core.NormalSnowball); !errors.Is(err, core.ErrSnowballCapacity) ||
+	if _, _, err := service.ThrowSnowball(t.Context(), alice, Recipient{Member: bob}, core.NormalSnowball); !errors.Is(err, core.ErrSnowballCapacity) ||
 		store.records[bob] != bobNow || store.records[alice] != aliceNow {
 		t.Fatalf("full inventory = %+v, %v", store.records, err)
 	}

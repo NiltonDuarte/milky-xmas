@@ -107,6 +107,9 @@ func TestThrownSnowballInteraction(t *testing.T) {
 						t.Fatal(err)
 					}
 					want := "You have thrown a " + emoji + " " + item + " at Bob. 🥶"
+					if step.yellow {
+						want += " Your 😈 bad deeds are increasing. Beware!"
+					}
 					if step.blocked {
 						want += "\nThe snowball was added to their inventory, but I couldn't post the notification in this channel."
 					}

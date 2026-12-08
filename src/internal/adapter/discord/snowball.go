@@ -65,7 +65,7 @@ func (b bot) handleThrowSnowball(session *discordgo.Session, interaction *discor
 				kind = core.SnowballType(value)
 			}
 		}
-		_, err := b.service.ThrowSnowball(ctx, sender, recipient, kind)
+		_, aura, err := b.service.ThrowSnowball(ctx, sender, recipient, kind)
 		if err != nil {
 			if reply := gifttext.SnowballRejection(err); reply != "" {
 				return reply
@@ -74,7 +74,7 @@ func (b bot) handleThrowSnowball(session *discordgo.Session, interaction *discor
 			return "Could not record your snowball throw. Try again."
 		}
 
-		reply := gifttext.SnowballThrown(name, kind)
+		reply := gifttext.SnowballThrown(name, kind, aura)
 		senderName := memberDisplayName(interaction.Member, interaction.Member.User)
 		b.avatars.see(resolvedMember(sender.ServerID, recipient.Member.UserID, data.Resolved))
 		if err := b.notifySnowball(ctx, session, interaction.ChannelID, recipient.Member.UserID, kind, senderName); err != nil {

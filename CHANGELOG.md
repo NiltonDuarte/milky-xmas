@@ -8,6 +8,9 @@ What changed in the Milky Xmas bot, newest first. Times are EST unless noted.
 
 - **🌟 The spirit grows stronger.** The Christmas spirit has gathered around the tree, and it now feels the heart of whoever waters it. Kind souls feel their kindness bloom with every drop, mischievous ones feel their mischief grow sharper, and those still finding their way just get cold, wet hands.
 - **❄️ The Big Freeze.** A cold front has settled over the Milky Way Galaxy. Frost bites the needles, heavy snow weighs on the branches, and the Grinch has been seen sneaking out at night with a bucket. The fuller the tree, the faster it dries. Keep watering together!
+- **Neutral daily claim, bad side.** The Coal chance now rises toward the Naughty list, from 50% at 0 to 90% at −24. The good side is unchanged.
+- **Yellow Snowballs in Normal gifts.** `/open gift` of a Normal gift now holds a Snowball, a Coal, a Yellow Snowball, or a Christmas quote, 25% each.
+- **Yellow Snowball warning.** Throwing one now tells the thrower that their bad deeds are increasing, or why the aura did not change.
 
 ### Added
 

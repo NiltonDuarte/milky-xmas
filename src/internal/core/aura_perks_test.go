@@ -22,7 +22,10 @@ func TestAuraListsAndPerks(t *testing.T) {
 		{aura: 25, roll: 999, gifts: 4, bonus: DailyBonus{Gifts: 1}},
 		{aura: 0, roll: 499, gifts: 3, bonus: DailyBonus{Neutral: true, GiftPercent: 50}},
 		{aura: 0, roll: 500, gifts: 2, bonus: DailyBonus{Neutral: true, GiftPercent: 50, CoalInstead: true, Coal: 1}},
-		{aura: -12, roll: 739, gifts: 3, bonus: DailyBonus{Neutral: true, GiftPercent: 74}},
+		{aura: -12, roll: 299, gifts: 3, bonus: DailyBonus{Neutral: true, GiftPercent: 30}},
+		{aura: -20, roll: 170, gifts: 2, bonus: DailyBonus{Neutral: true, GiftPercent: 17, CoalInstead: true, Coal: 1}},
+		{aura: -24, roll: 99, gifts: 3, bonus: DailyBonus{Neutral: true, GiftPercent: 10}},
+		{aura: 20, roll: 899, gifts: 3, bonus: DailyBonus{Neutral: true, GiftPercent: 90}},
 		{aura: 24, roll: 980, gifts: 2, bonus: DailyBonus{Neutral: true, GiftPercent: 98, CoalInstead: true, Coal: 1}},
 		{aura: -25, roll: 0, gifts: 3, bonus: DailyBonus{YellowSnowballs: 1, Coal: 1}},
 	} {

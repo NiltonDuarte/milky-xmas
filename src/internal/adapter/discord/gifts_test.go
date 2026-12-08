@@ -28,7 +28,7 @@ func TestDailyClaimInteraction(t *testing.T) {
 	}{
 		{"alice", "## 🎅🏻 Christmas won’t be Christmas without any presents.\n```\nYou collected 1 gift 🎁.\nGift rarity · normal ·\n```\n⚖️ Neutral: one gift today (a 50% chance; otherwise Coal).", 0},
 		{"alice", "🎅 You already got the gift for today, the next gift 🎁 is in 24 hours.", 5},
-		{"bob", "## 🌑 Coal in your stocking\n```\nYou got 1 Coal today.\n```\n⚖️ Neutral: a gift had a 50% chance. It grows as your aura moves toward the Nice or Naughty list.", 9},
+		{"bob", "## 🌑 Coal in your stocking\n```\nYou got 1 Coal today.\n```\n⚖️ Neutral: a gift had a 50% chance. It grows toward the Nice list and shrinks toward the Naughty list.", 9},
 	} {
 		roll = step.roll
 		session, err := discordgo.New("Bot fixture")

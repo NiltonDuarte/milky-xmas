@@ -32,7 +32,7 @@ func TestThrownSnowballInChat(t *testing.T) {
 		{"/throw snowball Bob", http.StatusOK, "You have thrown a ❄️ snowball at Bob. 🥶\nBob❕  fixture has thrown a ❄️ snowball at you. 🥶"},
 		{"/throw snowball Bob", http.StatusOK, "You have thrown a ❄️ snowball at Bob. 🥶\nBob❕  fixture has thrown a ❄️ snowball at you. 🥶"},
 		{"/throw snowball Bob", http.StatusBadRequest, "You don't have a Snowball to throw."},
-		{"/throw snowball Bob yellow", http.StatusOK, "You have thrown a 🟡 yellow snowball at Bob. 🥶\nBob❕  fixture has thrown a 🟡 yellow snowball at you. 🥶"},
+		{"/throw snowball Bob yellow", http.StatusOK, "You have thrown a 🟡 yellow snowball at Bob. 🥶 Your 😈 bad deeds are increasing. Beware!\nBob❕  fixture has thrown a 🟡 yellow snowball at you. 🥶"},
 		{"/throw snowball Bob yellow", http.StatusBadRequest, "You don't have a Yellow Snowball to throw."},
 		{"/naughty or-nice-list", http.StatusOK, gifttext.Aura(-5)},
 	} {

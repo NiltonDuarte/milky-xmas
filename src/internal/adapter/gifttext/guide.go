@@ -80,7 +80,7 @@ func guideGifts(tuning core.Tuning) []string {
 			core.NormalGiftPoints, core.RareGiftPoints, core.EpicGiftPoints, CoalEmoji, core.CoalPoints),
 		fmt.Sprintf("### 🎀 `/open gift`\n"+
 			"Spend one gift for a surprise.\n"+
-			"**Normal**: 1 Snowball, 1 Coal or a Christmas quote\n"+
+			"**Normal**: 1 Snowball, 1 Coal, 1 🟡 Yellow Snowball or a Christmas quote\n"+
 			"**Rare**: %d Snowballs or an extra watering\n"+
 			"**Epic**: a Grinch shield or %d normal gifts\n"+
 			"-# You can keep one shield and one extra watering at a time.",
@@ -139,7 +139,7 @@ func guideAura(tuning core.Tuning) []string {
 			aura.Naughty.WaterLessPoints, coalReward(aura.Naughty.LossCoal)),
 		fmt.Sprintf("### ⚖️ Neutral (%d to +%d)\n"+
 			"• `/daily claim` gives 1 gift or %d %s Coal\n"+
-			"• The gift chance is 50%% at 0 and grows by 2%% for each point toward either list\n"+
+			"• The gift chance is 50%% at 0. It grows toward the Nice list and shrinks toward the Naughty list, where Coal gets likelier\n"+
 			"• A hit in the fight costs %d%% HP",
 			aura.NaughtyAt+1, aura.NiceAt-1, aura.DailyCoal, CoalEmoji, tuning.Grinch.DefenseMissHPLoss),
 	}

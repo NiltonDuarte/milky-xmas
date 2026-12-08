@@ -11,7 +11,9 @@ func updatesAndIssues() []string {
 		"### 🆕 December 8\n" +
 			"🌟 **The spirit grows stronger:** the tree now feels the heart of whoever waters it. Kindness blooms, mischief sharpens, and the undecided just get wet hands.\n" +
 			"❄️ **The Big Freeze:** frost, heavy snow and a sneaky Grinch with a bucket. The fuller the tree, the faster it dries. Water it together!\n" +
-			"📬 `/send gift` now tags the player who receives it, without saying who sent it.",
+			"📬 `/send gift` now tags the player who receives it, without saying who sent it.\n" +
+			"😈 Coal gets likelier on `/daily claim` as you near the Naughty list.\n" +
+			"🟡 Normal gifts can now hold a Yellow Snowball.",
 		"### 🐞 Known issues\n" +
 			"⏳ In the Discord phone app, the Grinch fight's countdowns do not tick. This is a Discord limitation; the time is still right.",
 	}

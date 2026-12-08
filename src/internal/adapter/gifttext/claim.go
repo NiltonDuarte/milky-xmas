@@ -10,7 +10,7 @@ import (
 
 func Claim(claim app.GiftClaim) string {
 	if claim.Collected && claim.Bonus.CoalInstead {
-		return fmt.Sprintf("## 🌑 Coal in your stocking\n```\nYou got %d Coal today.\n```\n⚖️ Neutral: a gift had a %d%% chance. It grows as your aura moves toward the Nice or Naughty list.",
+		return fmt.Sprintf("## 🌑 Coal in your stocking\n```\nYou got %d Coal today.\n```\n⚖️ Neutral: a gift had a %d%% chance. It grows toward the Nice list and shrinks toward the Naughty list.",
 			claim.Bonus.Coal, claim.Bonus.GiftPercent)
 	}
 	if claim.Collected {

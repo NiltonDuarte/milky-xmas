@@ -19,7 +19,8 @@ func TestOpenGiftSurprises(t *testing.T) {
 	}{
 		{"normal snowball", full, NormalGift, 0, SurpriseSnowball, Inventory{Rare: 1, Epic: 1, Snowballs: 1}},
 		{"normal coal", full, NormalGift, 1, SurpriseCoal, Inventory{Rare: 1, Epic: 1, Coal: 1}},
-		{"normal quote", full, NormalGift, 5, SurpriseQuote, Inventory{Rare: 1, Epic: 1}},
+		{"normal yellow snowball", full, NormalGift, 2, SurpriseYellow, Inventory{Rare: 1, Epic: 1, YellowSnowballs: 1}},
+		{"normal quote", full, NormalGift, 3, SurpriseQuote, Inventory{Rare: 1, Epic: 1}},
 		{"rare snowballs", full, RareGift, 0, SurpriseSnowballs, Inventory{Normal: 1, Epic: 1, Snowballs: 3}},
 		{"rare watering", full, RareGift, 1, SurpriseExtraWatering, Inventory{Normal: 1, Epic: 1, ExtraWaterings: 1}},
 		{"epic shield", full, EpicGift, 0, SurpriseShield, Inventory{Normal: 1, Rare: 1, Shields: 1}},

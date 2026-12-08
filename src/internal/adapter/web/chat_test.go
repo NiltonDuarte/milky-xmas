@@ -80,7 +80,7 @@ func TestDailyClaimInChat(t *testing.T) {
 		{0, 0, "## 🎅🏻 Christmas won’t be Christmas without any presents.\n```\nYou collected 1 gift 🎁.\nGift rarity · normal ·\n```\n⚖️ Neutral: one gift today (a 50% chance; otherwise Coal)."},
 		{30 * time.Minute, 3, "🎅 You already got the gift for today, the next gift 🎁 is in 23 hours 30 minutes."},
 		{24*time.Hour - time.Second, 6, "🎅 You already got the gift for today, the next gift 🎁 is in 1 minute."},
-		{24 * time.Hour, 9, "## 🌑 Coal in your stocking\n```\nYou got 1 Coal today.\n```\n⚖️ Neutral: a gift had a 50% chance. It grows as your aura moves toward the Nice or Naughty list."},
+		{24 * time.Hour, 9, "## 🌑 Coal in your stocking\n```\nYou got 1 Coal today.\n```\n⚖️ Neutral: a gift had a 50% chance. It grows toward the Nice list and shrinks toward the Naughty list."},
 	} {
 		now = first.Add(step.elapsed)
 		roll = step.roll

@@ -8,6 +8,7 @@ type Surprise string
 const (
 	SurpriseSnowball      Surprise = "snowball"
 	SurpriseCoal          Surprise = "coal"
+	SurpriseYellow        Surprise = "yellow_snowball"
 	SurpriseQuote         Surprise = "quote"
 	SurpriseSnowballs     Surprise = "snowballs"
 	SurpriseExtraWatering Surprise = "extra_watering"
@@ -23,7 +24,7 @@ const (
 
 // surprises are what each rarity can hold, each with the same chance.
 var surprises = map[GiftRarity][]Surprise{
-	NormalGift: {SurpriseSnowball, SurpriseCoal, SurpriseQuote},
+	NormalGift: {SurpriseSnowball, SurpriseCoal, SurpriseYellow, SurpriseQuote},
 	RareGift:   {SurpriseSnowballs, SurpriseExtraWatering},
 	EpicGift:   {SurpriseShield, SurpriseGifts},
 }
@@ -55,6 +56,8 @@ func OpenGift(record GiftRecord, rarity GiftRarity, roll int) (GiftRecord, Surpr
 		add(&items.Snowballs, 1)
 	case SurpriseCoal:
 		add(&items.Coal, 1)
+	case SurpriseYellow:
+		add(&items.YellowSnowballs, 1)
 	case SurpriseSnowballs:
 		add(&items.Snowballs, SurpriseSnowballCount)
 	case SurpriseExtraWatering:

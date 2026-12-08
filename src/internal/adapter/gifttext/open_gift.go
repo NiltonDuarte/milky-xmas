@@ -21,6 +21,8 @@ func OpenedGift(rarity core.GiftRarity, opened app.OpenedGift) string {
 		found = "❄️ You found 1 Snowball."
 	case core.SurpriseCoal:
 		found = CoalEmoji + " You found 1 Coal."
+	case core.SurpriseYellow:
+		found = "🟡 You found 1 Yellow Snowball."
 	case core.SurpriseQuote:
 		found = Quote(opened.Quote)
 	case core.SurpriseSnowballs:

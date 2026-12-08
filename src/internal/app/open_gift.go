@@ -20,7 +20,7 @@ func (service Service) OpenGift(ctx context.Context, member Member, rarity core.
 		return OpenedGift{}, ErrInvalidRecipient
 	}
 	quotes := core.ChristmasQuotes()
-	roll, quote := service.random(6), quotes[service.random(len(quotes))] // 6 fits two and three choices evenly.
+	roll, quote := service.random(4), quotes[service.random(len(quotes))] // 4 fits two and four choices evenly.
 	for ctx.Err() == nil {
 		record, err := service.gifts.Load(ctx, member)
 		if err != nil {

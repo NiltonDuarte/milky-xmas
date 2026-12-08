@@ -58,7 +58,7 @@ The production bot runs on a Google Cloud VM and is built, deployed, and backed 
 
 Daily claims award one rarity per claim with a 70% chance of normal, 25% rare, and 5% epic. Daily gifts saved before this update become normal gifts. Aura is a single scale from -50 (bad deeds) to +50 (good deeds), and everyone starts neutral at 0. Each gift sent moves the sender 5, 10, or 30 points toward good, respectively. In `/send gift`, choose Coal to transfer Coal, which moves the sender 5 points per item toward bad. The aura never leaves the scale. `/naughty or-nice-list` draws the scale with a marker on its middle, a finger under your place, and your value beside your side. Upgrading from the earlier separate Bad and Good percentages resets everyone to 0.
 
-A gift, Coal, or Yellow Snowball moves the sender's aura only once a day per recipient in each direction, and the aura rises and falls at most 15 points per EST day; the items always move. The daily claim also gives the Naughty list 1 Coal. A neutral player (−24 to +24) gets only one gift, of the drawn rarity, or 1 Coal instead: the gift chance is 50% at 0 and grows by 2 points for each point of aura away from 0 (98% at ±24). Watering pushes the aura further toward the player's side: at +4 or more it is a good deed (+1), at −4 or less a bad deed (−1), and from −3 to +3 it moves nothing (`aura.water_neutral`). The water it adds still depends only on the lists.
+A gift, Coal, or Yellow Snowball moves the sender's aura only once a day per recipient in each direction, and the aura rises and falls at most 15 points per EST day; the items always move. The daily claim also gives the Naughty list 1 Coal. A neutral player (−24 to +24) gets only one gift, of the drawn rarity, or 1 Coal instead: the gift chance is 50% at 0, grows by 2 points for each point of good aura (98% at +24), and falls toward the Naughty list (10% at −24). Watering pushes the aura further toward the player's side: at +4 or more it is a good deed (+1), at −4 or less a bad deed (−1), and from −3 to +3 it moves nothing (`aura.water_neutral`). The water it adds still depends only on the lists.
 
 ### Nice list and Naughty list
 
@@ -176,7 +176,7 @@ Anyone can run `/stats` to open a private panel. It shows two drop-downs and, be
 
 ## Open a gift
 
-`/open gift <rarity>` spends one of your gifts for a surprise only you see. A normal gift holds a Snowball, a Coal, or a Christmas quote; a rare one three Snowballs or an extra watering; an epic one a shield or two normal gifts. The shield blocks the Grinch's next hit by itself, and the extra watering lets one `/water` skip the wait. You keep at most one of each, shown in `/look in-your-stocking`. Opening does not change the aura.
+`/open gift <rarity>` spends one of your gifts for a surprise only you see. A normal gift holds a Snowball, a Coal, a Yellow Snowball, or a Christmas quote; a rare one three Snowballs or an extra watering; an epic one a shield or two normal gifts. The shield blocks the Grinch's next hit by itself, and the extra watering lets one `/water` skip the wait. You keep at most one of each, shown in `/look in-your-stocking`. Opening does not change the aura.
 
 ## Player avatars
 
