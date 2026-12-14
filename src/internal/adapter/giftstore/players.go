@@ -132,6 +132,9 @@ func (s *SQLite) Save(ctx context.Context, update app.GiftUpdate) (bool, error) 
 	if err := recordHistory(ctx, tx, update, ""); err != nil {
 		return false, err
 	}
+	if err := saveSnowman(ctx, tx, update); err != nil {
+		return false, err
+	}
 	if err := tx.Commit(); err != nil {
 		return false, err
 	}

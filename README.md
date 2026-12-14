@@ -90,6 +90,14 @@ In the Discord test server, use `/throw snowball` and select another player. The
 
 In the local chat, give yourself Snowballs first (they come from the Grinch fight rewards), then run `/throw snowball friend`. The transcript shows the confirmation and simulated notification, and a throw without a Snowball is refused. Use `/throw snowball friend yellow` to throw a Yellow Snowball from your inventory. Use `/send gift friend coal 1` to transfer Coal.
 
+
+## Build a snowman
+
+`/snowman build` opens a private builder. Before you have built a snowman, Anna asks "Do you wanna build a snowman?" in a box with an animated picture and two buttons, **YES!** and **Go away, Anna!**; the second changes the picture to "Okay, bye..." and leaves **I was kidding!**, and both lead to the builder. The builder shows the sky and a bare body in two pages. The first is the head and face: a menu each for the hat, eyes, nose and mouth, and a **Body** button below them. The second is the body: a menu each for the arms, chest and feet, and a **Head** button to go back. Every menu has a "none" choice, so a new snowman starts bare, and shows its current item with its emoji; an item you have not found has a 🔒. Both pages have the Build or Save button. The picture is drawn small (600×600) while you choose, so it arrives quickly, and is not sent again when only the page changes. Pressing **Build** saves it; the first snowman costs `snowman.price` normal Snowballs (15 by default; Yellow Snowballs do not count) and every change after that is free. Each player has one snowman. A few plain pieces (coal eyes, carrot, stones, branches, coal buttons, snow) are free; the other pieces drop from gifts opened with `/open gift` (`snowman.drops` in `tuning.yaml`: 10% of normal gifts, 30% of rare ones, every epic one), never the same piece twice, and the reply says what was found. Pieces not found yet show a 🔒 and are refused. For testing, `snowman.unlock_all: true` lets everyone use every piece (opening gifts still finds them); keep it off in production. The first one is announced in the channel where it was built, tagging its owner; after a change the reply offers a button that shows it again. `/snowman view` shows yours, and `/snowman view player:<name>` shows another player's, always only to the one who asked. The Angel horns are only for the Nice list and the Little horns only for the Naughty list: choosing one without the list is refused with the reason, and a snowman whose owner left the list is shown without it (it stays saved and comes back with the list). The builder keeps its draft in the buttons' IDs, so a restart does not lose it.
+
+The pictures are transparent 800×1000 PNGs, already in place over one template, in `src/internal/adapter/snowmanart/art/`. A file named `<part>-<option>.png` is one layer of that option, and `<part>-<option>-<anything>.png` adds more layers to it (a left and a right arm); a file with `front` in the rest of its name, such as `arms-hands-front.png`, is drawn in front of the body instead of behind it (all the arms are). They are stacked from the back: `body.png`, arms, ground (in front of its base), buttons, mouth, eyes, nose, hat. The sky behind them, `background.jpg`, is 1000×1000, so the finished picture is square with the snowman in the middle. To add an option, draw the files, then add the option in `core/snowman.go`.
+
+In the local chat there is no picture: `/snowman options` lists the choices, `/snowman build hat=santa eyes=lashes` builds or changes the snowman, and `/snowman view [player]` describes one.
 ## Advent calendar
 
 Use `/advent calendar` to see your calendar: the calendar picture and 24 numbered buttons. Each player sees the buttons in their own order, and behind each door each player finds a different toy. Click a number to get its surprise, with a picture, in a private message. A door can be opened from midnight EST (UTC-5) on its December date until the event ends (January 4, 2027 at 20:00 EST, the tree's `event_end`); a missed door can be opened later in that time, and an opened door can be read again any time. An opened door turns green and can be clicked again to read its surprise. Doors that are not available are disabled.
@@ -124,13 +132,13 @@ Click 🎅 **Start** in the announcement. The first click begins a one-minute co
 
 In the local chat, use `/grinch summon`, then `/grinch join` to press Start. Any player can also just `/grinch hit` once the fight is running. Use `/grinch view` to see when combat has started. Use `/grinch hit 1` for snowballs, or `/grinch hit <tile>` for the numbered boards. The local fixture needs no Discord credentials.
 
-## Moderator gifts and reply formats
+## Reply formats
 
-Moderators with Manage Messages or Administrator can run `/give gift <recipient> <amount> <rarity>` to add normal, rare, or epic gifts to a player. It does not use the moderator's inventory and does not change aura or cooldowns. Reply is private. In the local chat, run `/give gift friend 3 rare`; the browser acts as the moderator.
+Moderators cannot hand out gifts: the `/give gift` command was removed on December 14, 2026, after a mistaken mass grant. Gifts come only from the daily claim, drops, the Grinch fight and other players. The `mod_gift` rows already in `player_history` stay as a record.
 
 `/daily claim` uses a heading and code block, `/look in-your-stocking` shows the contents in three sections divided by lines, and `/naughty or-nice-list` uses a code block. In Discord, `/naughty or-nice-list` shows the bad good image above the aura scale, both in one box. The local chat shows the text only.
 
-In the Discord test server, check that a member without Manage Messages cannot see `/give` or is refused, that a moderator's grant appears in the recipient's `/look in-your-stocking`, and that the aura image appears above the aura line.
+In the Discord test server, check that the aura image appears above the aura line.
 
 The snowball notification reads `<recipient>❕  <sender> has thrown a <type> at you. 🥶`. In Discord it mentions the recipient and shows the snowball image below the text. Check that after `/throw snowball`.
 
@@ -138,7 +146,7 @@ The Grinch announcement shows the Grinch image below the registration text. In t
 
 If the Grinch escapes or defeats all players, the final battle message shows only Max's image, with no Grinch image. A victory shows only the picture of the defeated Grinch. Check both endings in the Discord test server.
 
-Run `/help me-milky` to list the commands you can use. In Discord, moderator commands appear only for members with the permission: Manage Messages for `/give gift` and `/grinch summon`, Manage Server for `/setup`. The reply is private. The list is written by hand in `gifttext/help.go`, so update it when a command is added or renamed. In the Discord test server, run it with a regular account and with a moderator account and compare the lists.
+Run `/help me-milky` to list the commands you can use. In Discord, moderator commands appear only for members with the permission: Manage Messages for `/grinch summon`, Manage Server for `/setup`. The reply is private. The list is written by hand in `gifttext/help.go`, so update it when a command is added or renamed. In the Discord test server, run it with a regular account and with a moderator account and compare the lists.
 
 ## Activity drop updates
 
@@ -164,7 +172,7 @@ When the event ends, a moderator (Manage Messages) runs `/spirit` to post the Ch
 
 ## Event guide
 
-`/guide` opens a private guide with a menu of topics: daily gifts and stocking, sending and opening gifts, gift drops, aura, snowballs, the Grinch fight, the tree, the Advent calendar, and statistics. Its numbers come from the tuning in use; the wording is in `src/internal/adapter/gifttext/guide.go`, so update it when a player action or rule changes. In the local chat use `/guide` or `/guide <topic>`.
+`/guide` opens a private guide with a menu of topics: daily gifts and stocking, sending and opening gifts, gift drops, aura, snowballs, the snowman builder, the Grinch fight, the tree, the Advent calendar, and statistics. Its numbers come from the tuning in use; the wording is in `src/internal/adapter/gifttext/guide.go`, so update it when a player action or rule changes. In the local chat use `/guide` or `/guide <topic>`.
 
 ## Moderator guide
 

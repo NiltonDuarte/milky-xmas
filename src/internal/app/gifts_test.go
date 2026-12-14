@@ -11,6 +11,8 @@ import (
 
 type giftStoreFixture struct {
 	records   map[Member]core.GiftRecord
+	snowmen   map[Member]core.Snowman
+	found     map[Member]core.SnowmanItems
 	saveError error
 	loadError error
 }
@@ -24,7 +26,35 @@ func (store *giftStoreFixture) Save(_ context.Context, update GiftUpdate) (bool,
 		return false, store.saveError
 	}
 	store.records[update.Member] = update.Next
+	for _, item := range update.SnowmanItems {
+		if store.found == nil {
+			store.found = make(map[Member]core.SnowmanItems)
+		}
+		if store.found[update.Member] == nil {
+			store.found[update.Member] = core.SnowmanItems{}
+		}
+		store.found[update.Member][item] = true
+	}
+	if update.Snowman != nil {
+		if store.snowmen == nil {
+			store.snowmen = make(map[Member]core.Snowman)
+		}
+		store.snowmen[update.Member] = *update.Snowman
+	}
 	return true, nil
+}
+
+func (store *giftStoreFixture) LoadSnowman(_ context.Context, member Member) (core.Snowman, bool, error) {
+	snowman, ok := store.snowmen[member]
+	return snowman, ok, store.loadError
+}
+
+func (store *giftStoreFixture) LoadSnowmanItems(_ context.Context, member Member) (core.SnowmanItems, error) {
+	found := core.SnowmanItems{}
+	for item := range store.found[member] {
+		found[item] = true
+	}
+	return found, store.loadError
 }
 
 func (store *giftStoreFixture) SaveTransfer(_ context.Context, sender, recipient GiftUpdate) (bool, error) {

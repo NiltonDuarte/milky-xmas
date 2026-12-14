@@ -213,6 +213,15 @@ type document struct {
 		WaterCooldown duration  `yaml:"water_cooldown"`
 		EventEnd      timestamp `yaml:"event_end"`
 	} `yaml:"tree"`
+	Snowman struct {
+		Price     whole `yaml:"price"`
+		UnlockAll bool  `yaml:"unlock_all"`
+		Drops     struct {
+			Normal whole `yaml:"normal"`
+			Rare   whole `yaml:"rare"`
+			Epic   whole `yaml:"epic"`
+		} `yaml:"drops"`
+	} `yaml:"snowman"`
 	Quotes struct {
 		EveryMessages whole    `yaml:"every_messages"`
 		MinInterval   duration `yaml:"min_interval"`
@@ -290,6 +299,8 @@ func defaultsDocument() document {
 	doc.Tree.DecayInterval, doc.Tree.WaterCooldown = duration(tree.DecayInterval), duration(tree.WaterCooldown)
 	doc.Tree.EventEnd = timestamp(tree.EventEnd)
 	doc.Tree.WaterAura, doc.Tree.DecayPercent = whole(tree.WaterAura), whole(tree.DecayPercent)
+	doc.Snowman.Price, doc.Snowman.UnlockAll = whole(d.SnowmanPrice), d.SnowmanUnlockAll
+	doc.Snowman.Drops.Normal, doc.Snowman.Drops.Rare, doc.Snowman.Drops.Epic = whole(d.SnowmanDrops.Normal), whole(d.SnowmanDrops.Rare), whole(d.SnowmanDrops.Epic)
 	doc.Quotes.EveryMessages, doc.Quotes.MinInterval = whole(d.Quotes.EveryMessages), duration(d.Quotes.MinInterval)
 	aura := d.Aura
 	doc.Aura.NiceAt, doc.Aura.NaughtyAt, doc.Aura.SendCooldown = whole(aura.NiceAt), whole(aura.NaughtyAt), duration(aura.SendCooldown)
@@ -370,6 +381,8 @@ func (doc document) tuning() (core.Tuning, error) {
 		DecayInterval: time.Duration(doc.Tree.DecayInterval), WaterCooldown: time.Duration(doc.Tree.WaterCooldown),
 		EventEnd: time.Time(doc.Tree.EventEnd), WaterAura: int(doc.Tree.WaterAura), DecayPercent: int(doc.Tree.DecayPercent),
 	}
+	t.SnowmanPrice, t.SnowmanUnlockAll = int64(doc.Snowman.Price), doc.Snowman.UnlockAll
+	t.SnowmanDrops = core.SnowmanDropChances{Normal: int(doc.Snowman.Drops.Normal), Rare: int(doc.Snowman.Drops.Rare), Epic: int(doc.Snowman.Drops.Epic)}
 	t.Quotes = core.QuoteRules{EveryMessages: int(doc.Quotes.EveryMessages), MinInterval: time.Duration(doc.Quotes.MinInterval)}
 	a := doc.Aura
 	t.Aura = core.AuraRules{

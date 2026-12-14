@@ -39,6 +39,10 @@ type GiftUpdate struct {
 	Reason Reason
 	// AuraSend, when set, is kept together with a transfer.
 	AuraSend *AuraSend
+	// Snowman, when set, is kept together with this change, so a build and its price stand or fall together.
+	Snowman *core.Snowman
+	// SnowmanItems are items found in this change, kept together with it.
+	SnowmanItems []core.SnowmanItem
 }
 
 // Reason is what changed a player's inventory or aura.
@@ -56,6 +60,7 @@ const (
 	ReasonGrinchBackfill Reason = "grinch_backfill"
 	ReasonWater          Reason = "water"
 	ReasonOpenGift       Reason = "open_gift"
+	ReasonBuildSnowman   Reason = "build_snowman"
 )
 
 type GiftClaim struct {
@@ -70,7 +75,7 @@ type GiftClaim struct {
 }
 
 func NewService(store Store, now func() time.Time, random func(int) int) Service {
-	return Service{gifts: store, advent: store, auras: store, stats: store, now: now, random: random, tuning: core.DefaultTuning()}
+	return Service{gifts: store, advent: store, auras: store, stats: store, snowmen: store, now: now, random: random, tuning: core.DefaultTuning()}
 }
 
 func (service Service) ClaimGift(ctx context.Context, member Member) (GiftClaim, error) {

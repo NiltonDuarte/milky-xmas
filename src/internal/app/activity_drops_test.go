@@ -51,6 +51,14 @@ func (store *dropStoreFixture) LastAuraSend(context.Context, Member, string, boo
 	return time.Time{}, nil
 }
 
+func (store *dropStoreFixture) LoadSnowman(context.Context, Member) (core.Snowman, bool, error) {
+	return core.Snowman{}, false, nil
+}
+
+func (store *dropStoreFixture) LoadSnowmanItems(context.Context, Member) (core.SnowmanItems, error) {
+	return core.SnowmanItems{}, nil
+}
+
 func (store *dropStoreFixture) AdventDoors(context.Context, Member, int) (uint32, error) {
 	return 0, nil
 }

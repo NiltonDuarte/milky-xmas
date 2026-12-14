@@ -17,10 +17,10 @@ func TestHelpInteraction(t *testing.T) {
 		listed  []string
 		missing []string
 	}{
-		{"member", 0, []string{"/daily claim", "/help me-milky"}, []string{"/give gift", "/grinch summon", "/setup"}},
-		{"moderator", discordgo.PermissionManageMessages, []string{"/give gift", "/grinch summon"}, []string{"/setup"}},
-		{"server manager", discordgo.PermissionManageGuild, []string{"/setup view"}, []string{"/give gift"}},
-		{"administrator", discordgo.PermissionAdministrator, []string{"/give gift", "/setup channel"}, nil},
+		{"member", 0, []string{"/daily claim", "/help me-milky"}, []string{"/grinch summon", "/setup"}},
+		{"moderator", discordgo.PermissionManageMessages, []string{"/grinch summon"}, []string{"/setup"}},
+		{"server manager", discordgo.PermissionManageGuild, []string{"/setup view"}, []string{"/grinch summon"}},
+		{"administrator", discordgo.PermissionAdministrator, []string{"/setup channel"}, nil},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
 			session, err := discordgo.New("Bot fixture")

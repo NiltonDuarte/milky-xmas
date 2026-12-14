@@ -42,7 +42,7 @@ func TestRegisterCommands(t *testing.T) {
 	if err := (bot{guildID: "200"}).registerCommands(t.Context(), session); err != nil {
 		t.Fatal(err)
 	}
-	if got := strings.Join(commands, ","); got != "daily,send,give,open,naughty,look,advent,grinch,throw,water,spirit,stats,guide,mod-guide,elf-army,help,setup" {
+	if got := strings.Join(commands, ","); got != "daily,send,open,naughty,look,advent,grinch,throw,snowman,water,spirit,stats,guide,mod-guide,elf-army,help,setup" {
 		t.Errorf("registered commands = %q", got)
 	}
 	// One request replaces the list, which also removes commands that are no longer offered.

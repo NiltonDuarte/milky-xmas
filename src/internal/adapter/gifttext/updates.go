@@ -8,6 +8,11 @@ const UpdatesTopic = "updates"
 func updatesAndIssues() []string {
 	return []string{
 		"## 📰 Updates & Known issues",
+		"### 🆕 December 14\n" +
+			"⛄ **Build a snowman!** `/snowman build` costs 15 of your normal Snowballs once, and changes are free. Pick a hat, eyes, nose and mouth, then arms, chest and feet. `/snowman view` shows yours or a friend's.\n" +
+			"🎁 Most pieces drop from the gifts you open with `/open gift`: sometimes from a normal gift, more often from a rare one, always from an epic one. New this time: 🐰 bunny pieces and the 🧕 Hijab with its scarf.\n" +
+			"👼 The Angel horns are for the Nice list and the Little horns for the Naughty list.\n" +
+			"🧰 The mod command `/give gift` won't exist anymore due to an error in usage. The gifts given with this command were deleted. Sorry for the error! 🥺",
 		"### 🆕 December 8\n" +
 			"🌟 **The spirit grows stronger:** the tree now feels the heart of whoever waters it. Kindness blooms, mischief sharpens, and the undecided just get wet hands.\n" +
 			"❄️ **The Big Freeze:** frost, heavy snow and a sneaky Grinch with a bucket. The fuller the tree, the faster it dries. Water it together!\n" +

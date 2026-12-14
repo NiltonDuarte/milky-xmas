@@ -59,6 +59,9 @@ func newHandler(service app.Service, grinch grinchFixture, activity ...*app.Acti
 			case "/throw":
 				replyThrownSnowball(w, r, service, args)
 				return
+			case "/" + gifttext.SnowmanCommand:
+				replySnowman(w, r, service, args)
+				return
 			case "/" + app.LookCommand:
 				if got := strings.Join(args, "-"); got != app.StockingSubcommand {
 					http.Error(w, "Use /look in-your-stocking.", http.StatusBadRequest)
@@ -112,9 +115,6 @@ func newHandler(service app.Service, grinch grinchFixture, activity ...*app.Acti
 			case "/" + gifttext.OpenCommand:
 				replyOpenGift(w, r, service, args)
 				return
-			case "/give":
-				replyGiveGift(w, r, service, args)
-				return
 			case "/naughty":
 				replyAura(w, r, service, args)
 				return
@@ -126,7 +126,7 @@ func newHandler(service app.Service, grinch grinchFixture, activity ...*app.Acti
 			}
 		}
 
-		http.Error(w, "Unknown command. Try /daily claim, /advent calendar, /grinch view, /send gift, /open gift, /naughty or-nice-list, /look in-your-stocking, /water, /spirit, /stats, /guide, /mod-guide, or /help me-milky.", http.StatusBadRequest)
+		http.Error(w, "Unknown command. Try /daily claim, /advent calendar, /grinch view, /send gift, /open gift, /snowman build, /naughty or-nice-list, /look in-your-stocking, /water, /spirit, /stats, /guide, /mod-guide, or /help me-milky.", http.StatusBadRequest)
 	})
 	return http.NewCrossOriginProtection().Handler(mux)
 }

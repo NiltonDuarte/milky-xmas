@@ -25,6 +25,8 @@ func Help(access HelpAccess) string {
 		"/open gift <rarity> <n>         Open gifts for surprises",
 		"/naughty or-nice-list           See your Bad and Good deeds",
 		"/throw snowball <player> <type> Throw a snowball",
+		"/snowman build                  Build your snowman, or change it",
+		"/snowman view [player]          See a snowman",
 		"/advent calendar                See your Advent doors",
 		"/water                          Water the Christmas tree",
 		"/stats                          Server stats and leaderboards",
@@ -37,15 +39,14 @@ func Help(access HelpAccess) string {
 	if access.Moderator || access.Manager {
 		text.WriteString("\n**Moderator commands**\n```\n")
 		if access.Moderator {
-			text.WriteString("/mod-guide                             Everything about the bot\n")
-			text.WriteString("/give gift <player> <amount> <rarity>  Give gifts to a player\n")
-			text.WriteString("/grinch summon                         Summon the Grinch\n")
-			text.WriteString("/spirit                                Reveal the Christmas spirit\n")
-			text.WriteString("/elf-army [channel]                    Post the button to join the elfs\n")
+			text.WriteString("/mod-guide                Everything about the bot\n")
+			text.WriteString("/grinch summon            Summon the Grinch\n")
+			text.WriteString("/spirit                   Reveal the Christmas spirit\n")
+			text.WriteString("/elf-army [channel]       Post the button to join the elfs\n")
 		}
 		if access.Manager {
-			text.WriteString("/setup view                            See the configured channels\n")
-			text.WriteString("/setup channel                         Set a channel's permissions\n")
+			text.WriteString("/setup view               See the configured channels\n")
+			text.WriteString("/setup channel            Set a channel's permissions\n")
 		}
 		text.WriteString("```")
 	}

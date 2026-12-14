@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/NiltonDuarte/milky-xmas/src/internal/adapter/gifttext"
+	"github.com/NiltonDuarte/milky-xmas/src/internal/adapter/snowmanart"
 	"github.com/NiltonDuarte/milky-xmas/src/internal/app"
 	"github.com/bwmarrin/discordgo"
 )
@@ -61,6 +62,11 @@ func Run(ctx context.Context, token, guildID string, service app.Service, setup 
 			worker.observe(s, event)
 		}
 	})
+	go func() {
+		if err := snowmanart.Preload(); err != nil {
+			log.Printf("Could not read the snowman pictures: %v", err)
+		}
+	}()
 	session.AddHandler(b.handleInteraction)
 	if err := session.Open(); err != nil {
 		return fmt.Errorf("open Discord gateway: %w", err)
@@ -140,7 +146,6 @@ func (b bot) registerCommands(ctx context.Context, session *discordgo.Session) e
 	commands := []*discordgo.ApplicationCommand{
 		dailyCommand(),
 		sendCommand(),
-		giveCommand(),
 		openCommand(),
 		auraCommand(),
 		{
@@ -154,6 +159,7 @@ func (b bot) registerCommands(ctx context.Context, session *discordgo.Session) e
 		adventCommand(),
 		grinchCommand(),
 		throwCommand(),
+		snowmanCommand(),
 		waterCommand(),
 		spiritCommand(),
 		statsCommand(),
@@ -186,6 +192,8 @@ func (b bot) handleInteraction(session *discordgo.Session, event *discordgo.Inte
 			b.drops.button(session, event.Interaction)
 		} else if ok && strings.HasPrefix(data.CustomID, adventButtonPrefix) {
 			b.adventButton(session, event.Interaction)
+		} else if ok && strings.HasPrefix(data.CustomID, snowmanPrefix) {
+			b.snowmanComponent(session, event.Interaction, data)
 		} else if ok && strings.HasPrefix(data.CustomID, "stats:") {
 			b.statsSelect(session, event.Interaction, data)
 		} else if ok && strings.HasPrefix(data.CustomID, "guide:") {
@@ -275,6 +283,9 @@ func (b bot) handleInteraction(session *discordgo.Session, event *discordgo.Inte
 	case throwCommandName:
 		b.handleThrowSnowball(session, event.Interaction, data)
 		return
+	case snowmanCommandName:
+		b.handleSnowman(session, event.Interaction, data)
+		return
 	case app.LookCommand:
 		if commandSubcommand(data.Options, app.StockingSubcommand) != nil {
 			b.handleStocking(session, event.Interaction)
@@ -285,9 +296,6 @@ func (b bot) handleInteraction(session *discordgo.Session, event *discordgo.Inte
 		return
 	case sendCommandName:
 		b.handleSendGift(session, event.Interaction, data)
-		return
-	case giveCommandName:
-		b.handleGiveGift(session, event.Interaction, data)
 		return
 	case auraCommandName:
 		b.handleAura(session, event.Interaction, data.Options)

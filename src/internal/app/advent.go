@@ -18,6 +18,7 @@ type Store interface {
 	AdventStore
 	AuraStore
 	StatsStore
+	SnowmanStore
 }
 
 type AdventOpening struct {

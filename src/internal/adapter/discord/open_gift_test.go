@@ -22,7 +22,10 @@ func TestOpenSeveralGiftsAcknowledgesFirst(t *testing.T) {
 	if saved, err := store.Save(t.Context(), app.GiftUpdate{Member: member, Next: core.GiftRecord{Inventory: core.Inventory{Rare: 4}}}); err != nil || !saved {
 		t.Fatalf("seed = %v, %v", saved, err)
 	}
-	b := bot{guildID: member.ServerID, service: app.NewService(store, time.Now, func(int) int { return 0 })}
+	// No snowman items here, so the replies hold only the surprises.
+	noItems := core.DefaultTuning()
+	noItems.SnowmanDrops = core.SnowmanDropChances{}
+	b := bot{guildID: member.ServerID, service: app.NewService(store, time.Now, func(int) int { return 0 }).WithTuning(noItems)}
 	for _, step := range []struct {
 		quantity float64
 		reply    string

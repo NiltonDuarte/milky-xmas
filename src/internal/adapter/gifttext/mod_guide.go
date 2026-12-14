@@ -61,9 +61,9 @@ func modOverview() []string {
 	return []string{
 		"## 🛠️ Moderator guide\nHow the whole bot works and the numbers it is using.\n-# Pick a topic in the menu. Only you see this.",
 		"### 👥 Everyone\n" +
-			"`/daily claim` · `/look in-your-stocking` · `/send gift` · `/open gift` · `/naughty or-nice-list` · `/throw snowball` · " +
+			"`/daily claim` · `/look in-your-stocking` · `/send gift` · `/open gift` · `/naughty or-nice-list` · `/throw snowball` · `/snowman build` · `/snowman view` · " +
 			"`/advent calendar` · `/water` · `/stats` · `/guide` · `/help me-milky`",
-		"### 🧰 Manage Messages\n`/give gift` · `/grinch summon` · `/spirit` · `/elf-army` · `/mod-guide`\n" +
+		"### 🧰 Manage Messages\n`/grinch summon` · `/spirit` · `/elf-army` · `/mod-guide`\n" +
 			"### ⚙️ Manage Server\n`/setup view` · `/setup channel`\n" +
 			"-# Administrators can use all of them.",
 		"### 🤖 On its own\nGift drops, Grinch visits, Christmas quotes, the tree losing water and the Advent doors unlocking.",
@@ -88,10 +88,7 @@ func modSetup() []string {
 
 func modTools() []string {
 	return []string{
-		"## 🧰 Moderator commands\n**`/give gift <player> <amount> <rarity>`**\n" +
-			"Adds Normal, Rare or Epic gifts. The reply is private. It changes no aura and no daily wait. " +
-			"You cannot give to yourself or to a bot.",
-		"**`/grinch summon`**\n" +
+		"## 🧰 Moderator commands\n**`/grinch summon`**\n" +
 			"Calls the Grinch to the boss channel you are in, right away: no chat activity, chance or rest time needed. " +
 			"Refused while a fight is already running there.",
 		"**`/spirit`**\n" +
@@ -259,6 +256,10 @@ func modWorld(tuning core.Tuning) []string {
 			tree.EventEnd.In(core.EventZone).Format("January 2, 2006 at 15:04")),
 		"### ❄️ Snowballs\n`/throw snowball` moves one to the other player and posts in the channel. " +
 			"A normal one changes no aura; a 🟡 is a bad deed.",
+		fmt.Sprintf("### ⛄ Snowmen\n`/snowman build` makes one snowman per player for %s (normal only), then changes are free; the first one is posted in the channel. "+
+			"`/snowman view` is private. The Angel horns are only for the Nice list and the Little horns only for the Naughty list; "+
+			"off its list a snowman shows no hat. All other pieces drop from `/open gift`, never twice, with the chances `snowman.drops` in the tuning file "+
+			"(now %d%% normal, %d%% rare, %d%% epic). The price is `snowman.price`.", snowballs(tuning.SnowmanPrice), tuning.SnowmanDrops.Normal, tuning.SnowmanDrops.Rare, tuning.SnowmanDrops.Epic),
 		fmt.Sprintf("### 💬 Quotes\nIn channels with quotes on: one after %d player messages, at most one every %s per channel. "+
 			"None repeats until all were shown.", quotes.EveryMessages, interval(quotes.MinInterval)),
 	}

@@ -7,13 +7,14 @@ import (
 )
 
 type Service struct {
-	gifts  GiftStore
-	advent AdventStore
-	auras  AuraStore
-	stats  StatsStore
-	now    func() time.Time
-	random func(int) int
-	tuning core.Tuning
+	gifts   GiftStore
+	advent  AdventStore
+	auras   AuraStore
+	stats   StatsStore
+	snowmen SnowmanStore
+	now     func() time.Time
+	random  func(int) int
+	tuning  core.Tuning
 }
 
 // Tuning returns the adjustable numbers this service applies.

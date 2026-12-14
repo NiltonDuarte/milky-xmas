@@ -2,6 +2,32 @@
 
 What changed in the Milky Xmas bot, newest first. Times are EST unless noted.
 
+## December 14, 2026
+
+### Added
+
+- **Bunny and Hijab.** Six new snowman pieces drop from opened gifts: Bunny ears and the Hijab (hats), Bunny eyes, Bunny nose, Bunny mouth, and the Hijab scarf (chest, to go with the Hijab).
+
+### Changed
+
+- **Snowman price.** A snowman now costs 15 normal Snowballs, up from 5, to reward the players who stay active.
+
+### Removed
+
+- **`/give gift` is gone.** Moderators can no longer give gifts to a player. Gifts come only from the daily claim, drops, the Grinch fight and other players.
+
+## December 9, 2026
+
+### Added
+
+- **⛄ Snowman builder.** `/snowman build` opens a private builder where you pick the eyes, nose, mouth, arms, buttons, ground and hat of your own snowman and see the picture change. The first snowman costs 15 normal Snowballs (Yellow ones do not count); changing it later is free. Your first snowman is announced in the channel; after a change you can show it again with a button.
+- **Snowman builder, new layout.** The first time someone uses `/snowman build` (before they have built a snowman), Anna asks "Do you wanna build a snowman?" with **YES!** and **Go away, Anna!**. Sending her away shows "Okay, bye..." with an **I was kidding!** button; either way the builder opens. The builder shows the sky and a bare body in two pages: the head and face (hat, eyes, nose, mouth) with a **Body** button, then the body (arms, chest, feet) with a **Head** button. Each menu shows its current item with an emoji, and a 🔒 marks the items not found yet. It says "Open gifts for a chance to find a new item."
+- **Faster picture.** The builder's picture is smaller (600×600) and is not sent again when only the page changes.
+- **`/snowman view`** shows your snowman, or another player's, only to you.
+- **Snowman pieces come from gifts.** A few plain pieces (coal eyes, carrot, stones, branches, coal buttons, snow) are free. The other pieces drop from gifts opened with `/open gift`, never the same piece twice: 10% of normal gifts, 30% of rare gifts and every epic gift. Pieces you have not found show a 🔒 in the builder. The chances are `snowman.drops` in `tuning.yaml`.
+- **Exclusive hats.** The Angel horns are only for the Nice list and the Little horns only for the Naughty list. If the owner leaves the list the snowman is shown without it, and it comes back with the list.
+- **Snowman price.** `snowman.price` in `tuning.yaml`.
+
 ## December 8, 2026
 
 ### Changed

@@ -70,30 +70,14 @@ func TestGiftTransferAndAuraInChat(t *testing.T) {
 	}
 }
 
-func TestGiveGiftInChat(t *testing.T) {
+func TestGiveCommandIsGone(t *testing.T) {
 	handler := web.NewHandler(app.NewService(&giftfixture.Store{}, time.Now, func(int) int { return 0 }), nil)
-	post := func(command string) (int, string) {
-		request := httptest.NewRequest(http.MethodPost, "/chat", strings.NewReader("command="+url.QueryEscape(command)))
-		request.Header.Set("Content-Type", "application/x-www-form-urlencoded")
-		recorder := httptest.NewRecorder()
-		handler.ServeHTTP(recorder, request)
-		return recorder.Code, strings.TrimSpace(recorder.Body.String())
-	}
-	for _, step := range []struct {
-		command string
-		code    int
-		reply   string
-	}{
-		{"/give gift friend 3 rare", http.StatusOK, "Gave 3 🎁 rare gifts to friend."},
-		{"/give gift friend 0 rare", http.StatusBadRequest, "Enter a positive whole number of items."},
-		{"/give gift friend 1 mythic", http.StatusBadRequest, "Choose normal, rare, epic, or coal."},
-		{"/give gift fixture 1 rare", http.StatusBadRequest, "Choose another player in this server."},
-		{"/give gift friend", http.StatusBadRequest, "Use /give gift <recipient> <amount> <rarity>."},
-		{"/look in-your-stocking", http.StatusOK, gifttext.Inventory(core.Inventory{Normal: 0, Rare: 0, Epic: 0, Snowballs: 0, YellowSnowballs: 0, Coal: 0}, false)},
-	} {
-		if code, reply := post(step.command); code != step.code || reply != step.reply {
-			t.Errorf("%s = %d %q, want %d %q", step.command, code, reply, step.code, step.reply)
-		}
+	request := httptest.NewRequest(http.MethodPost, "/chat", strings.NewReader("command="+url.QueryEscape("/give gift friend 3 rare")))
+	request.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+	recorder := httptest.NewRecorder()
+	handler.ServeHTTP(recorder, request)
+	if recorder.Code != http.StatusBadRequest || !strings.HasPrefix(recorder.Body.String(), "Unknown command.") {
+		t.Errorf("/give gift = %d %q, want 400 an unknown command", recorder.Code, recorder.Body.String())
 	}
 }
 
@@ -105,7 +89,6 @@ func TestHelpInChat(t *testing.T) {
 		contain string
 	}{
 		{"/help me-milky", http.StatusOK, "/look in-your-stocking"},
-		{"/help me-milky", http.StatusOK, "/give gift"},
 		{"/help me-milky", http.StatusOK, "/throw snowball <player> <type>"},
 		{"/help", http.StatusBadRequest, "Use /help me-milky."},
 		{"/helpmemilky", http.StatusBadRequest, "Unknown command."},

@@ -21,7 +21,10 @@ func TestOpenSeveralGiftsInChat(t *testing.T) {
 		t.Fatalf("seed = %v, %v", saved, err)
 	}
 	// Every roll is the first surprise of the rarity: three Snowballs for a rare gift.
-	handler := web.NewHandler(app.NewService(store, time.Now, func(int) int { return 0 }), nil)
+	// No snowman items here, so the replies hold only the surprises: another test covers the items.
+	noItems := core.DefaultTuning()
+	noItems.SnowmanDrops = core.SnowmanDropChances{}
+	handler := web.NewHandler(app.NewService(store, time.Now, func(int) int { return 0 }).WithTuning(noItems), nil)
 	for _, step := range []struct {
 		command string
 		code    int
@@ -41,5 +44,22 @@ func TestOpenSeveralGiftsInChat(t *testing.T) {
 		if got := strings.TrimSpace(recorder.Body.String()); recorder.Code != step.code || got != step.reply {
 			t.Errorf("%s = %d %q", step.command, recorder.Code, got)
 		}
+	}
+}
+
+func TestOpenGiftInChatReportsSnowmanItems(t *testing.T) {
+	store := &giftfixture.Store{}
+	member := app.Member{ServerID: "local", UserID: "fixture"}
+	if saved, err := store.Save(t.Context(), app.GiftUpdate{Member: member, Next: core.GiftRecord{Inventory: core.Inventory{Epic: 2}}}); err != nil || !saved {
+		t.Fatalf("seed = %v, %v", saved, err)
+	}
+	// An epic gift always holds an item.
+	handler := web.NewHandler(app.NewService(store, time.Now, func(int) int { return 0 }), nil)
+	request := httptest.NewRequest(http.MethodPost, "/chat", strings.NewReader("command="+url.QueryEscape("/open gift epic")))
+	request.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+	recorder := httptest.NewRecorder()
+	handler.ServeHTTP(recorder, request)
+	if got := recorder.Body.String(); recorder.Code != http.StatusOK || !strings.Contains(got, "⛄ You also found a snowman item: **Santa hat (hat)**!") {
+		t.Fatalf("reply = %d %q", recorder.Code, got)
 	}
 }

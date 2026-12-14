@@ -20,6 +20,7 @@ var GuideTopics = []StatsChoice{
 	{Value: "drops", Label: "Gift drops", Emoji: "📦"},
 	{Value: "aura", Label: "Naughty and Nice List", Emoji: "😇"},
 	{Value: "snowballs", Label: "Snowball Fight", Emoji: "❄️"},
+	{Value: "snowman", Label: "Snowman builder", Emoji: "⛄"},
 	{Value: "grinch", Label: "Grinch fight", Emoji: "👽"},
 	{Value: "tree", Label: "Christmas tree", Emoji: "🌲"},
 	{Value: "advent", Label: "Advent calendar", Emoji: "📅"},
@@ -41,6 +42,8 @@ func Guide(topic string, tuning core.Tuning) ([]string, bool) {
 		return guideAura(tuning), true
 	case "snowballs":
 		return guideSnowballs(tuning), true
+	case "snowman":
+		return guideSnowman(tuning), true
 	case "grinch":
 		return guideGrinch(tuning), true
 	case "tree":
@@ -154,6 +157,23 @@ func guideSnowballs(tuning core.Tuning) []string {
 			"❄️ `/open gift` (Normal or Rare) and the final phase of the Grinch fight\n"+
 			"🟡 `/open gift` (Normal), losing to the Grinch, and the daily claim of the Naughty list\n"+
 			"-# When the Grinch wins or escapes, everyone who joined the fight gets %d 🟡 for each player in it.", tuning.Grinch.LossYellowPerGroupMember),
+	}
+}
+
+func guideSnowman(tuning core.Tuning) []string {
+	return []string{
+		fmt.Sprintf("## ⛄ Snowman builder\n**`/snowman build`** builds your own snowman. The first one costs %s of your normal ❄️ Snowballs (🟡 yellow ones do not count); changing it later is free.\n"+
+			"**`/snowman view`** shows yours, or another player's, only to you.", snowballs(tuning.SnowmanPrice)),
+		"### 🎨 Choose\n" +
+			"🎩 Hat · 👀 Eyes · 🥕 Nose · 👄 Mouth, then ⛄ **Body**: 🖐️ Arms · 🧣 Chest · 👣 Feet\n" +
+			"Your snowman starts bare. The first page has a menu for the hat, eyes, nose and mouth, and the **Body** button takes you to the menus for the arms, chest and feet. Press the green button to keep it. The picture changes as you choose.",
+		fmt.Sprintf("### 🎁 Find the pieces\n"+
+			"A few plain pieces (coal eyes, a carrot, stones, branches, coal buttons and snow) are yours from the start. The other pieces drop from the gifts you open with `/open gift`: a chance of %d%% for a normal gift, %d%% for a rare one and %d%% for an epic one, always a piece you do not have yet. "+
+			"Pieces you have not found show a 🔒 in the menus.", tuning.SnowmanDrops.Normal, tuning.SnowmanDrops.Rare, tuning.SnowmanDrops.Epic),
+		"### 👼 Only for the lists\n" +
+			"😇 The **Angel horns** are only for the Nice list, and 😈 the **Little horns** are only for the Naughty list. " +
+			"If you leave the list, your snowman is shown without it, and it comes back when you do.\n" +
+			"-# Your first snowman is announced in the channel. After a change you can press a button to show it again.",
 	}
 }
 

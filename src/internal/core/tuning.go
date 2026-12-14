@@ -12,6 +12,16 @@ import (
 // structural and not tunable: every other HP number is a share of it.
 const GrinchBossHP = 10000
 
+// DefaultSnowmanPrice is the Snowballs a new snowman costs.
+const DefaultSnowmanPrice = 15
+
+// The chances, in percent, that an opened gift holds a snowman item.
+const (
+	DefaultSnowmanDropNormal = 10
+	DefaultSnowmanDropRare   = 30
+	DefaultSnowmanDropEpic   = 100
+)
+
 // RarityOdds are the chances, in percent, of each gift rarity. They add up to 100.
 type RarityOdds struct {
 	Normal int
@@ -191,6 +201,12 @@ type Tuning struct {
 	Tree   TreeRules
 	Quotes QuoteRules
 	Aura   AuraRules
+	// SnowmanPrice is how many normal Snowballs building a snowman costs. Changing one is free.
+	SnowmanPrice int64
+	// SnowmanDrops are the chances, in percent, that an opened gift holds a snowman item.
+	SnowmanDrops SnowmanDropChances
+	// SnowmanUnlockAll lets every player use every snowman item, found or not. It is for testing.
+	SnowmanUnlockAll bool
 }
 
 // The default numbers, documented in docs/activity-drops-numbers.md and
@@ -265,9 +281,11 @@ func DefaultTuning() Tuning {
 			LossCoal:                 1,
 			LossYellowPerGroupMember: 1,
 		},
-		Tree:   DefaultTreeRules(),
-		Quotes: DefaultQuoteRules(),
-		Aura:   DefaultAuraRules(),
+		Tree:         DefaultTreeRules(),
+		Quotes:       DefaultQuoteRules(),
+		SnowmanPrice: DefaultSnowmanPrice,
+		SnowmanDrops: SnowmanDropChances{Normal: DefaultSnowmanDropNormal, Rare: DefaultSnowmanDropRare, Epic: DefaultSnowmanDropEpic},
+		Aura:         DefaultAuraRules(),
 	}
 }
 
@@ -402,6 +420,17 @@ func (tuning Tuning) Validate() error {
 	atLeastZero("tree.water_cooldown", tree.WaterCooldown)
 	if tree.EventEnd.IsZero() {
 		bad("tree.event_end", "must be a date and time")
+	}
+	if tuning.SnowmanPrice < 0 {
+		bad("snowman.price", "must not be negative, got %d", tuning.SnowmanPrice)
+	}
+	for _, drop := range []struct {
+		name   string
+		chance int
+	}{{"normal", tuning.SnowmanDrops.Normal}, {"rare", tuning.SnowmanDrops.Rare}, {"epic", tuning.SnowmanDrops.Epic}} {
+		if drop.chance < 0 || drop.chance > 100 {
+			bad("snowman.drops."+drop.name, "must be between 0 and 100, got %d", drop.chance)
+		}
 	}
 	atLeast("quotes.every_messages", tuning.Quotes.EveryMessages, 1)
 	atLeastZero("quotes.min_interval", tuning.Quotes.MinInterval)

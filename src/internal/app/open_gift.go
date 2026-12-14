@@ -14,6 +14,8 @@ type OpenedGift struct {
 	Surprises []core.Surprise
 	// Quote is set when a surprise is a Christmas quote. Several quote surprises share it.
 	Quote core.Quote
+	// Items are the snowman items found in the gifts, in the order found.
+	Items []core.SnowmanItem
 }
 
 // OpenGift opens quantity of the member's gifts of the rarity, all or none. Opening does not move
@@ -26,8 +28,10 @@ func (service Service) OpenGift(ctx context.Context, member Member, rarity core.
 		return OpenedGift{}, core.ErrOpenQuantity
 	}
 	rolls := make([]int, quantity)
+	drops := make([]core.SnowmanDropRoll, quantity)
 	for i := range rolls {
 		rolls[i] = service.random(4) // 4 fits two and four choices evenly.
+		drops[i] = core.SnowmanDropRoll{Chance: service.random(100), Pick: service.random(1000)}
 	}
 	quotes := core.ChristmasQuotes()
 	quote := quotes[service.random(len(quotes))]
@@ -40,12 +44,17 @@ func (service Service) OpenGift(ctx context.Context, member Member, rarity core.
 		if err != nil {
 			return OpenedGift{}, err
 		}
-		saved, err := service.gifts.Save(ctx, GiftUpdate{Member: member, Previous: record, Next: next, Reason: ReasonOpenGift})
+		found, err := service.snowmen.LoadSnowmanItems(ctx, member)
+		if err != nil {
+			return OpenedGift{}, fmt.Errorf("load snowman items: %w", err)
+		}
+		_, items := core.DropSnowmanItems(found, service.tuning.SnowmanDrops.For(rarity), drops)
+		saved, err := service.gifts.Save(ctx, GiftUpdate{Member: member, Previous: record, Next: next, Reason: ReasonOpenGift, SnowmanItems: items})
 		if err != nil {
 			return OpenedGift{}, fmt.Errorf("save opened gifts: %w", err)
 		}
 		if saved {
-			opened := OpenedGift{Surprises: surprises}
+			opened := OpenedGift{Surprises: surprises, Items: items}
 			if slices.Contains(surprises, core.SurpriseQuote) {
 				opened.Quote = quote
 			}

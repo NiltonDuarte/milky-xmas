@@ -67,6 +67,14 @@ func initSchema(ctx context.Context, db *sql.DB) error {
 			server_id TEXT NOT NULL, channel_id TEXT NOT NULL, at TEXT NOT NULL,
 			PRIMARY KEY (server_id, channel_id)
 		);
+		CREATE TABLE IF NOT EXISTS snowmen (
+			server_id TEXT NOT NULL, user_id TEXT NOT NULL, payload BLOB NOT NULL,
+			PRIMARY KEY (server_id, user_id)
+		);
+		CREATE TABLE IF NOT EXISTS snowman_items (
+			server_id TEXT NOT NULL, user_id TEXT NOT NULL, part TEXT NOT NULL, option TEXT NOT NULL,
+			PRIMARY KEY (server_id, user_id, part, option)
+		);
 		CREATE TABLE IF NOT EXISTS aura_sends (
 			server_id TEXT NOT NULL, user_id TEXT NOT NULL, peer_id TEXT NOT NULL, good INTEGER NOT NULL, at TEXT NOT NULL,
 			PRIMARY KEY (server_id, user_id, peer_id, good)

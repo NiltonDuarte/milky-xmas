@@ -16,6 +16,7 @@ import (
 	"github.com/NiltonDuarte/milky-xmas/src/internal/adapter/discord"
 	"github.com/NiltonDuarte/milky-xmas/src/internal/adapter/giftstore"
 	"github.com/NiltonDuarte/milky-xmas/src/internal/adapter/logfile"
+	"github.com/NiltonDuarte/milky-xmas/src/internal/adapter/snowmanart"
 	"github.com/NiltonDuarte/milky-xmas/src/internal/adapter/tuningfile"
 	"github.com/NiltonDuarte/milky-xmas/src/internal/app"
 	"github.com/NiltonDuarte/milky-xmas/src/internal/core"
@@ -47,6 +48,12 @@ func main() {
 	}
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
+	// Decode the snowman pictures now, so the first player to build does not wait for it.
+	go func() {
+		if err := snowmanart.Warm(); err != nil {
+			log.Printf("Could not load the snowman pictures: %v", err)
+		}
+	}()
 
 	if err := run(ctx, token, guildID, path, tuning); err != nil {
 		log.Print(err)

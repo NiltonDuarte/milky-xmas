@@ -83,6 +83,8 @@ func TestParseRejectsBadFiles(t *testing.T) {
 		{"tree event end that is not a date", "tree:\n  event_end: someday\n", []string{"someday", "date and time"}},
 		{"tree water points out of range", "tree:\n  water_points: 0\n", []string{"tree.water_points"}},
 		{"water neutral above the range", "aura:\n  water_neutral: 50\n", []string{"aura.water_neutral", "between 0 and 49"}},
+		{"snowman drop above 100", "snowman:\n  drops:\n    rare: 101\n", []string{"snowman.drops.rare", "between 0 and 100"}},
+		{"snowman drop below 0", "snowman:\n  drops:\n    normal: -1\n", []string{"snowman.drops.normal", "between 0 and 100"}},
 		{"tree decay percent above the range", "tree:\n  decay_percent: 101\n", []string{"tree.decay_percent", "between 0 and 100"}},
 		{"tree decay percent below the range", "tree:\n  decay_percent: -1\n", []string{"tree.decay_percent", "between 0 and 100"}},
 		{"several problems", "drops:\n  lifetime: 0s\ngrinch:\n  fight_duration: 0s\n", []string{"drops.lifetime", "grinch.fight_duration"}},
@@ -192,5 +194,18 @@ func TestParseWaterNeutral(t *testing.T) {
 		if err != nil || got.Aura.WaterNeutral != value {
 			t.Errorf("water_neutral %d = %d, %v", value, got.Aura.WaterNeutral, err)
 		}
+	}
+}
+
+func TestParseSnowmanUnlockAllAndDrops(t *testing.T) {
+	tuning, err := Parse([]byte("snowman:\n  unlock_all: true\n  drops:\n    rare: 55\n"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !tuning.SnowmanUnlockAll || tuning.SnowmanDrops.Rare != 55 || tuning.SnowmanDrops.Normal != core.DefaultSnowmanDropNormal || tuning.SnowmanDrops.Epic != 100 {
+		t.Errorf("tuning = %+v", tuning)
+	}
+	if defaults, _ := Parse(nil); defaults.SnowmanUnlockAll {
+		t.Error("everything is unlocked by default")
 	}
 }

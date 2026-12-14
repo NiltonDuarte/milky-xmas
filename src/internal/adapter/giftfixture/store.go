@@ -18,6 +18,9 @@ type Store struct {
 	history []serverHistory
 	fights  map[string]finishedFight
 	sends   map[auraSend]time.Time
+	snowmen map[app.Member]core.Snowman
+	// found are the snowman items each member found.
+	found map[app.Member]core.SnowmanItems
 }
 
 type auraSend struct {
@@ -99,6 +102,49 @@ func (store *Store) save(update app.GiftUpdate) {
 		}})
 	}
 	store.records[update.Member] = update.Next
+	store.addItems(update.Member, update.SnowmanItems)
+	if update.Snowman != nil {
+		if store.snowmen == nil {
+			store.snowmen = make(map[app.Member]core.Snowman)
+		}
+		store.snowmen[update.Member] = *update.Snowman
+	}
+}
+
+func (store *Store) LoadSnowmanItems(_ context.Context, member app.Member) (core.SnowmanItems, error) {
+	store.mu.Lock()
+	defer store.mu.Unlock()
+	found := core.SnowmanItems{}
+	for item := range store.found[member] {
+		found[item] = true
+	}
+	return found, nil
+}
+
+// GrantSnowmanItems gives a member items without opening gifts, for tests and the local chat.
+func (store *Store) GrantSnowmanItems(member app.Member, items ...core.SnowmanItem) {
+	store.mu.Lock()
+	defer store.mu.Unlock()
+	store.addItems(member, items)
+}
+
+func (store *Store) addItems(member app.Member, items []core.SnowmanItem) {
+	if store.found == nil {
+		store.found = make(map[app.Member]core.SnowmanItems)
+	}
+	if store.found[member] == nil {
+		store.found[member] = core.SnowmanItems{}
+	}
+	for _, item := range items {
+		store.found[member][item] = true
+	}
+}
+
+func (store *Store) LoadSnowman(_ context.Context, member app.Member) (core.Snowman, bool, error) {
+	store.mu.Lock()
+	defer store.mu.Unlock()
+	snowman, ok := store.snowmen[member]
+	return snowman, ok, nil
 }
 
 type serverHistory struct {

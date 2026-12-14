@@ -28,8 +28,12 @@ type privateReply struct {
 
 type privateImage struct {
 	Name string
+	// Data is nil when the message already holds the picture: the edit points at it by name and
+	// uploads nothing, which is much faster than sending the same picture again.
 	Data []byte
 }
+
+func (image privateImage) kept() bool { return image.Data == nil }
 
 func respondPrivately(session *discordgo.Session, interaction *discordgo.Interaction, reply func(context.Context, app.Member) string) {
 	respondPrivatelyWith(session, interaction, func(ctx context.Context, member app.Member) privateReply {
@@ -126,21 +130,25 @@ func showReply(session *discordgo.Session, interaction *discordgo.Interaction, r
 // embeds are cleared so a message sent with embeds can become a box.
 func editBoxedReply(ctx context.Context, session *discordgo.Session, interaction *discordgo.Interaction, result privateReply) error {
 	var files []*discordgo.File
-	if result.Image != nil {
+	if result.Image != nil && !result.Image.kept() {
 		files = []*discordgo.File{result.Image.file()}
+	}
+	var attachments *[]*discordgo.MessageAttachment
+	if len(files) > 0 {
+		attachments = attachmentsFor(files)
 	}
 	body := struct {
 		Content         *string                           `json:"content"`
 		Embeds          []*discordgo.MessageEmbed         `json:"embeds"`
 		Flags           discordgo.MessageFlags            `json:"flags"`
 		Components      []discordgo.MessageComponent      `json:"components"`
-		Attachments     *[]*discordgo.MessageAttachment   `json:"attachments"`
+		Attachments     *[]*discordgo.MessageAttachment   `json:"attachments,omitempty"`
 		AllowedMentions *discordgo.MessageAllowedMentions `json:"allowed_mentions"`
 	}{
 		Embeds:          []*discordgo.MessageEmbed{},
 		Flags:           discordgo.MessageFlagsIsComponentsV2,
 		Components:      boxedComponents(result),
-		Attachments:     attachmentsFor(files),
+		Attachments:     attachments,
 		AllowedMentions: &discordgo.MessageAllowedMentions{},
 	}
 	contentType, payload, err := discordgo.MultipartBodyWithJSON(body, files)
@@ -159,7 +167,7 @@ func boxedComponents(result privateReply) []discordgo.MessageComponent {
 		box = append(box, discordgo.MediaGallery{Items: []discordgo.MediaGalleryItem{{Media: discordgo.UnfurledMediaItem{URL: "attachment://" + result.Image.Name}}}})
 	}
 	blocks := result.Blocks
-	if len(blocks) == 0 {
+	if len(blocks) == 0 && result.Content != "" {
 		blocks = []string{result.Content}
 	}
 	if result.ComponentsFirst && len(result.Components) > 0 {
@@ -201,8 +209,10 @@ func privateEdit(result privateReply) *discordgo.WebhookEdit {
 			{Image: &discordgo.MessageEmbedImage{URL: "attachment://" + result.Image.Name}},
 			{Description: text},
 		}
-		edit.Files = []*discordgo.File{result.Image.file()}
-		edit.Attachments = attachmentsFor(edit.Files)
+		if !result.Image.kept() {
+			edit.Files = []*discordgo.File{result.Image.file()}
+			edit.Attachments = attachmentsFor(edit.Files)
+		}
 	}
 	if result.Components != nil {
 		edit.Components = &result.Components

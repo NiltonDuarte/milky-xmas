@@ -123,6 +123,17 @@ tree:
   water_cooldown: 1h      # espera de cada jogador entre regas
   event_end: 2027-01-05T01:00:00Z   # data e hora do fim do evento (a hora com Z é UTC; o jogo mostra em EST): a árvore para de secar e de ser regada
 
+# Boneco de neve (/snowman build): montar o primeiro custa Snowballs normais; trocar peças depois é de graça.
+# Yellow Snowballs não contam. As peças (menos a primeira de cada parte e os chifres das listas)
+# vêm de presentes abertos com /open gift.
+snowman:
+  price: 15             # Snowballs normais para montar o boneco (0 = de graça)
+  unlock_all: false     # só para testes: true libera todas as peças para todo mundo
+  drops:                # chance (%) de cada presente aberto trazer uma peça nova
+    normal: 10
+    rare: 30
+    epic: 100
+
 # Frases e poemas de Natal nos canais com quotes ligado (/setup channel).
 quotes:
   every_messages: 3       # mensagens de jogadores no canal para sair uma frase

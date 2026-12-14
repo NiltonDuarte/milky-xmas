@@ -38,7 +38,23 @@ func OpenedGift(rarity core.GiftRarity, opened app.OpenedGift) string {
 	case core.SurpriseGifts:
 		found = fmt.Sprintf("🎁 You found %d normal gifts.", core.SurpriseGiftCount)
 	}
-	return fmt.Sprintf("🎁 You opened a %s gift!\n%s", rarity, found)
+	return fmt.Sprintf("🎁 You opened a %s gift!\n%s", rarity, found) + snowmanItemsFound(opened.Items)
+}
+
+// snowmanItemsFound is the line that tells a player about the snowman items in their gifts. It is
+// empty, with its own line break, when there are none.
+func snowmanItemsFound(items []core.SnowmanItem) string {
+	if len(items) == 0 {
+		return ""
+	}
+	names := make([]string, len(items))
+	for i, item := range items {
+		names[i] = "**" + SnowmanItemName(item) + "**"
+	}
+	if len(items) == 1 {
+		return "\n⛄ You also found a snowman item: " + names[0] + "! Use it in `/snowman build`."
+	}
+	return fmt.Sprintf("\n⛄ You also found %d snowman items: %s. Use them in `/snowman build`.", len(items), strings.Join(names, ", "))
 }
 
 // openedMany adds the surprises up, one line for each kind of item found.
@@ -68,7 +84,7 @@ func openedMany(rarity core.GiftRarity, opened app.OpenedGift) string {
 		}
 		lines = append(lines, Quote(opened.Quote))
 	}
-	return strings.Join(lines, "\n")
+	return strings.Join(lines, "\n") + snowmanItemsFound(opened.Items)
 }
 
 // OpenRejection explains why the quantity of gifts was not opened. It is empty for unexpected errors.

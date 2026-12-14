@@ -85,13 +85,3 @@ func TransferRejection(err error) string {
 		return ""
 	}
 }
-
-func GiftGiven(quantity int64, rarity, recipient string) string {
-	gift := "gifts"
-	if quantity == 1 {
-		gift = "gift"
-	}
-	return fmt.Sprintf("Gave %d 🎁 %s %s to %s.", quantity, rarity, gift, recipient)
-}
-
-const GiveNeedsModerator = "You need Manage Messages permission to give gifts."

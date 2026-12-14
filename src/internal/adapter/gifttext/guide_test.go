@@ -29,13 +29,15 @@ func TestGuideTopics(t *testing.T) {
 	}
 	for _, command := range []string{
 		"/daily claim", "/look in-your-stocking", "/send gift", "/open gift", "/naughty or-nice-list",
-		"/throw snowball", "/advent calendar", "/water", "/stats", "/help me-milky",
+		"/throw snowball", "/snowman build", "/snowman view", "/advent calendar", "/water", "/stats", "/help me-milky",
 	} {
 		if !strings.Contains(all.String(), command) {
 			t.Errorf("the guide does not mention %s", command)
 		}
 	}
-	if strings.Contains(all.String(), "/give") || strings.Contains(all.String(), "/setup") {
+	// The updates may say that /give gift was removed, so it is the only mention allowed.
+	listed := strings.ReplaceAll(all.String(), "`/give gift` won't exist anymore", "")
+	if strings.Contains(listed, "/give") || strings.Contains(listed, "/setup") {
 		t.Error("the guide should not list moderator commands")
 	}
 	if _, ok := Guide("nothing", core.DefaultTuning()); ok {
