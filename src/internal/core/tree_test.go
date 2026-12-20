@@ -7,7 +7,13 @@ import (
 )
 
 var treeStart = time.Date(2026, 12, 1, 12, 0, 0, 0, time.UTC)
-var treeRules = DefaultTreeRules()
+
+// treeRules keeps the 3% loss of the earlier default, so the numbers in these tests stay readable.
+var treeRules = func() TreeRules {
+	rules := DefaultTreeRules()
+	rules.DecayPercent = 3
+	return rules
+}()
 
 func TestTreeStartsDryAndDecaysByTheHour(t *testing.T) {
 	var tree Tree
@@ -196,7 +202,7 @@ func TestTreeReserve(t *testing.T) {
 }
 
 func TestTreeLosesAShareOfItsWater(t *testing.T) {
-	oldRule := DefaultTreeRules()
+	oldRule := treeRules
 	oldRule.DecayPercent = 0
 	for _, tt := range []struct {
 		name         string
@@ -243,5 +249,18 @@ func TestTreeWateringsAndLevelLosses(t *testing.T) {
 	}
 	if got := tree.At(treeRules, treeStart.Add(3*time.Hour)).Level; got != 59 {
 		t.Errorf("level after six waterings in three hours = %d, want 59", got)
+	}
+}
+
+func TestDefaultTreeLosesTenPercentAnHour(t *testing.T) {
+	rules := DefaultTreeRules()
+	for level, want := range map[int]int{110: 11, 100: 10, 50: 5, 19: 1} {
+		if got := rules.Loss(level); got != want {
+			t.Errorf("default loss at %d%% = %d, want %d", level, got, want)
+		}
+	}
+	full := Tree{Level: TreeMaxLevel, Since: treeStart}
+	if got := full.At(rules, treeStart.Add(time.Hour)).Level; got >= TreeFullLevel {
+		t.Errorf("a full tree one hour later = %d%%, want it below %d%%", got, TreeFullLevel)
 	}
 }

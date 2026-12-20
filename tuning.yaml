@@ -118,7 +118,7 @@ tree:
   water_points: 2         # % de água que cada rega soma
   water_aura: 1           # pontos que a rega move a aura de quem rega para o seu lado (0 não move)
   decay_interval: 1h      # a cada intervalo a árvore perde água, mesmo que seja regada
-  decay_percent: 3        # % da água atual que a árvore perde a cada intervalo, arredondado para baixo e no mínimo 1%
+  decay_percent: 10       # % da água atual que a árvore perde a cada intervalo, arredondado para baixo e no mínimo 1%
                           # (0 volta à perda fixa de 1% por intervalo)
   water_cooldown: 1h      # espera de cada jogador entre regas
   event_end: 2027-01-05T01:00:00Z   # data e hora do fim do evento (a hora com Z é UTC; o jogo mostra em EST): a árvore para de secar e de ser regada

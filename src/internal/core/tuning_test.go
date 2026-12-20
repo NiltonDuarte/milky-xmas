@@ -252,6 +252,7 @@ func TestGrinchChangedSpawnAndLossRewards(t *testing.T) {
 
 func TestTreeRulesChangeTheTree(t *testing.T) {
 	rules := DefaultTreeRules()
+	rules.DecayPercent = 3
 	rules.StartLevel, rules.WaterPoints = 40, 7
 	rules.DecayInterval, rules.WaterCooldown = 30*time.Minute, 10*time.Minute
 	rules.EventEnd = treeStart.Add(10 * time.Hour)

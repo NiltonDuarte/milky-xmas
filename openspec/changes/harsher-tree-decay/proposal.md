@@ -8,7 +8,7 @@ The tree has stayed between 104% and 110% since December 3. It loses a fixed 1% 
 
 - **Loss by level:** every decay interval (one hour) the tree loses 3% of its current water, rounded down, and at least 1% as now. That is 3% an hour from 100% up, 2% from 67% to 99%, and 1% below 67%. A watering still does not delay the loss, and a dry tree still loses nothing.
 - **Shorter reserve:** a tree at 110% that nobody waters drops below 100% after four hours instead of eleven.
-- **Tuning:** a new `tree.decay_percent` (default 3, from 0 to 100). At 0 the tree loses a fixed 1% per interval, the current rule.
+- **Tuning:** a new `tree.decay_percent` (default 10 since December 21, first 3; from 0 to 100). At 0 the tree loses a fixed 1% per interval, the current rule.
 - **Texts:** the `/water` reply, `/guide`, `/mod-guide`, the README, `tuning.yaml`, `CHANGELOG.md`, and the "Updates & Known issues" topic describe the new loss. The changelog and updates topic give only an in-story reason: a cold front, frost, heavy snow on the branches, and the Grinch sneaking out at night to drain the tree. The exact numbers are in the guides.
 
 ## Expected effect

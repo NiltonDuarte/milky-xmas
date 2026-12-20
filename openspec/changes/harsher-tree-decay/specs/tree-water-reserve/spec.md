@@ -2,7 +2,7 @@
 
 ### Requirement: Steady water loss
 
-For every full decay interval (one hour by default) the tree SHALL lose `tree.decay_percent` (3 by default) percent of its water at the start of that interval, rounded down, and at least 1 point, down to 0%. A tree at 0% SHALL lose nothing. A watering SHALL NOT delay or restart that loss. Both adapters apply this.
+For every full decay interval (one hour by default) the tree SHALL lose `tree.decay_percent` (10 by default since December 21, 3 before) percent of its water at the start of that interval, rounded down, and at least 1 point, down to 0%. A tree at 0% SHALL lose nothing. A watering SHALL NOT delay or restart that loss. Both adapters apply this.
 
 #### Scenario: Watering just before a loss
 
@@ -112,7 +112,7 @@ The player guide SHALL say that the tree is alive from 100% and holds up to 110%
 
 ### Requirement: Decay percent range
 
-The tuning file SHALL accept a `tree.decay_percent` from 0 to 100, use 3 when it is missing, and refuse to start the bot with any other value.
+The tuning file SHALL accept a `tree.decay_percent` from 0 to 100, use 10 when it is missing, and refuse to start the bot with any other value.
 
 #### Scenario: Above the range
 
@@ -124,4 +124,4 @@ The tuning file SHALL accept a `tree.decay_percent` from 0 to 100, use 3 when it
 
 - **GIVEN** a tuning file without `tree.decay_percent`
 - **WHEN** the bot starts
-- **THEN** the tree loses 3% of its water every hour
+- **THEN** the tree loses 10% of its water every hour

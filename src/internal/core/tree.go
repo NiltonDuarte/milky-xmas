@@ -23,7 +23,7 @@ const (
 	TreeDecayInterval = time.Hour
 	TreeWaterCooldown = time.Hour
 	TreeWaterAura     = 1
-	TreeDecayPercent  = 3
+	TreeDecayPercent  = 10
 )
 
 // TreeEventEnd is when the event ends by default: January 5, 2027 at 01:00 UTC (January 4 at 20:00 EST). The tree stops

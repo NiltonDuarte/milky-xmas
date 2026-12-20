@@ -2,6 +2,12 @@
 
 What changed in the Milky Xmas bot, newest first. Times are EST unless noted.
 
+## December 21, 2026
+
+### Changed
+
+- **The tree dries faster.** It now loses 10% of its water every hour (was 3%), so it takes about five players watering every hour to keep it full. A full tree at 110% falls below 100% after one hour without water. The number is `tree.decay_percent` in `tuning.yaml`.
+
 ## December 14, 2026
 
 ### Added

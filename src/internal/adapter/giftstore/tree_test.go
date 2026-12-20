@@ -62,6 +62,7 @@ func TestTreeDecayClockAndReserveSurviveAReload(t *testing.T) {
 		t.Fatal(err)
 	}
 	rules, now := core.DefaultTreeRules(), time.Date(2026, 12, 1, 12, 0, 0, 0, time.UTC)
+	rules.DecayPercent = 3
 	// Watered half an hour after a loss.
 	watered, err := core.Tree{Level: 106, Since: now}.Water(rules, now.Add(30*time.Minute), "alice")
 	if err != nil || watered.Level != 108 {

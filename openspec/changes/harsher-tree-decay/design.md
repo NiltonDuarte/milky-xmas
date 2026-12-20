@@ -23,7 +23,7 @@ At 66% the loss is 1.98%, rounded down to 1%. That is why the lower half behaves
 
 ## Tuning
 
-`tree.decay_percent` is an integer from 0 to 100; anything else stops the bot with a message naming the setting and the range, like the other tree settings. 0 gives the old fixed 1% per interval, which is a rollback without a code change. A missing value uses the default 3.
+`tree.decay_percent` is an integer from 0 to 100; anything else stops the bot with a message naming the setting and the range, like the other tree settings. 0 gives the old fixed 1% per interval, which is a rollback without a code change. A missing value uses the default 10. It was 3 until December 21, when the tree turned out to stay full with a few players watering; the scenarios use 3% for their numbers, and the tests fix `decay_percent: 3` for them.
 
 ## Texts
 

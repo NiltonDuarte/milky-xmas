@@ -81,6 +81,7 @@ func TestGuideWordsTheEventClockInEST(t *testing.T) {
 
 func TestTreeTextsDescribeTheLoss(t *testing.T) {
 	tuning := core.DefaultTuning()
+	tuning.Tree.DecayPercent = 3
 	want := "loses 3% of its water every hour (at least 1%)"
 	for name, text := range map[string]string{
 		"guide":     strings.Join(guideTree(tuning), "\n"),
@@ -146,6 +147,7 @@ func TestWateringTextsFollowTheTuning(t *testing.T) {
 
 	// The /water reply and the guide word the loss interval the same way.
 	tuning = core.DefaultTuning()
+	tuning.Tree.DecayPercent = 3
 	tuning.Tree.DecayInterval = 20 * time.Second
 	reply := treeText(core.Tree{Level: 50}, tuning.Tree, tuning.Tree.EventEnd.Add(-time.Hour))
 	guide := strings.Join(guideTree(tuning), "\n")
