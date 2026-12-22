@@ -65,7 +65,7 @@ func TestBothGuidesShowTheUpdatesAndKnownIssues(t *testing.T) {
 	if !ok || !modOK || text != strings.Join(moderator, "\n") {
 		t.Fatalf("the guides differ: %q, %v / %q, %v", text, ok, moderator, modOK)
 	}
-	for _, want := range []string{"Updates & Known issues", "December 22", "December 21", "Farm friends", "Big Freeze deepens", "Discord phone app", "Discord limitation"} {
+	for _, want := range []string{"Updates & Known issues", "December 22", "December 21", "New snowman pieces", "Big Freeze deepens", "Discord phone app", "Discord limitation"} {
 		if !strings.Contains(text, want) {
 			t.Errorf("updates do not say %q:\n%s", want, text)
 		}

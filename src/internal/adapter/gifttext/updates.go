@@ -9,7 +9,7 @@ func updatesAndIssues() []string {
 	return []string{
 		"## 📰 Updates & Known issues",
 		"### 🆕 December 22\n" +
-			"🐄🐐🕊️🐔 **Farm friends for your snowman!** 14 new pieces can drop from the gifts you open: a cow (ears, nose, mouth and udder), a goat (horns, eyes and beard), a pigeon (eyes, beak and a branch to stand on) and a furry hen (crest, eyes, beak and wattles).",
+			"⛄ **New snowman pieces!** Some new pieces for your snowman can now drop from the gifts you open with `/open gift`. Keep opening gifts to find them! 🎁",
 		"### 🆕 December 21\n" +
 			"🌲 **The Big Freeze deepens:** the tree now loses 10% of its water every hour. It takes many hands to keep it full, so water it together!",
 		"### 🐞 Known issues\n" +
