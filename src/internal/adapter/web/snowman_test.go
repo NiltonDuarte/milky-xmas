@@ -30,7 +30,7 @@ func TestSnowmanInChat(t *testing.T) {
 		contain string
 	}{
 		{"/snowman", http.StatusBadRequest, "Use /snowman build"},
-		{"/snowman options", http.StatusOK, "hat: none, santa, antlers, devil (not found yet), scout (not found yet), fairy (not found yet), bunny (not found yet), hijab (not found yet), angel (Nice list), horns (Naughty list)"},
+		{"/snowman options", http.StatusOK, "hat: none, santa, antlers, devil (not found yet), scout (not found yet), fairy (not found yet), bunny (not found yet), hijab (not found yet), cow (not found yet), goat (not found yet), hen (not found yet), angel (Nice list), horns (Naughty list)"},
 		{"/snowman view", http.StatusOK, "You have no snowman yet."},
 		{"/snowman view friend", http.StatusOK, "friend has no snowman yet."},
 		{"/snowman build hat=angel", http.StatusBadRequest, "Only the Nice list can wear the angel horns."},

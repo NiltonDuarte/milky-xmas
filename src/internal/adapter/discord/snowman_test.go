@@ -378,15 +378,15 @@ func TestSnowmanBuilderMarksItemsNotFoundYet(t *testing.T) {
 	if len(requests) != 2 {
 		t.Fatalf("requests = %+v", requests)
 	}
-	// Santa hat was found; Antlers, Devil horns, Scout hat, Fairy antlers, Bunny ears and Hijab were not; the starters never are.
+	// Santa hat was found; Antlers, Devil horns, Scout hat, Fairy antlers, Bunny ears, Hijab and the Cow, Goat and Hen hats were not; the starters never are.
 	const marked = "Not found yet: it drops from opened gifts"
-	if got := strings.Count(requests[1].body, marked); got != 20 {
-		t.Errorf("%d options marked as not found on the face page, want 20 (hat 6, eyes 5, nose 4, mouth 5)", got)
+	if got := strings.Count(requests[1].body, marked); got != 31 {
+		t.Errorf("%d options marked as not found on the face page, want 31 (hat 9, eyes 8, nose 7, mouth 7)", got)
 	}
 	requests = runSnowman(t, b, snowmanInteraction(member, discordgo.InteractionMessageComponent,
 		discordgo.MessageComponentInteractionData{CustomID: "snowman:page:body:0000000", ComponentType: discordgo.ButtonComponent}), func() {})
-	if got := strings.Count(requests[1].body, marked); len(requests) != 2 || got != 13 {
-		t.Errorf("%d options marked as not found on the body page, want 13 (arms 4, chest 5, feet 4)", got)
+	if got := strings.Count(requests[1].body, marked); len(requests) != 2 || got != 16 {
+		t.Errorf("%d options marked as not found on the body page, want 16 (arms 4, chest 7, feet 5)", got)
 	}
 }
 

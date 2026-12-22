@@ -8,13 +8,10 @@ const UpdatesTopic = "updates"
 func updatesAndIssues() []string {
 	return []string{
 		"## 📰 Updates & Known issues",
+		"### 🆕 December 22\n" +
+			"🐄🐐🕊️🐔 **Farm friends for your snowman!** 14 new pieces can drop from the gifts you open: a cow (ears, nose, mouth and udder), a goat (horns, eyes and beard), a pigeon (eyes, beak and a branch to stand on) and a furry hen (crest, eyes, beak and wattles).",
 		"### 🆕 December 21\n" +
 			"🌲 **The Big Freeze deepens:** the tree now loses 10% of its water every hour. It takes many hands to keep it full, so water it together!",
-		"### 🆕 December 14\n" +
-			"⛄ **Build a snowman!** `/snowman build` costs 15 of your normal Snowballs once, and changes are free. Pick a hat, eyes, nose and mouth, then arms, chest and feet. `/snowman view` shows yours or a friend's.\n" +
-			"🎁 Most pieces drop from the gifts you open with `/open gift`: sometimes from a normal gift, more often from a rare one, always from an epic one. New this time: 🐰 bunny pieces and the 🧕 Hijab with its scarf.\n" +
-			"👼 The Angel horns are for the Nice list and the Little horns for the Naughty list.\n" +
-			"🧰 The mod command `/give gift` won't exist anymore due to an error in usage. The gifts given with this command were deleted. Sorry for the error! 🥺",
 		"### 🐞 Known issues\n" +
 			"⏳ In the Discord phone app, the Grinch fight's countdowns do not tick. This is a Discord limitation; the time is still right.",
 	}

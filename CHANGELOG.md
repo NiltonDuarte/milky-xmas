@@ -2,6 +2,12 @@
 
 What changed in the Milky Xmas bot, newest first. Times are EST unless noted.
 
+## December 22, 2026
+
+### Added
+
+- **🐄🐐🕊️🐔 Farm snowman pieces.** Fourteen new pieces drop from opened gifts, like the others. 🐄 Cow: Cow ears (hat), Cow nose, Cow mouth (chewing grass) and Cow udder (chest). 🐐 Goat: Goat horns (hat), Goat eyes and Goat beard (chest). 🕊️ Pigeon: Pigeon eyes, Pigeon beak and Pigeon branch (feet). 🐔 Furry hen: Furry hen crest (hat), Hen eyes, Hen beak and Hen wattles (mouth). The Reindeer legs already work as cow and goat legs, and the Bat wings as pigeon or hen wings. With them there are 48 pieces to find (was 34).
+
 ## December 21, 2026
 
 ### Changed

@@ -14,6 +14,8 @@
 - [x] 2.7 Introduction with Anna, bare start, two pages (head and face, then body) with item emojis and locks
 - [x] 2.8 Faster builder picture (small preview, not re-sent when unchanged, art loaded at start)
 
+- [x] 2.9 Farm pieces (cow, goat, pigeon, furry hen): 14 drawings, options, emojis, changelog and guide update
+
 ## 3. Acceptance
 
 - [ ] 3.1 Test server: build, change, view, exclusive items

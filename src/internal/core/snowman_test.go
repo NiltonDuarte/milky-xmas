@@ -111,8 +111,8 @@ func TestBareFreeAndListItemsAreNotFound(t *testing.T) {
 	if SnowmanFindable(SnowmanHat, "angel") || SnowmanFindable(SnowmanHat, "horns") || SnowmanFindable(SnowmanEyes, "missing") {
 		t.Error("the list hats and unknown options are not found in gifts")
 	}
-	if got := len(FindableSnowmanItems()); got != 34 {
-		t.Errorf("%d items to find, want 34", got)
+	if got := len(FindableSnowmanItems()); got != 48 {
+		t.Errorf("%d items to find, want 48", got)
 	}
 }
 

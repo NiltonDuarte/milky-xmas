@@ -44,21 +44,25 @@ func (option SnowmanOption) Exclusive() bool {
 var snowmanOptions = map[SnowmanPart][]SnowmanOption{
 	SnowmanEyes: {
 		{ID: SnowmanNone, Name: "No eyes"}, {ID: "coal", Name: "Coal eyes", Free: true}, {ID: "lashes", Name: "Lashes"}, {ID: "evil", Name: "Evil eyes"}, {ID: "scout", Name: "Scout eyes"}, {ID: "fairy", Name: "Fairy eyes"}, {ID: "bunny", Name: "Bunny eyes"},
+		{ID: "goat", Name: "Goat eyes"}, {ID: "pigeon", Name: "Pigeon eyes"}, {ID: "hen", Name: "Hen eyes"},
 	},
 	SnowmanNose: {
 		{ID: SnowmanNone, Name: "No nose"}, {ID: "carrot", Name: "Carrot", Free: true}, {ID: "reindeer", Name: "Reindeer nose"}, {ID: "bat", Name: "Bat nose"}, {ID: "fairy", Name: "Fairy nose"}, {ID: "bunny", Name: "Bunny nose"},
+		{ID: "cow", Name: "Cow nose"}, {ID: "pigeon", Name: "Pigeon beak"}, {ID: "hen", Name: "Hen beak"},
 	},
 	SnowmanMouth: {
 		{ID: SnowmanNone, Name: "No mouth"}, {ID: "stones", Name: "Stones", Free: true}, {ID: "smile", Name: "Smile"}, {ID: "fangs", Name: "Fangs"}, {ID: "straight", Name: "Straight mouth"}, {ID: "lips", Name: "Red lips"}, {ID: "bunny", Name: "Bunny mouth"},
+		{ID: "cow", Name: "Cow mouth"}, {ID: "hen", Name: "Hen wattles"},
 	},
 	SnowmanArms: {
 		{ID: SnowmanNone, Name: "No arms"}, {ID: "branches", Name: "Branches", Free: true}, {ID: "hooves", Name: "Reindeer legs"}, {ID: "wings", Name: "Bat wings"}, {ID: "hands", Name: "Scout hands"}, {ID: "fairy", Name: "Fairy wings"},
 	},
 	SnowmanButtons: {
 		{ID: SnowmanNone, Name: "Bare chest"}, {ID: "coal", Name: "Coal", Free: true}, {ID: "fur", Name: "Deer fur"}, {ID: "abs", Name: "Burning abs"}, {ID: "neckerchief", Name: "Neckerchief"}, {ID: "corset", Name: "Corset"}, {ID: "hijab", Name: "Hijab scarf"},
+		{ID: "goat", Name: "Goat beard"}, {ID: "cow", Name: "Cow udder"},
 	},
 	SnowmanGround: {
-		{ID: SnowmanNone, Name: "Bare feet"}, {ID: "snow", Name: "Snow", Free: true}, {ID: "grass", Name: "Grass"}, {ID: "coal", Name: "Burning coal"}, {ID: "boots", Name: "Scout boots"}, {ID: "elf", Name: "Elf boots"},
+		{ID: SnowmanNone, Name: "Bare feet"}, {ID: "snow", Name: "Snow", Free: true}, {ID: "grass", Name: "Grass"}, {ID: "coal", Name: "Burning coal"}, {ID: "boots", Name: "Scout boots"}, {ID: "elf", Name: "Elf boots"}, {ID: "pigeon", Name: "Pigeon branch"},
 	},
 	SnowmanHat: {
 		{ID: SnowmanNone, Name: "No hat"},
@@ -69,6 +73,9 @@ var snowmanOptions = map[SnowmanPart][]SnowmanOption{
 		{ID: "fairy", Name: "Fairy antlers"},
 		{ID: "bunny", Name: "Bunny ears"},
 		{ID: "hijab", Name: "Hijab"},
+		{ID: "cow", Name: "Cow ears"},
+		{ID: "goat", Name: "Goat horns"},
+		{ID: "hen", Name: "Furry hen crest"},
 		{ID: "angel", Name: "Angel horns", Only: NiceList},
 		{ID: "horns", Name: "Little horns", Only: NaughtyList},
 	},
