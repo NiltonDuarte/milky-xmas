@@ -75,9 +75,17 @@ type GiftRainTuning struct {
 	CoalPercent int
 }
 
+// RandomEventsOpen says whether the random events (the Grinch appearing by itself, the activity
+// drops and the Christmas quotes) still happen at now. They stop at end; a zero end never stops them.
+func RandomEventsOpen(end, now time.Time) bool {
+	return end.IsZero() || now.Before(end)
+}
+
 // DropTuning holds the numbers shared by both activity drops.
 type DropTuning struct {
-	Lifetime time.Duration
+	// RandomEventsEnd is when drops stop appearing. Drops already open can still be collected.
+	RandomEventsEnd time.Time
+	Lifetime        time.Duration
 	// RandomActiveOneIn makes a Random Active Drop appear on one message in this many.
 	RandomActiveOneIn int
 	// RandomActiveMinInterval is the shortest time between two Random Active Drops in a channel.
@@ -110,6 +118,9 @@ func (tuning DropTuning) RainPrizeIsCoal(roll int) bool {
 // GrinchRules holds the numbers of the Grinch fight. HP and damage are in hundredths of
 // HP, so 7500 is 75% of the boss.
 type GrinchRules struct {
+	// RandomEventsEnd is when the Grinch stops appearing by itself. A manual spawn still works and a
+	// running fight finishes.
+	RandomEventsEnd time.Time
 	// SpawnCheckInterval is how often the bot rolls for an automatic appearance.
 	SpawnCheckInterval time.Duration
 	SpawnChancePercent int

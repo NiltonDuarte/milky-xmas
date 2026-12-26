@@ -198,6 +198,8 @@ For the scoreboards at the end of the event, the bot's database keeps every fini
 
 The balance numbers in [docs/activity-drops-numbers.md](docs/activity-drops-numbers.md) and [docs/grinch-fight-numbers.md](docs/grinch-fight-numbers.md) live in [tuning.yaml](tuning.yaml): drop odds and lifetimes, Gift Rain size and Coal chance, gift rarity odds, and every Grinch timer, HP milestone, damage value, and reward. The file holds the defaults with a comment per value. Without it the bot uses the same built-in numbers.
 
+The random events end at `random_events.end` (the shipped file sets December 26, 2026 at 00:00 EST). From then on the Grinch does not appear by itself, no Random Active Drop or Gift Rain is created and no Christmas quote is posted. A fight already running finishes, a drop already open can still be collected, and a moderator can still call the Grinch by hand. Everything else keeps working. Without the key they never end, which is what the local test bot's own tuning file should do.
+
 Point the bot at the file before starting it. Both the local chat and the Discord bot read it once at startup, so restart to apply a change.
 
 ```sh

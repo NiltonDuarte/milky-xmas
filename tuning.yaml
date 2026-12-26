@@ -112,6 +112,13 @@ grinch:
     coal: 1
     yellow_snowballs_per_group_member: 1   # Yellow Snowballs = nº de inscritos x este valor
 
+# Fim dos eventos aleatórios: a partir desta data e hora (UTC; o jogo mostra em EST) o Grinch não aparece mais
+# sozinho, não surgem mais drops de gifts (Random Active Drop e Gift Rain) e as frases de Natal param.
+# Uma luta que já começou termina, um drop já aberto ainda pode ser coletado e um moderador ainda pode chamar o
+# Grinch. Todo o resto continua. Sem a chave, os eventos aleatórios nunca acabam.
+random_events:
+  end: 2026-12-26T05:00:00Z   # 26 de dezembro de 2026, 00:00 EST
+
 # Árvore de Natal compartilhada (/water). A árvore está viva a partir de 100% de água e guarda até 110%.
 tree:
   start_level: 10         # nível de uma árvore que ninguém regou ainda

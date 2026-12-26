@@ -226,6 +226,9 @@ type document struct {
 		EveryMessages whole    `yaml:"every_messages"`
 		MinInterval   duration `yaml:"min_interval"`
 	} `yaml:"quotes"`
+	RandomEvents struct {
+		End timestamp `yaml:"end"`
+	} `yaml:"random_events"`
 	Aura struct {
 		NiceAt       whole    `yaml:"nice_at"`
 		NaughtyAt    whole    `yaml:"naughty_at"`
@@ -298,6 +301,7 @@ func defaultsDocument() document {
 	doc.Tree.StartLevel, doc.Tree.WaterPoints = whole(tree.StartLevel), whole(tree.WaterPoints)
 	doc.Tree.DecayInterval, doc.Tree.WaterCooldown = duration(tree.DecayInterval), duration(tree.WaterCooldown)
 	doc.Tree.EventEnd = timestamp(tree.EventEnd)
+	doc.RandomEvents.End = timestamp(d.Grinch.RandomEventsEnd)
 	doc.Tree.WaterAura, doc.Tree.DecayPercent = whole(tree.WaterAura), whole(tree.DecayPercent)
 	doc.Snowman.Price, doc.Snowman.UnlockAll = whole(d.SnowmanPrice), d.SnowmanUnlockAll
 	doc.Snowman.Drops.Normal, doc.Snowman.Drops.Rare, doc.Snowman.Drops.Epic = whole(d.SnowmanDrops.Normal), whole(d.SnowmanDrops.Rare), whole(d.SnowmanDrops.Epic)
@@ -384,6 +388,8 @@ func (doc document) tuning() (core.Tuning, error) {
 	t.SnowmanPrice, t.SnowmanUnlockAll = int64(doc.Snowman.Price), doc.Snowman.UnlockAll
 	t.SnowmanDrops = core.SnowmanDropChances{Normal: int(doc.Snowman.Drops.Normal), Rare: int(doc.Snowman.Drops.Rare), Epic: int(doc.Snowman.Drops.Epic)}
 	t.Quotes = core.QuoteRules{EveryMessages: int(doc.Quotes.EveryMessages), MinInterval: time.Duration(doc.Quotes.MinInterval)}
+	end := time.Time(doc.RandomEvents.End)
+	t.Grinch.RandomEventsEnd, t.Drops.RandomEventsEnd, t.Quotes.RandomEventsEnd = end, end, end
 	a := doc.Aura
 	t.Aura = core.AuraRules{
 		NiceAt: int(a.NiceAt), NaughtyAt: int(a.NaughtyAt), SendCooldown: time.Duration(a.SendCooldown),

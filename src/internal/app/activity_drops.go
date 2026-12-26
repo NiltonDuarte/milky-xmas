@@ -88,9 +88,12 @@ func (drops *ActivityDrops) Observe(server, channel string) *GiftDrop {
 	defer drops.mu.Unlock()
 	drops.pruneLocked(drops.service.now().UTC())
 
+	tuning := drops.service.tuning.Drops
+	if !core.RandomEventsOpen(tuning.RandomEventsEnd, drops.service.now()) {
+		return nil
+	}
 	key := dropChannel{server: server, channel: channel}
 	activity := drops.activity[key]
-	tuning := drops.service.tuning.Drops
 	if activity.target == 0 {
 		activity.target = tuning.NextGiftRainThreshold(drops.service.random(tuning.GiftRainMessageRange()))
 	}

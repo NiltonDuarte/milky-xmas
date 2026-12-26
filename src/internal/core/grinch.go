@@ -134,7 +134,7 @@ func (g Grinch) CanSpawn(rules GrinchRules, now, activity time.Time, roll int, m
 	if manual {
 		return true
 	}
-	return !activity.IsZero() && !activity.After(now) && now.Sub(activity) <= rules.ActivityWindow &&
+	return RandomEventsOpen(rules.RandomEventsEnd, now) && !activity.IsZero() && !activity.After(now) && now.Sub(activity) <= rules.ActivityWindow &&
 		(g.EndedAt.IsZero() || now.Sub(g.EndedAt) >= rules.CooldownAfterFight) && roll >= 0 && roll < rules.SpawnChancePercent
 }
 

@@ -7,6 +7,8 @@ import (
 
 // QuoteRules say how much channel activity brings a Christmas quote.
 type QuoteRules struct {
+	// RandomEventsEnd is when quotes stop. A zero time never stops them.
+	RandomEventsEnd time.Time
 	// EveryMessages is how many player messages a channel needs for a quote.
 	EveryMessages int
 	// MinInterval is the shortest time between two quotes in one channel.
@@ -26,6 +28,9 @@ type QuoteActivity struct {
 
 // Observe counts one message and reports whether it brings a quote.
 func (rules QuoteRules) Observe(activity QuoteActivity, now time.Time) (QuoteActivity, bool) {
+	if !RandomEventsOpen(rules.RandomEventsEnd, now) {
+		return activity, false
+	}
 	activity.Messages++
 	tooSoon := !activity.LastQuote.IsZero() && now.Sub(activity.LastQuote) < rules.MinInterval
 	if activity.Messages < rules.EveryMessages || tooSoon {

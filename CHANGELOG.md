@@ -2,6 +2,12 @@
 
 What changed in the Milky Xmas bot, newest first. Times are EST unless noted.
 
+## December 26, 2026
+
+### Removed
+
+- **The random events are over.** From December 26 at 00:00 EST the Grinch no longer appears by itself, no new gift drops (Random Active Drop and Gift Rain) are created and no Christmas quotes are posted. A fight already running finishes, a drop already open can still be collected, and a moderator can still call the Grinch by hand. Everything else keeps working: Snowballs, sending gifts and Coal, opening gifts, the daily claim, the tree, the Advent calendar and the snowman. The time is `random_events.end` in `tuning.yaml`; without it the random events never end.
+
 ## December 22, 2026
 
 ### Added

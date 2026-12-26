@@ -343,3 +343,41 @@ func TestRandomActiveDropsRestBetweenEachOtherPerChannel(t *testing.T) {
 		t.Error("no drop after the interval")
 	}
 }
+
+func TestNoNewDropsAfterRandomEventsEnd(t *testing.T) {
+	now := time.Date(2026, 12, 26, 4, 0, 0, 0, time.UTC)
+	end := now.Add(time.Minute) // A drop lives ten minutes, so it is still open a minute after the end.
+	tuning := core.DefaultTuning()
+	tuning.Drops.RandomEventsEnd = end
+	store := &dropStoreFixture{records: make(map[Member]core.GiftRecord)}
+	drops := NewActivityDrops(NewService(store, func() time.Time { return now }, func(bound int) int {
+		switch bound {
+		case core.GiftRainMessageRange, core.RandomActiveDropRolls:
+			return 0 // The rain is due after the minimum messages and every message rolls a random drop.
+		case core.GiftRarityRolls:
+			return 70
+		}
+		return 0
+	}).WithTuning(tuning))
+
+	// Before the end a drop appears, and it can still be collected after the end.
+	var open *GiftDrop
+	for range core.GiftRainMinimumMessages {
+		if drop := drops.Observe("guild", "channel"); drop != nil {
+			open = drop
+		}
+	}
+	if open == nil {
+		t.Fatal("no drop before the end")
+	}
+	now = end.Add(time.Minute)
+	member := Member{ServerID: "guild", UserID: "alice"}
+	if _, err := drops.Claim(t.Context(), GiftDropClaim{Member: member, DropID: open.ID}); err != nil {
+		t.Fatalf("a drop created before the end could not be collected after it: %v", err)
+	}
+	for range 3 * core.GiftRainMinimumMessages {
+		if drop := drops.Observe("guild", "other-channel"); drop != nil {
+			t.Fatalf("a drop appeared after the end: %+v", drop)
+		}
+	}
+}

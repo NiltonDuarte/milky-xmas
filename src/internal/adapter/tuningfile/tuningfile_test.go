@@ -17,8 +17,34 @@ func TestShippedFileEqualsTheDefaults(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if want := core.DefaultTuning(); !reflect.DeepEqual(got, want) {
+	// The shipped file ends the random events on December 26, 2026 at 00:00 EST; the default never does.
+	end := time.Date(2026, time.December, 26, 5, 0, 0, 0, time.UTC)
+	want := core.DefaultTuning()
+	if !got.Grinch.RandomEventsEnd.Equal(end) || !got.Drops.RandomEventsEnd.Equal(end) || !got.Quotes.RandomEventsEnd.Equal(end) {
+		t.Fatalf("random events end = %v, %v, %v, want %v for the Grinch, drops and quotes",
+			got.Grinch.RandomEventsEnd, got.Drops.RandomEventsEnd, got.Quotes.RandomEventsEnd, end)
+	}
+	want.Grinch.RandomEventsEnd, want.Drops.RandomEventsEnd, want.Quotes.RandomEventsEnd = got.Grinch.RandomEventsEnd, got.Drops.RandomEventsEnd, got.Quotes.RandomEventsEnd
+	if !reflect.DeepEqual(got, want) {
 		t.Fatalf("tuning.yaml = %+v\nwant defaults %+v", got, want)
+	}
+}
+
+func TestRandomEventsEndIsParsedAndNeverByDefault(t *testing.T) {
+	got, err := Parse([]byte("random_events:\n  end: 2026-12-26T05:00:00Z\n"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	end := time.Date(2026, time.December, 26, 5, 0, 0, 0, time.UTC)
+	if !got.Grinch.RandomEventsEnd.Equal(end) || !got.Drops.RandomEventsEnd.Equal(end) || !got.Quotes.RandomEventsEnd.Equal(end) {
+		t.Errorf("end = %v, %v, %v, want %v for all three", got.Grinch.RandomEventsEnd, got.Drops.RandomEventsEnd, got.Quotes.RandomEventsEnd, end)
+	}
+	none, err := Parse([]byte(""))
+	if err != nil || !none.Grinch.RandomEventsEnd.IsZero() || !none.Drops.RandomEventsEnd.IsZero() || !none.Quotes.RandomEventsEnd.IsZero() {
+		t.Errorf("without the key the end is %v, %v, %v (%v), want never", none.Grinch.RandomEventsEnd, none.Drops.RandomEventsEnd, none.Quotes.RandomEventsEnd, err)
+	}
+	if _, err := Parse([]byte("random_events:\n  end: tomorrow\n")); err == nil {
+		t.Error("a date that is not a date was accepted")
 	}
 }
 

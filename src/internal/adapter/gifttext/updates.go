@@ -8,10 +8,10 @@ const UpdatesTopic = "updates"
 func updatesAndIssues() []string {
 	return []string{
 		"## 📰 Updates & Known issues",
+		"### 🆕 December 26\n" +
+			"🎅 **The Grinch has gone home.** The random events are over for this year: no more Grinch fights, no more gift drops and no more Christmas quotes. You can still throw snowballs, send gifts and Coal, and open gifts!",
 		"### 🆕 December 22\n" +
 			"⛄ **New snowman pieces!** Some new pieces for your snowman can now drop from the gifts you open with `/open gift`. Keep opening gifts to find them! 🎁",
-		"### 🆕 December 21\n" +
-			"🌲 **The Big Freeze deepens:** the tree now loses 10% of its water every hour. It takes many hands to keep it full, so water it together!",
 		"### 🐞 Known issues\n" +
 			"⏳ In the Discord phone app, the Grinch fight's countdowns do not tick. This is a Discord limitation; the time is still right.",
 	}
