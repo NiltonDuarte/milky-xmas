@@ -100,7 +100,9 @@ func TestFlamePersistsAndChecksRevision(t *testing.T) {
 		t.Fatalf("missing flame = %+v, %d, %v", flame, revision, err)
 	}
 	now := time.Date(2026, 12, 21, 12, 0, 0, 0, time.UTC)
-	first, _, err := core.Flame{}.Burn(core.DefaultFlameRules(), now, "alice", 2)
+	rules := core.DefaultFlameRules()
+	rules.StartLevel = 50
+	first, _, err := core.Flame{}.Burn(rules, now, "alice", 2)
 	if err != nil {
 		t.Fatal(err)
 	}

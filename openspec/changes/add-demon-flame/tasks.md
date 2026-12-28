@@ -39,6 +39,7 @@
 - [x] 6.6 Placeholder picture for the five states, the `flameart` package and the picture in the panel and in the dedication post. The developer's drawings replace the placeholders.
 - [x] 6.7 After a burning, a receipt right above the button shows the Coal spent and the Coal left, so every press visibly changes the panel. Refusals show in the same place.
 - [x] 6.8 The receipt adds up the Coal thrown since the panel was opened, `/fire festival` ranks three players and the demon topic of `/guide` ranks everybody.
+- [x] 6.9 Restart the festival with the flame out (`start_level: 0`, and once per server for a flame already fed), keeping the ranking.
 
 ## 7. Verification
 

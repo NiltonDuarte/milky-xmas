@@ -14,7 +14,7 @@ const FlameMaxLevel = 100
 
 // The default numbers of the flame, documented in the README.
 const (
-	FlameStartLevel    = 50
+	FlameStartLevel    = 0
 	FlameCoalPoints    = 5
 	FlameDecayPoints   = 2
 	FlameDecayInterval = time.Hour

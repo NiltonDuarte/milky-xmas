@@ -2,6 +2,7 @@ package giftstore
 
 import (
 	"context"
+	"database/sql"
 	"encoding/json"
 	"fmt"
 
@@ -12,6 +13,22 @@ import (
 // grinchGiftBackfill names the one-time payment of the 🎁 picks of fights that kept only points.
 const grinchGiftBackfill = "grinch_gift_backfill"
 
+// startOneTimeJob records in the transaction that the job ran for the server. It reports false when it had
+// already run, and then the caller has nothing to do.
+func startOneTimeJob(ctx context.Context, tx *sql.Tx, name, server string) (bool, error) {
+	if _, err := tx.ExecContext(ctx, `CREATE TABLE IF NOT EXISTS one_time_jobs (
+		name TEXT NOT NULL, server_id TEXT NOT NULL, at TEXT NOT NULL, PRIMARY KEY (name, server_id))`); err != nil {
+		return false, err
+	}
+	result, err := tx.ExecContext(ctx, `INSERT INTO one_time_jobs (name, server_id, at)
+		VALUES (?, ?, strftime('%Y-%m-%dT%H:%M:%fZ', 'now')) ON CONFLICT DO NOTHING`, name, server)
+	if err != nil {
+		return false, err
+	}
+	added, err := result.RowsAffected()
+	return added == 1, err
+}
+
 // PayOldGrinchGifts puts in the stockings of the server the gifts its finished fights owe from
 // before 🎁 picks paid gifts. It runs once per server: later calls change nothing and report 0.
 // It returns how many players got gifts.
@@ -21,16 +38,7 @@ func (s *SQLite) PayOldGrinchGifts(ctx context.Context, server string) (int, err
 		return 0, err
 	}
 	defer tx.Rollback()
-	if _, err := tx.ExecContext(ctx, `CREATE TABLE IF NOT EXISTS one_time_jobs (
-		name TEXT NOT NULL, server_id TEXT NOT NULL, at TEXT NOT NULL, PRIMARY KEY (name, server_id))`); err != nil {
-		return 0, err
-	}
-	result, err := tx.ExecContext(ctx, `INSERT INTO one_time_jobs (name, server_id, at)
-		VALUES (?, ?, strftime('%Y-%m-%dT%H:%M:%fZ', 'now')) ON CONFLICT DO NOTHING`, grinchGiftBackfill, server)
-	if err != nil {
-		return 0, err
-	}
-	if added, err := result.RowsAffected(); err != nil || added == 0 {
+	if first, err := startOneTimeJob(ctx, tx, grinchGiftBackfill, server); err != nil || !first {
 		return 0, err
 	}
 	rows, err := tx.QueryContext(ctx, "SELECT payload FROM grinch_history WHERE server_id = ?", server)

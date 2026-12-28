@@ -18,7 +18,9 @@ func fireBot(t *testing.T, member app.Member, coal int64) (bot, *fixtureStore) {
 	t.Helper()
 	store := &fixtureStore{}
 	seedSnowman(t, store, member, core.GiftRecord{Aura: 12, Inventory: core.Inventory{Coal: coal}})
-	service := app.NewService(store, time.Now, func(int) int { return 0 })
+	tuning := core.DefaultTuning()
+	tuning.Flame.StartLevel = 50
+	service := app.NewService(store, time.Now, func(int) int { return 0 }).WithTuning(tuning)
 	return bot{guildID: member.ServerID, service: service, flame: service.NewFlame(&app.MemoryFlameStore{})}, store
 }
 

@@ -10,6 +10,7 @@ var flameStart = time.Date(2026, 12, 21, 12, 0, 0, 0, time.UTC)
 
 func TestFlameStartsLitAndBurnsDown(t *testing.T) {
 	rules := DefaultFlameRules()
+	rules.StartLevel = 50
 	if got := (Flame{}).At(rules, flameStart); got.Level != 50 {
 		t.Fatalf("new flame = %d%%, want 50%%", got.Level)
 	}

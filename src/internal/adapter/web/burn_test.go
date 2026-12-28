@@ -29,7 +29,9 @@ func TestFireFestivalInChat(t *testing.T) {
 	if saved, err := store.Save(t.Context(), app.GiftUpdate{Member: player, Next: core.GiftRecord{Aura: 7, Inventory: core.Inventory{Coal: 4}}}); err != nil || !saved {
 		t.Fatalf("seed Coal = %v, %v", saved, err)
 	}
-	service := app.NewService(store, time.Now, func(int) int { return 0 })
+	tuning := core.DefaultTuning()
+	tuning.Flame.StartLevel = 50
+	service := app.NewService(store, time.Now, func(int) int { return 0 }).WithTuning(tuning)
 	handler := web.NewHandler(service, nil)
 
 	for _, step := range []struct {

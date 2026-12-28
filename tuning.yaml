@@ -134,7 +134,7 @@ tree:
 # Não dá bônus nem castigo.
 # Para de cair no fim do evento (tree.event_end).
 demon:
-  start_level: 50         # nível de uma chama que ninguém alimentou ainda (0 a 100)
+  start_level: 0          # nível de uma chama que ninguém alimentou ainda (0 a 100)
   coal_points: 5          # % que cada Coal soma (1 a 100); a chama guarda no máximo 100%
   decay_points: 2         # % que a chama perde a cada intervalo (0 a 100; 0 não deixa cair)
   decay_interval: 1h      # a cada intervalo a chama perde decay_points

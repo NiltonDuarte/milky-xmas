@@ -12,7 +12,9 @@ import (
 var flameNow = time.Date(2026, 12, 21, 12, 0, 0, 0, time.UTC)
 
 func flameService(store *giftStoreFixture) Service {
-	return Service{gifts: store, tuning: core.DefaultTuning(), now: func() time.Time { return flameNow }, random: func(int) int { return 0 }}
+	tuning := core.DefaultTuning()
+	tuning.Flame.StartLevel = 50
+	return Service{gifts: store, tuning: tuning, now: func() time.Time { return flameNow }, random: func(int) int { return 0 }}
 }
 
 func coalOf(coal int64, aura core.Aura) core.GiftRecord {

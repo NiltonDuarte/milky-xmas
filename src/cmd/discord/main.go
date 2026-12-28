@@ -102,6 +102,12 @@ func run(ctx context.Context, token, guildID, path string, tuning core.Tuning) e
 	} else if paid > 0 {
 		log.Printf("Paid the gifts of old Grinch fights to %d players", paid)
 	}
+	// Once per server: the festival restarts with the flame out.
+	if out, err := store.RestartFlame(ctx, guildID, time.Now().UTC()); err != nil {
+		log.Printf("Restart the festival's flame: %v", err)
+	} else if out {
+		log.Print("Restarted the festival with the flame out")
+	}
 
 	service := app.NewService(store, time.Now, rand.IntN).WithTuning(tuning)
 	return discord.Run(ctx, token, guildID, service, app.NewGuildSetup(store),

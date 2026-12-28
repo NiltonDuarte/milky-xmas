@@ -2,7 +2,7 @@
 
 ### Requirement: The server has one flame
 
-The server SHALL have one flame between 0% and 100%. A flame nobody has touched SHALL start at `demon.start_level` (default 50). Every `demon.decay_interval` (default one hour) it SHALL lose `demon.decay_points` (default 2) points, down to 0%. A flame at 0% SHALL be out and SHALL lose nothing more. Both interfaces apply this. When the event ends the flame SHALL stop falling and keep its level.
+The server SHALL have one flame between 0% and 100%. A flame nobody has touched SHALL start at `demon.start_level` (default 0). Every `demon.decay_interval` (default one hour) it SHALL lose `demon.decay_points` (default 2) points, down to 0%. A flame at 0% SHALL be out and SHALL lose nothing more. Both interfaces apply this. When the event ends the flame SHALL stop falling and keep its level.
 
 #### Scenario: The flame burns down
 - **GIVEN** a flame at 50%
@@ -17,7 +17,7 @@ The server SHALL have one flame between 0% and 100%. A flame nobody has touched 
 #### Scenario: A new server
 - **GIVEN** a server where nobody has used `/fire festival`
 - **WHEN** someone runs `/fire festival`
-- **THEN** the flame is at 50% and lit
+- **THEN** the flame is at 0% and out
 
 #### Scenario: The event is over
 - **GIVEN** the event has ended with the flame at 20%
@@ -176,7 +176,7 @@ The `demon` section of the tuning file SHALL accept `start_level` (0 to 100), `c
 
 #### Scenario: Defaults
 - **GIVEN** a tuning file without a `demon` section
-- **THEN** the flame starts at 50%, loses 2 points an hour and each Coal adds 5%
+- **THEN** the flame starts at 0%, loses 2 points an hour and each Coal adds 5%
 
 ### Requirement: Guides
 

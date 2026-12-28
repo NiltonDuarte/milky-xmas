@@ -95,7 +95,7 @@ Choices made while planning. The developer confirmed on 2026-12-22 that the goat
 
 ## Open choices (defaults chosen, tunable)
 
-- A loss of 2 points an hour and a start of 50%. Both are in `tuning.yaml`.
+- A loss of 2 points an hour and a start of 0% (50% until 2026-12-28, when the developer restarted the festival with the flame out). Both are in `tuning.yaml`.
 - Burning does not move the aura. Sending Coal to a player already does, so burning it for the demon is neutral on purpose: it is a use for Coal that does not make anyone naughtier.
 - **Dedicate to someone** only names the player and pings them; it gives them nothing.
 - No stats leaderboard for burners yet; only the top three in `/fire festival` and everybody in the demon topic of `/guide`.

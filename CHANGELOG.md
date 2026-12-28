@@ -8,6 +8,10 @@ What changed in the Milky Xmas bot, newest first. Times are EST unless noted.
 
 - **😈 The demon's flame.** One flame for the whole server, inspired by the Badalona demon (burned every May) and the Gävle Yule goat (the straw goat of Sweden). `/fire festival` opens a private panel with the flame and the top three burners (`/guide` ranks everybody). **Feed the flame** throws 1 Coal into it (5%), and a menu of players above **Dedicate to someone** throws 1 Coal and posts in the channel that you dedicated it to that player. The flame loses 2% every hour and goes out at 0%; it gives no bonus or penalty. The numbers are the `demon` section of `tuning.yaml`.
 
+### Changed
+
+- **The festival restarts with the flame out.** The flame goes to 0% once, when the bot starts with this version, and a flame nobody has fed starts at 0% instead of 50%. The ranking and the Coal already burned are kept.
+
 ### Fixed
 
 - **The bot no longer runs out of memory when it starts.** The festival's pictures on top of the snowman's passed the 256 MB production allows, so the first release of the flame kept restarting. The snowman's pictures now take about a tenth of the memory, and the drawings are the same.
