@@ -1,6 +1,7 @@
 package main
 
 import (
+	"runtime"
 	"strings"
 	"testing"
 )
@@ -30,5 +31,16 @@ func TestConfiguredServer(t *testing.T) {
 				t.Errorf("error = %v, want %q", err, test.says)
 			}
 		})
+	}
+}
+
+// The production container kills the bot at 256 MB, so what the pictures keep must leave plenty of room.
+func TestThePicturesFitInTheProductionMemory(t *testing.T) {
+	warmPictures()
+	runtime.GC()
+	var memory runtime.MemStats
+	runtime.ReadMemStats(&memory)
+	if kept := memory.HeapAlloc >> 20; kept > 100 {
+		t.Errorf("the pictures keep %d MB in memory, want at most 100", kept)
 	}
 }

@@ -8,6 +8,7 @@ import (
 	"math/rand/v2"
 	"os"
 	"os/signal"
+	"runtime/debug"
 	"strconv"
 	"strings"
 	"syscall"
@@ -23,7 +24,23 @@ import (
 	"github.com/NiltonDuarte/milky-xmas/src/internal/core"
 )
 
+// memoryLimit makes Go collect garbage before the bot reaches the 256 MB its production container allows
+// (deploy/milky.sh). Without it, decoding pictures could pass that and the bot would be killed.
+const memoryLimit = 200 << 20
+
+// warmPictures decodes the snowman pictures and draws the festival's now, so the first player does not
+// wait for them.
+func warmPictures() {
+	if err := snowmanart.Warm(); err != nil {
+		log.Printf("Could not load the snowman pictures: %v", err)
+	}
+	if err := flameart.Warm(); err != nil {
+		log.Printf("Could not draw the festival pictures: %v", err)
+	}
+}
+
 func main() {
+	debug.SetMemoryLimit(memoryLimit)
 	token := strings.TrimSpace(os.Getenv("DISCORD_BOT_TOKEN"))
 	if token == "" {
 		log.Fatal("DISCORD_BOT_TOKEN is required")
@@ -49,15 +66,7 @@ func main() {
 	}
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
-	// Decode the snowman pictures now, so the first player to build does not wait for it.
-	go func() {
-		if err := snowmanart.Warm(); err != nil {
-			log.Printf("Could not load the snowman pictures: %v", err)
-		}
-		if err := flameart.Warm(); err != nil {
-			log.Printf("Could not draw the festival pictures: %v", err)
-		}
-	}()
+	go warmPictures()
 	if err := run(ctx, token, guildID, path, tuning); err != nil {
 		log.Print(err)
 		closeLog()

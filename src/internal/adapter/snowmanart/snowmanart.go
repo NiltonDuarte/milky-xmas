@@ -83,8 +83,44 @@ func load() {
 			loadErr = fmt.Errorf("%s: %w", entry.Name(), err)
 			return
 		}
-		pictures[strings.TrimSuffix(entry.Name(), ".png")] = picture
+		name := strings.TrimSuffix(entry.Name(), ".png")
+		if name != "body" { // The body's size places the snowman in the sky.
+			picture = trim(picture)
+		}
+		pictures[name] = picture
 	}
+}
+
+// trim copies the part of a picture that has something drawn, still in its place. Most of a layer is
+// transparent and takes 3 MB decoded, and every layer stays in memory: whole, they do not leave
+// enough of the 256 MB the bot has in production.
+func trim(picture image.Image) image.Image {
+	whole, ok := picture.(*image.NRGBA)
+	if !ok {
+		return picture
+	}
+	var drawn image.Rectangle
+	bounds := whole.Bounds()
+	for y := bounds.Min.Y; y < bounds.Max.Y; y++ {
+		first, last := -1, -1
+		for x := bounds.Min.X; x < bounds.Max.X; x++ {
+			if whole.Pix[whole.PixOffset(x, y)+3] != 0 {
+				if first < 0 {
+					first = x
+				}
+				last = x
+			}
+		}
+		if first >= 0 {
+			drawn = drawn.Union(image.Rect(first, y, last+1, y+1))
+		}
+	}
+	small := image.NewNRGBA(drawn)
+	for y := drawn.Min.Y; y < drawn.Max.Y; y++ {
+		from := whole.PixOffset(drawn.Min.X, y)
+		copy(small.Pix[small.PixOffset(drawn.Min.X, y):], whole.Pix[from:from+4*drawn.Dx()])
+	}
+	return small
 }
 
 // Preload reads the pictures now, so the first snowman a player draws does not wait for it.
