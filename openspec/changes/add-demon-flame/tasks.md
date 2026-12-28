@@ -44,6 +44,8 @@
 
 - [x] 7.1 Run `go fmt ./...`, `go vet ./...`, `go test -race -count=1 ./...`, and `openspec validate add-demon-flame --strict`.
 - [x] 7.2 Local chat: `/fire festival`, `/fire festival feed` and `dedicate` with Coal and without, and a full flame.
-- [ ] 7.3 Discord test server: registration of `/fire festival`, the panel with its picture, Feed the flame, choosing a player, the Dedicate post, private refusals, and the guide topics.
+- [x] 7.3 Discord test server: registration of `/fire festival`, the panel with its picture, Feed the flame, choosing a player, the Dedicate post, private refusals, and the guide topics.
 - [ ] 7.4 Get a reviewer pass on the diff and resolve blocking findings.
-- [ ] 7.5 Developer approval before deploying to production, between Grinch fights.
+- [x] 7.5 Developer approval before deploying to production, between Grinch fights.
+
+The developer tested `/fire festival` on the Discord test server and approved publishing it on 2026-12-28.

@@ -65,7 +65,7 @@ func TestBothGuidesShowTheUpdatesAndKnownIssues(t *testing.T) {
 	if !ok || !modOK || text != strings.Join(moderator, "\n") {
 		t.Fatalf("the guides differ: %q, %v / %q, %v", text, ok, moderator, modOK)
 	}
-	for _, want := range []string{"Updates & Known issues", "December 26", "December 22", "Grinch has gone home", "New snowman pieces", "Discord phone app", "Discord limitation"} {
+	for _, want := range []string{"Updates & Known issues", "December 28", "December 26", "demon's flame is burning", "Grinch has gone home", "Discord phone app", "Discord limitation"} {
 		if !strings.Contains(text, want) {
 			t.Errorf("updates do not say %q:\n%s", want, text)
 		}
@@ -77,7 +77,7 @@ func TestUpdatesKeepOnlyTheTwoNewestDates(t *testing.T) {
 	if dates := strings.Count(text, "### 🆕 "); dates != 2 {
 		t.Errorf("the updates show %d dates, want the 2 most recent:\n%s", dates, text)
 	}
-	if strings.Contains(text, "December 21") {
-		t.Errorf("the updates still show December 21:\n%s", text)
+	if strings.Contains(text, "December 22") {
+		t.Errorf("the updates still show December 22:\n%s", text)
 	}
 }
