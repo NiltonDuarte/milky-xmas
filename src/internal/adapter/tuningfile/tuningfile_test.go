@@ -113,6 +113,7 @@ func TestParseRejectsBadFiles(t *testing.T) {
 		{"snowman drop below 0", "snowman:\n  drops:\n    normal: -1\n", []string{"snowman.drops.normal", "between 0 and 100"}},
 		{"tree decay percent above the range", "tree:\n  decay_percent: 101\n", []string{"tree.decay_percent", "between 0 and 100"}},
 		{"tree decay percent below the range", "tree:\n  decay_percent: -1\n", []string{"tree.decay_percent", "between 0 and 100"}},
+		{"demon coal points out of range", "demon:\n  coal_points: 0\n", []string{"demon.coal_points", "between 1 and 100"}},
 		{"several problems", "drops:\n  lifetime: 0s\ngrinch:\n  fight_duration: 0s\n", []string{"drops.lifetime", "grinch.fight_duration"}},
 		{"unknown key and bad range together", "bogus: 1\ndrops:\n  lifetime: 0s\n", []string{"bogus", "drops.lifetime"}},
 		{"not a mapping", "- one\n- two\n", []string{"cannot unmarshal"}},
@@ -233,5 +234,24 @@ func TestParseSnowmanUnlockAllAndDrops(t *testing.T) {
 	}
 	if defaults, _ := Parse(nil); defaults.SnowmanUnlockAll {
 		t.Error("everything is unlocked by default")
+	}
+}
+
+func TestParseDemonSection(t *testing.T) {
+	got, err := Parse([]byte("demon:\n  start_level: 80\n  coal_points: 10\n  decay_points: 0\n  decay_interval: 30m\n"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := core.FlameRules{
+		StartLevel: 80, CoalPoints: 10, DecayPoints: 0, DecayInterval: 30 * time.Minute,
+		EventEnd: got.Tree.EventEnd,
+	}
+	if got.Flame != want {
+		t.Errorf("flame rules = %+v, want %+v", got.Flame, want)
+	}
+	// The flame ends with the tree.
+	moved, err := Parse([]byte("tree:\n  event_end: 2027-01-01T00:00:00Z\n"))
+	if err != nil || !moved.Flame.EventEnd.Equal(moved.Tree.EventEnd) || !moved.Flame.EventEnd.Equal(time.Date(2027, 1, 1, 0, 0, 0, 0, time.UTC)) {
+		t.Errorf("flame end = %v, tree end = %v, err %v", moved.Flame.EventEnd, moved.Tree.EventEnd, err)
 	}
 }

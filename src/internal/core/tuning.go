@@ -210,6 +210,7 @@ type Tuning struct {
 	Drops  DropTuning
 	Grinch GrinchRules
 	Tree   TreeRules
+	Flame  FlameRules
 	Quotes QuoteRules
 	Aura   AuraRules
 	// SnowmanPrice is how many normal Snowballs building a snowman costs. Changing one is free.
@@ -293,6 +294,7 @@ func DefaultTuning() Tuning {
 			LossYellowPerGroupMember: 1,
 		},
 		Tree:         DefaultTreeRules(),
+		Flame:        DefaultFlameRules(),
 		Quotes:       DefaultQuoteRules(),
 		SnowmanPrice: DefaultSnowmanPrice,
 		SnowmanDrops: SnowmanDropChances{Normal: DefaultSnowmanDropNormal, Rare: DefaultSnowmanDropRare, Epic: DefaultSnowmanDropEpic},
@@ -432,6 +434,18 @@ func (tuning Tuning) Validate() error {
 	if tree.EventEnd.IsZero() {
 		bad("tree.event_end", "must be a date and time")
 	}
+
+	flame := tuning.Flame
+	if flame.StartLevel < 0 || flame.StartLevel > FlameMaxLevel {
+		bad("demon.start_level", "must be between 0 and %d, got %d", FlameMaxLevel, flame.StartLevel)
+	}
+	if flame.CoalPoints < 1 || flame.CoalPoints > FlameMaxLevel {
+		bad("demon.coal_points", "must be between 1 and %d, got %d", FlameMaxLevel, flame.CoalPoints)
+	}
+	if flame.DecayPoints < 0 || flame.DecayPoints > FlameMaxLevel {
+		bad("demon.decay_points", "must be between 0 and %d, got %d", FlameMaxLevel, flame.DecayPoints)
+	}
+	positive("demon.decay_interval", flame.DecayInterval)
 	if tuning.SnowmanPrice < 0 {
 		bad("snowman.price", "must not be negative, got %d", tuning.SnowmanPrice)
 	}

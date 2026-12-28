@@ -213,6 +213,12 @@ type document struct {
 		WaterCooldown duration  `yaml:"water_cooldown"`
 		EventEnd      timestamp `yaml:"event_end"`
 	} `yaml:"tree"`
+	Demon struct {
+		StartLevel    whole    `yaml:"start_level"`
+		CoalPoints    whole    `yaml:"coal_points"`
+		DecayPoints   whole    `yaml:"decay_points"`
+		DecayInterval duration `yaml:"decay_interval"`
+	} `yaml:"demon"`
 	Snowman struct {
 		Price     whole `yaml:"price"`
 		UnlockAll bool  `yaml:"unlock_all"`
@@ -303,6 +309,9 @@ func defaultsDocument() document {
 	doc.Tree.EventEnd = timestamp(tree.EventEnd)
 	doc.RandomEvents.End = timestamp(d.Grinch.RandomEventsEnd)
 	doc.Tree.WaterAura, doc.Tree.DecayPercent = whole(tree.WaterAura), whole(tree.DecayPercent)
+	flame := d.Flame
+	doc.Demon.StartLevel, doc.Demon.CoalPoints, doc.Demon.DecayPoints = whole(flame.StartLevel), whole(flame.CoalPoints), whole(flame.DecayPoints)
+	doc.Demon.DecayInterval = duration(flame.DecayInterval)
 	doc.Snowman.Price, doc.Snowman.UnlockAll = whole(d.SnowmanPrice), d.SnowmanUnlockAll
 	doc.Snowman.Drops.Normal, doc.Snowman.Drops.Rare, doc.Snowman.Drops.Epic = whole(d.SnowmanDrops.Normal), whole(d.SnowmanDrops.Rare), whole(d.SnowmanDrops.Epic)
 	doc.Quotes.EveryMessages, doc.Quotes.MinInterval = whole(d.Quotes.EveryMessages), duration(d.Quotes.MinInterval)
@@ -384,6 +393,11 @@ func (doc document) tuning() (core.Tuning, error) {
 		StartLevel: int(doc.Tree.StartLevel), WaterPoints: int(doc.Tree.WaterPoints),
 		DecayInterval: time.Duration(doc.Tree.DecayInterval), WaterCooldown: time.Duration(doc.Tree.WaterCooldown),
 		EventEnd: time.Time(doc.Tree.EventEnd), WaterAura: int(doc.Tree.WaterAura), DecayPercent: int(doc.Tree.DecayPercent),
+	}
+	t.Flame = core.FlameRules{
+		StartLevel: int(doc.Demon.StartLevel), CoalPoints: int(doc.Demon.CoalPoints), DecayPoints: int(doc.Demon.DecayPoints),
+		DecayInterval: time.Duration(doc.Demon.DecayInterval),
+		EventEnd:      t.Tree.EventEnd, // The flame ends with the tree.
 	}
 	t.SnowmanPrice, t.SnowmanUnlockAll = int64(doc.Snowman.Price), doc.Snowman.UnlockAll
 	t.SnowmanDrops = core.SnowmanDropChances{Normal: int(doc.Snowman.Drops.Normal), Rare: int(doc.Snowman.Drops.Rare), Epic: int(doc.Snowman.Drops.Epic)}

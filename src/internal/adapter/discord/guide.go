@@ -42,7 +42,8 @@ func (b bot) guideSelect(session *discordgo.Session, interaction *discordgo.Inte
 	if data.CustomID != guideTopicID || len(data.Values) != 1 {
 		return
 	}
-	reply, ok := b.guideReply(data.Values[0])
+	topic := data.Values[0]
+	reply, ok := b.guideReply(topic)
 	if !ok {
 		return
 	}
@@ -53,5 +54,21 @@ func (b bot) guideSelect(session *discordgo.Session, interaction *discordgo.Inte
 		logInteractionError(interaction.ID, "answer guide choice", err)
 		return
 	}
+	if topic == gifttext.GuideDemon && b.flame != nil {
+		work, cancelWork := context.WithTimeout(context.Background(), 8*time.Second)
+		defer cancelWork()
+		reply.Blocks = append(reply.Blocks, b.flameRanking(work, interaction))
+	}
 	showResult(session, interaction, reply)
+}
+
+// flameRanking is everybody who burned Coal, for the demon's topic. The rest of the topic is still useful
+// when the flame cannot be read.
+func (b bot) flameRanking(ctx context.Context, interaction *discordgo.Interaction) string {
+	flame, err := b.flame.View(ctx, interaction.GuildID)
+	if err != nil {
+		logInteractionError(interaction.ID, "rank the burners", err)
+		return gifttext.FlameRankingUnavailable
+	}
+	return gifttext.FlameRanking(flame, mention)
 }

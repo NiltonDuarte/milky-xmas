@@ -10,9 +10,11 @@ import (
 	"strings"
 	"time"
 
+	"github.com/NiltonDuarte/milky-xmas/src/internal/adapter/flameart"
 	"github.com/NiltonDuarte/milky-xmas/src/internal/adapter/gifttext"
 	"github.com/NiltonDuarte/milky-xmas/src/internal/adapter/snowmanart"
 	"github.com/NiltonDuarte/milky-xmas/src/internal/app"
+	"github.com/NiltonDuarte/milky-xmas/src/internal/core"
 	"github.com/bwmarrin/discordgo"
 )
 
@@ -23,11 +25,14 @@ type bot struct {
 	grinches *grinchChannels
 	drops    *dropBot
 	tree     *app.Tree
+	flame    *app.Flame
 	quotes   *app.QuoteFeed
 	avatars  *avatarEmojis // Nil shows mentions without avatars.
+	// flameArt draws the festival picture of a stage. Nil leaves the picture out.
+	flameArt func(core.FlameStage) ([]byte, error)
 }
 
-func Run(ctx context.Context, token, guildID string, service app.Service, setup *app.GuildSetup, encounter func(string, string) *app.GrinchEncounter, tree *app.Tree) error {
+func Run(ctx context.Context, token, guildID string, service app.Service, setup *app.GuildSetup, encounter func(string, string) *app.GrinchEncounter, tree *app.Tree, flame *app.Flame) error {
 	if guildID == "" {
 		return errors.New("a Discord server is required")
 	}
@@ -37,7 +42,7 @@ func Run(ctx context.Context, token, guildID string, service app.Service, setup 
 		stop()
 		channels.wait()
 	}()
-	b := bot{guildID: guildID, service: service, setup: setup, grinches: channels, drops: newDropBot(app.NewActivityDrops(service)), tree: tree, quotes: app.NewQuoteFeed(service)}
+	b := bot{guildID: guildID, service: service, setup: setup, grinches: channels, drops: newDropBot(app.NewActivityDrops(service)), tree: tree, flame: flame, quotes: app.NewQuoteFeed(service), flameArt: flameart.Render}
 	session, err := discordgo.New("Bot " + token)
 	if err != nil {
 		return fmt.Errorf("create Discord session: %w", err)
@@ -161,6 +166,7 @@ func (b bot) registerCommands(ctx context.Context, session *discordgo.Session) e
 		throwCommand(),
 		snowmanCommand(),
 		waterCommand(),
+		fireCommand(),
 		spiritCommand(),
 		statsCommand(),
 		guideCommand(),
@@ -192,6 +198,8 @@ func (b bot) handleInteraction(session *discordgo.Session, event *discordgo.Inte
 			b.drops.button(session, event.Interaction)
 		} else if ok && strings.HasPrefix(data.CustomID, adventButtonPrefix) {
 			b.adventButton(session, event.Interaction)
+		} else if ok && strings.HasPrefix(data.CustomID, "fire:") {
+			b.fireComponent(session, event.Interaction, data)
 		} else if ok && strings.HasPrefix(data.CustomID, snowmanPrefix) {
 			b.snowmanComponent(session, event.Interaction, data)
 		} else if ok && strings.HasPrefix(data.CustomID, "stats:") {
@@ -251,6 +259,9 @@ func (b bot) handleInteraction(session *discordgo.Session, event *discordgo.Inte
 		if len(data.Options) == 0 {
 			b.handleWater(session, event.Interaction)
 		}
+		return
+	case gifttext.FireCommand:
+		b.handleFire(session, event.Interaction, data)
 		return
 	case gifttext.SpiritCommand:
 		if len(data.Options) == 0 {

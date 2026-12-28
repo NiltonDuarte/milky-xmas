@@ -16,6 +16,10 @@ What changed in the Milky Xmas bot, newest first. Times are EST unless noted.
 
 ## December 21, 2026
 
+### Added
+
+- **😈 The demon's flame.** One flame for the whole server, inspired by the Badalona demon (burned every May) and the Gävle Yule goat (the straw goat of Sweden). `/fire festival` opens a private panel with the flame and the top three burners (`/guide` ranks everybody). **Feed the flame** throws 1 Coal into it (5%), and a menu of players above **Dedicate to someone** throws 1 Coal and posts in the channel that you dedicated it to that player. The flame loses 2% every hour and goes out at 0%; it gives no bonus or penalty. The numbers are the `demon` section of `tuning.yaml`.
+
 ### Changed
 
 - **The tree dries faster.** It now loses 10% of its water every hour (was 3%), so it takes about five players watering every hour to keep it full. A full tree at 110% falls below 100% after one hour without water. The number is `tree.decay_percent` in `tuning.yaml`.

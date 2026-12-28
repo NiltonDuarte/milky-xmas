@@ -23,10 +23,14 @@ var GuideTopics = []StatsChoice{
 	{Value: "snowman", Label: "Snowman builder", Emoji: "⛄"},
 	{Value: "grinch", Label: "Grinch fight", Emoji: "👽"},
 	{Value: "tree", Label: "Christmas tree", Emoji: "🌲"},
+	{Value: GuideDemon, Label: "Demon's flame", Emoji: "😈"},
 	{Value: "advent", Label: "Advent calendar", Emoji: "📅"},
 	{Value: "more", Label: "Stats and more", Emoji: "📊"},
 	{Value: UpdatesTopic, Label: "Updates & Known issues", Emoji: "📰"},
 }
+
+// GuideDemon is the topic of the demon's flame. The adapters add FlameRanking to it, which needs the flame.
+const GuideDemon = "demon"
 
 // Guide explains one topic of the event with the numbers in use. It reports false for an unknown
 // topic.
@@ -48,6 +52,8 @@ func Guide(topic string, tuning core.Tuning) ([]string, bool) {
 		return guideGrinch(tuning), true
 	case "tree":
 		return guideTree(tuning), true
+	case GuideDemon:
+		return guideDemon(tuning), true
 	case "advent":
 		return guideAdvent(tuning), true
 	case "more":
@@ -230,6 +236,25 @@ func guideTree(tuning core.Tuning) []string {
 		water,
 		"💧 An extra watering from a Rare gift lets you skip the wait once.",
 		fmt.Sprintf("-# The tree can be watered until %s EST.", tree.EventEnd.In(core.EventZone).Format("January 2, 2006 at 15:04")),
+	}
+}
+
+func guideDemon(tuning core.Tuning) []string {
+	flame := tuning.Flame
+	text := fmt.Sprintf("## 😈 Demon's flame\nOne flame for the whole server, from 0%% to %d%%. It starts at %d%%.\n"+
+		"**`/fire festival`**: opens the festival, only for you, with the flame and the three players who threw the most Coal. Everybody is ranked below.\n"+
+		"**Feed the flame**: throws 1 Coal into it, and each piece adds %d%%. The Coal is gone for good, and it moves no aura.\n"+
+		"**Dedicate to someone**: choose a player in the menu, then press the button. It throws 1 Coal in too, and posts in the channel that you dedicated it to them.",
+		core.FlameMaxLevel, flame.StartLevel, flame.CoalPoints)
+	loss := "-# The flame never falls on its own."
+	if flame.DecayPoints > 0 {
+		loss = fmt.Sprintf("-# The flame loses %d%% every %s and goes out at 0%%. It gives no bonus and no penalty: it is a goal for the whole server.", flame.DecayPoints, interval(flame.DecayInterval))
+	}
+	return []string{
+		text,
+		"Only you see the panel, and feeding the flame posts nothing in the channel. Only a dedication does.",
+		loss,
+		fmt.Sprintf("-# The flame stops falling and cannot be fed after %s EST.", flame.EventEnd.In(core.EventZone).Format("January 2, 2006 at 15:04")),
 	}
 }
 

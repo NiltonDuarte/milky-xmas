@@ -29,6 +29,7 @@ func Help(access HelpAccess) string {
 		"/snowman view [player]          See a snowman",
 		"/advent calendar                See your Advent doors",
 		"/water                          Water the Christmas tree",
+		"/fire festival                  See the demon's flame and feed it Coal",
 		"/stats                          Server stats and leaderboards",
 		"/guide                          Learn how to play the event",
 		"/help me-milky                  Show this list",

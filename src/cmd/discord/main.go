@@ -14,6 +14,7 @@ import (
 	"time"
 
 	"github.com/NiltonDuarte/milky-xmas/src/internal/adapter/discord"
+	"github.com/NiltonDuarte/milky-xmas/src/internal/adapter/flameart"
 	"github.com/NiltonDuarte/milky-xmas/src/internal/adapter/giftstore"
 	"github.com/NiltonDuarte/milky-xmas/src/internal/adapter/logfile"
 	"github.com/NiltonDuarte/milky-xmas/src/internal/adapter/snowmanart"
@@ -53,8 +54,10 @@ func main() {
 		if err := snowmanart.Warm(); err != nil {
 			log.Printf("Could not load the snowman pictures: %v", err)
 		}
+		if err := flameart.Warm(); err != nil {
+			log.Printf("Could not draw the festival pictures: %v", err)
+		}
 	}()
-
 	if err := run(ctx, token, guildID, path, tuning); err != nil {
 		log.Print(err)
 		closeLog()
@@ -95,5 +98,5 @@ func run(ctx context.Context, token, guildID, path string, tuning core.Tuning) e
 	return discord.Run(ctx, token, guildID, service, app.NewGuildSetup(store),
 		func(server, scope string) *app.GrinchEncounter {
 			return service.AuraEncounter(app.NewGrinchEncounter(store, server, scope, tuning.Grinch, time.Now, rand.IntN))
-		}, service.RewardTree(app.NewTree(store, time.Now).WithRules(tuning.Tree)))
+		}, service.RewardTree(app.NewTree(store, time.Now).WithRules(tuning.Tree)), service.NewFlame(store))
 }

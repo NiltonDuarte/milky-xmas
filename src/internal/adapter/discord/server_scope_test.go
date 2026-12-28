@@ -74,7 +74,7 @@ func TestEventsOfAnotherServerAreIgnored(t *testing.T) {
 }
 
 func TestRunRequiresAServer(t *testing.T) {
-	if err := Run(t.Context(), "token", "", app.Service{}, nil, nil, nil); err == nil {
+	if err := Run(t.Context(), "token", "", app.Service{}, nil, nil, nil, nil); err == nil {
 		t.Error("started without a server")
 	}
 }

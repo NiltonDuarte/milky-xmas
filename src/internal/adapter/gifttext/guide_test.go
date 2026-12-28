@@ -29,7 +29,7 @@ func TestGuideTopics(t *testing.T) {
 	}
 	for _, command := range []string{
 		"/daily claim", "/look in-your-stocking", "/send gift", "/open gift", "/naughty or-nice-list",
-		"/throw snowball", "/snowman build", "/snowman view", "/advent calendar", "/water", "/stats", "/help me-milky",
+		"/throw snowball", "/snowman build", "/snowman view", "/advent calendar", "/water", "/fire festival", "/stats", "/help me-milky",
 	} {
 		if !strings.Contains(all.String(), command) {
 			t.Errorf("the guide does not mention %s", command)

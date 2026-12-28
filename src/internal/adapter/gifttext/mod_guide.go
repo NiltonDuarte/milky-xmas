@@ -62,7 +62,7 @@ func modOverview() []string {
 		"## 🛠️ Moderator guide\nHow the whole bot works and the numbers it is using.\n-# Pick a topic in the menu. Only you see this.",
 		"### 👥 Everyone\n" +
 			"`/daily claim` · `/look in-your-stocking` · `/send gift` · `/open gift` · `/naughty or-nice-list` · `/throw snowball` · `/snowman build` · `/snowman view` · " +
-			"`/advent calendar` · `/water` · `/stats` · `/guide` · `/help me-milky`",
+			"`/advent calendar` · `/water` · `/fire festival` · `/stats` · `/guide` · `/help me-milky`",
 		"### 🧰 Manage Messages\n`/grinch summon` · `/spirit` · `/elf-army` · `/mod-guide`\n" +
 			"### ⚙️ Manage Server\n`/setup view` · `/setup channel`\n" +
 			"-# Administrators can use all of them.",
@@ -251,6 +251,10 @@ func modWorld(tuning core.Tuning) []string {
 			"and is refused at %d%%. It is alive from %d%%. It stops on %s EST.",
 			tree.StartLevel, treeLoss(tree, interval(tree.DecayInterval)), tree.WaterPoints, interval(tree.WaterCooldown), core.TreeMaxLevel, core.TreeFullLevel,
 			tree.EventEnd.In(core.EventZone).Format("January 2, 2006 at 15:04")),
+		fmt.Sprintf("### 😈 Demon's flame\nOne flame per server (`demon` in the tuning file), from 0%% to %d%%. It starts at %d%% and loses %d%% every %s, "+
+			"and goes out at 0%%. `/fire festival` opens a private panel: **Feed the flame** spends 1 Coal, each piece adds %d%% and nothing moves the aura, "+
+			"and **Dedicate to someone** spends 1 Coal too and posts in the channel naming the chosen player. It gives no bonus and no penalty. It stops with the tree.",
+			core.FlameMaxLevel, tuning.Flame.StartLevel, tuning.Flame.DecayPoints, interval(tuning.Flame.DecayInterval), tuning.Flame.CoalPoints),
 		fmt.Sprintf("### 📅 Advent calendar\n%d doors, shuffled for each player. One unlocks each day from December 1 at 00:00 EST; "+
 			"missed ones stay open until the event ends (%s EST). Opened doors can be read again any time.", core.AdventDays,
 			tree.EventEnd.In(core.EventZone).Format("January 2, 2006 at 15:04")),

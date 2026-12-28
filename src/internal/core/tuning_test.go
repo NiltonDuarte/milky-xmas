@@ -62,6 +62,13 @@ func TestTuningValidate(t *testing.T) {
 		{"tree cooldown negative", func(x *Tuning) { x.Tree.WaterCooldown = -time.Minute }, []string{"tree.water_cooldown"}},
 		{"tree cooldown may be zero", func(x *Tuning) { x.Tree.WaterCooldown = 0 }, nil},
 		{"tree event end", func(x *Tuning) { x.Tree.EventEnd = time.Time{} }, []string{"tree.event_end"}},
+		{"demon start level above 100", func(x *Tuning) { x.Flame.StartLevel = 101 }, []string{"demon.start_level: must be between 0 and 100, got 101"}},
+		{"demon start level may be zero or 100", func(x *Tuning) { x.Flame.StartLevel = 0 }, nil},
+		{"demon coal points zero", func(x *Tuning) { x.Flame.CoalPoints = 0 }, []string{"demon.coal_points: must be between 1 and 100, got 0"}},
+		{"demon coal points may be 100", func(x *Tuning) { x.Flame.CoalPoints = 100 }, nil},
+		{"demon decay points negative", func(x *Tuning) { x.Flame.DecayPoints = -1 }, []string{"demon.decay_points"}},
+		{"demon decay points may be zero", func(x *Tuning) { x.Flame.DecayPoints = 0 }, nil},
+		{"demon decay interval", func(x *Tuning) { x.Flame.DecayInterval = 0 }, []string{"demon.decay_interval"}},
 		{"several problems", func(x *Tuning) { x.Drops.Lifetime = 0; x.Grinch.FightDuration = 0 }, []string{"drops.lifetime", "grinch.fight_duration"}},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
@@ -136,7 +143,7 @@ func TestGrinchFightWithChangedTuning(t *testing.T) {
 	rules.EarlyStartPlayers = 2
 	rules.FinalSnowballReward = 3
 	rules.LossCoal, rules.LossYellowPerGroupMember = 2, 2
-	if err := (Tuning{Gifts: DefaultTuning().Gifts, Drops: DefaultTuning().Drops, Grinch: rules, Tree: DefaultTreeRules(), Quotes: DefaultQuoteRules(), Aura: DefaultAuraRules()}).Validate(); err != nil {
+	if err := (Tuning{Gifts: DefaultTuning().Gifts, Drops: DefaultTuning().Drops, Grinch: rules, Tree: DefaultTreeRules(), Flame: DefaultFlameRules(), Quotes: DefaultQuoteRules(), Aura: DefaultAuraRules()}).Validate(); err != nil {
 		t.Fatal(err)
 	}
 

@@ -32,6 +32,7 @@ func newHandler(service app.Service, grinch grinchFixture, activity ...*app.Acti
 		drops = activity[0]
 	}
 	tree := service.RewardTree(app.NewTree(&app.MemoryTreeStore{}, time.Now).WithRules(service.Tuning().Tree))
+	flame := service.NewFlame(&app.MemoryFlameStore{})
 	quotes := app.NewQuoteFeed(service)
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /{$}", func(w http.ResponseWriter, _ *http.Request) {
@@ -85,6 +86,9 @@ func newHandler(service app.Service, grinch grinchFixture, activity ...*app.Acti
 				}
 				replyWater(w, r, tree)
 				return
+			case "/" + gifttext.FireCommand:
+				replyFire(w, r, flame, args)
+				return
 			case "/" + gifttext.SpiritCommand:
 				if len(args) != 0 {
 					http.Error(w, "Use /spirit.", http.StatusBadRequest)
@@ -97,7 +101,7 @@ func newHandler(service app.Service, grinch grinchFixture, activity ...*app.Acti
 				replyStats(w, r, service, tree, args)
 				return
 			case "/" + gifttext.GuideCommand:
-				replyGuide(w, service, args, gifttext.GuideCommand, gifttext.GuideTopics, gifttext.Guide)
+				replyGuide(w, service, args, gifttext.GuideCommand, gifttext.GuideTopics, guideWithRanking(r, flame))
 				return
 			case "/" + gifttext.ModGuideCommand:
 				// The local chat player can use the moderator tools.
@@ -126,7 +130,7 @@ func newHandler(service app.Service, grinch grinchFixture, activity ...*app.Acti
 			}
 		}
 
-		http.Error(w, "Unknown command. Try /daily claim, /advent calendar, /grinch view, /send gift, /open gift, /snowman build, /naughty or-nice-list, /look in-your-stocking, /water, /spirit, /stats, /guide, /mod-guide, or /help me-milky.", http.StatusBadRequest)
+		http.Error(w, "Unknown command. Try /daily claim, /advent calendar, /grinch view, /send gift, /open gift, /snowman build, /naughty or-nice-list, /look in-your-stocking, /water, /fire festival, /spirit, /stats, /guide, /mod-guide, or /help me-milky.", http.StatusBadRequest)
 	})
 	return http.NewCrossOriginProtection().Handler(mux)
 }

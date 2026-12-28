@@ -130,6 +130,15 @@ tree:
   water_cooldown: 1h      # espera de cada jogador entre regas
   event_end: 2027-01-05T01:00:00Z   # data e hora do fim do evento (a hora com Z é UTC; o jogo mostra em EST): a árvore para de secar e de ser regada
 
+# Chama do demônio (/fire festival). Quem joga Coal nela (1 por clique em "Feed the flame") a mantém acesa; ela apaga em 0%.
+# Não dá bônus nem castigo.
+# Para de cair no fim do evento (tree.event_end).
+demon:
+  start_level: 50         # nível de uma chama que ninguém alimentou ainda (0 a 100)
+  coal_points: 5          # % que cada Coal soma (1 a 100); a chama guarda no máximo 100%
+  decay_points: 2         # % que a chama perde a cada intervalo (0 a 100; 0 não deixa cair)
+  decay_interval: 1h      # a cada intervalo a chama perde decay_points
+
 # Boneco de neve (/snowman build): montar o primeiro custa Snowballs normais; trocar peças depois é de graça.
 # Yellow Snowballs não contam. As peças (menos a primeira de cada parte e os chifres das listas)
 # vêm de presentes abertos com /open gift.
